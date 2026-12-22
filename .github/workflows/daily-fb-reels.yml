@@ -168,6 +168,22 @@ jobs:
             node scripts/publish-fb.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
+      - name: 3b. Đăng chéo video lên kênh YouTube Shorts tương ứng (nếu đã cấu hình)
+        if: steps.check_channel.outputs.ready == 'true'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_MEO_AI: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
+          YT_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.YT_REFRESH_TOKEN_PHAT_GIAO }}
+          YT_REFRESH_TOKEN_LUAT: ${{ secrets.YT_REFRESH_TOKEN_LUAT }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-youtube.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
+          else
+            node scripts/publish-youtube.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+          fi
+
       - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history*.json)
         if: ${{ steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         run: |
