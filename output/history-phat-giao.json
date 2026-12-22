@@ -1,3 +1,18 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-22-morning",
+      "date": "2026-12-22",
+      "slot": "morning",
+      "episode": 1,
+      "topic": "Học cách buông bỏ ba gánh nặng tâm trí để đón nhận an nhiên",
+      "title": "LỜI PHẬT DẠY #01: Buông Bỏ 3 Điều Này Để Tâm Lập Tức An Yên",
+      "mode": "reels",
+      "video_id": "3865354826945369",
+      "post_id": "122094353883601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-22T03:52:12.965Z"
+    }
+  ]
 }
