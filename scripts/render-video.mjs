@@ -97,14 +97,26 @@ function wrapVietnameseText(text, maxCharsPerLine = 22) {
   return lines.join('\n');
 }
 
+// Làm sạch văn bản trước khi gửi sang Edge TTS SSML (tránh lỗi XML do ký tự &, <, >, emoji)
+function sanitizeForTTS(text) {
+  return (text || '')
+    .replace(/&/g, ' và ')
+    .replace(/#(\d+)/g, ' số $1')
+    .replace(/[<>]/g, ' ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 // Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (có retry khi mạng chập chờn)
-async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 3) {
+async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 4) {
+  const safeText = sanitizeForTTS(text);
   let lastError;
   for (let attempt = 1; attempt <= retries; attempt++) {
     const tts = new MsEdgeTTS({ connectionTimeoutMs: 15000, synthesisTimeoutMs: 45000 });
     try {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text, { rate });
+      const { audioStream } = tts.toStream(safeText, { rate });
       await new Promise((resolve, reject) => {
         const writeStream = fs.createWriteStream(outputMp3Path);
         audioStream.on('error', reject);
