@@ -1,13 +1,12 @@
 /**
  * Script tự động dựng video Facebook Reels 9:16 (1080x1920, 30fps, H.264 + AAC)
- * từ file kịch bản output/<YYYY-MM-DD>/script.json:
- *  1. Tạo giọng đọc tiếng Việt bằng Microsoft Edge Neural TTS (miễn phí, tự nhiên)
- *  2. Đo thời lượng chính xác từng cảnh bằng ffprobe-static
- *  3. Dựng từng cảnh 9:16 với ảnh nền (hiệu ứng zoom mượt Ken Burns) + phụ đề tiếng Việt rõ nét
- *  4. Ghép toàn bộ cảnh thành file output/<YYYY-MM-DD>/reel.mp4 chuẩn Facebook Reels
+ * phiên bản tối ưu giữ chân người xem (High-Retention Reels):
+ *  1. Giọng đọc tiếng Việt năng động (+10%) bằng Microsoft Edge Neural TTS
+ *  2. Từng cảnh 9:16 với ảnh minh họa (hiệu ứng zoom mượt Ken Burns) + nhãn Series vàng nổi bật + phụ đề tiếng Việt lớn rõ nét
+ *  3. Ghép toàn bộ cảnh + trộn nhạc nền ambient không bản quyền êm nhẹ dưới giọng đọc + thanh tiến độ chạy dọc video
  *
  * Cách dùng:
- *  node scripts/render-video.mjs --date 2026-12-22
+ *  node scripts/render-video.mjs --date 2026-12-22 --slot evening
  */
 
 import fs from 'node:fs';
@@ -28,27 +27,31 @@ const FFPROBE_PATH =
   process.env.FFPROBE_BIN ||
   (process.platform === 'linux' && fs.existsSync('/usr/bin/ffprobe') ? '/usr/bin/ffprobe' : ffprobeStatic.path);
 
-// Lấy ngày hiện tại theo múi giờ Việt Nam (Asia/Ho_Chi_Minh)
 function getTodayVN() {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
+  return new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Ho_Chi_Minh',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
-  });
-  return formatter.format(new Date());
+  }).format(new Date());
 }
 
 function parseArgs(argv) {
-  const opts = { date: getTodayVN(), copyTo: '' };
+  const opts = { date: getTodayVN(), slot: '', copyTo: '' };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
+    } else if (argv[i] === '--slot' && argv[i + 1]) {
+      opts.slot = argv[++i];
     } else if (argv[i] === '--copy-to' && argv[i + 1]) {
       opts.copyTo = argv[++i];
     }
   }
   return opts;
+}
+
+function resolveRunKey(date, slot) {
+  return slot && slot !== 'none' ? `${date}-${slot}` : date;
 }
 
 // Tìm font hệ thống (hỗ trợ cả Windows và Linux/GitHub Actions) có đầy đủ dấu tiếng Việt
@@ -74,7 +77,6 @@ function resolveVietnameseFont() {
   throw new Error('Không tìm thấy font hỗ trợ tiếng Việt trên hệ thống (hãy cài fonts-noto-core trên Linux).');
 }
 
-// Escape đường dẫn cho bộ lọc drawtext của FFmpeg trên Windows
 function escapeFilterPath(filePath) {
   return filePath
     .replace(/\\/g, '/')
@@ -82,8 +84,8 @@ function escapeFilterPath(filePath) {
     .replace(/'/g, "\\'");
 }
 
-// Tự động xuống dòng cho phụ đề tiếng Việt để không bị tràn chiều ngang 1080px
-function wrapVietnameseText(text, maxCharsPerLine = 24) {
+// Tự động xuống dòng phụ đề tiếng Việt gọn gàng để dễ đọc lướt trên màn hình điện thoại
+function wrapVietnameseText(text, maxCharsPerLine = 22) {
   const cleaned = (text || '').replace(/\s+/g, ' ').trim();
   if (!cleaned) return '';
   const words = cleaned.split(' ');
@@ -105,7 +107,7 @@ function wrapVietnameseText(text, maxCharsPerLine = 24) {
 }
 
 // Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (có retry khi mạng chập chờn)
-async function synthesizeTTS(text, outputMp3Path, voice, rate = '+5%', retries = 3) {
+async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 3) {
   let lastError;
   for (let attempt = 1; attempt <= retries; attempt++) {
     const tts = new MsEdgeTTS({ connectionTimeoutMs: 15000, synthesisTimeoutMs: 45000 });
@@ -130,7 +132,7 @@ async function synthesizeTTS(text, outputMp3Path, voice, rate = '+5%', retries =
       try {
         tts.close();
       } catch {
-        // Bỏ qua lỗi khi đóng socket
+        // Bỏ qua lỗi đóng socket
       }
       lastError = err;
       if (attempt < retries) {
@@ -142,26 +144,26 @@ async function synthesizeTTS(text, outputMp3Path, voice, rate = '+5%', retries =
   throw lastError;
 }
 
-// Đo thời lượng file âm thanh (giây) bằng ffprobe
-function getAudioDuration(audioPath) {
+// Đo thời lượng file âm thanh/video (giây) bằng ffprobe
+function getMediaDuration(mediaPath) {
   const output = execFileSync(
     FFPROBE_PATH,
     [
       '-v', 'error',
       '-show_entries', 'format=duration',
       '-of', 'default=noprint_wrappers=1:nokey=1',
-      audioPath,
+      mediaPath,
     ],
     { encoding: 'utf8' }
   ).trim();
   const duration = parseFloat(output);
   if (!Number.isFinite(duration) || duration <= 0) {
-    throw new Error(`Không đo được thời lượng âm thanh: ${audioPath}`);
+    throw new Error(`Không đo được thời lượng media: ${mediaPath}`);
   }
   return duration;
 }
 
-// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với hình nền + phụ đề tiếng Việt + giọng đọc
+// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + phụ đề tiếng Việt + giọng đọc
 function renderSceneClip({
   sceneIndex,
   imagePath,
@@ -177,61 +179,59 @@ function renderSceneClip({
   const escapedFont = escapeFilterPath(fontPath);
   const escapedSubFile = escapeFilterPath(subtitleFilePath);
   const escapedHeaderFile = headerFilePath ? escapeFilterPath(headerFilePath) : null;
-
   const hasImage = imagePath && fs.existsSync(imagePath);
 
   const inputs = [];
   const filters = [];
 
   if (hasImage) {
-    // Ảnh nền thật: scale phủ kín 1080x1920 rồi zoom-in mượt nhẹ (Ken Burns)
+    // Ảnh nền thật: scale phủ kín 1080x1920 + hiệu ứng Ken Burns zoom-in năng động
     inputs.push('-loop', '1', '-i', imagePath);
     filters.push(
       `[0:v]scale=1200:2134:force_original_aspect_ratio=increase,crop=1200:2134,` +
-        `zoompan=z='min(zoom+0.0007,1.10)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=${fps},` +
+        `zoompan=z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=${fps},` +
         `setsar=1[bg]`
     );
   } else {
-    // Ảnh nền dự phòng (dark modern gradient) khi không có file ảnh
-    const palette = ['0x0f172a', '0x1e1b4b', '0x0c4a6e', '0x172554'];
+    // Nền dark modern đa sắc dự phòng nếu cảnh không có ảnh
+    const palette = ['0x0f172a', '0x1e1b4b', '0x0c4a6e', '0x172554', '0x1e293b'];
     const bgColor = palette[sceneIndex % palette.length];
     inputs.push('-f', 'lavfi', '-i', `color=c=${bgColor}:s=1080x1920:r=${fps}:d=${durationSec.toFixed(2)}`);
     filters.push(`[0:v]setsar=1[bg]`);
   }
 
-  // Đầu vào âm thanh giọng đọc
   inputs.push('-i', audioPath);
 
-  // Phủ lớp tối nhẹ toàn khung & dải nền dưới để chữ phụ đề luôn nổi bật, dễ đọc trên Reels
+  // Lớp phủ tương phản tối ưu giúp phụ đề luôn nổi bật trên mọi nền ảnh
   let currentLabel = 'bg';
   filters.push(
-    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.22:t=fill,` +
-      `drawbox=x=0:y=ih*0.60:w=iw:h=ih*0.30:color=black@0.42:t=fill[vdim]`
+    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.20:t=fill,` +
+      `drawbox=x=0:y=ih*0.58:w=iw:h=ih*0.30:color=black@0.46:t=fill[vdim]`
   );
   currentLabel = 'vdim';
 
-  // Tiêu đề nhỏ ở vùng an toàn phía trên (dành cho cảnh mở đầu hoặc xuyên suốt)
+  // Nhãn Series vàng nổi bật ở vùng an toàn phía trên (ví dụ: MẸO AI #02)
   if (escapedHeaderFile) {
     filters.push(
       `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedHeaderFile}':` +
-        `fontcolor=0xFACC15:fontsize=44:line_spacing=12:` +
-        `x=(w-text_w)/2:y=170:` +
-        `box=1:boxcolor=black@0.65:boxborderw=22:borderw=2:bordercolor=black@0.8[vhead]`
+        `fontcolor=0x0F172A:fontsize=46:line_spacing=10:` +
+        `x=(w-text_w)/2:y=165:` +
+        `box=1:boxcolor=0xFACC15@0.96:boxborderw=22[vhead]`
     );
     currentLabel = 'vhead';
   }
 
-  // Phụ đề chính tiếng Việt đặt tại vùng an toàn Facebook Reels (tránh nút UI dưới & bên phải)
+  // Phụ đề chính tiếng Việt to, sắc nét tại vùng an toàn Facebook Reels
   filters.push(
     `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':` +
-      `fontcolor=white:fontsize=54:line_spacing=18:` +
-      `x=(w-text_w)/2:y=h*0.66:` +
-      `box=1:boxcolor=black@0.72:boxborderw=26:borderw=2:bordercolor=black@0.9,` +
-      `fade=t=in:st=0:d=0.25,fade=t=out:st=${Math.max(0.3, durationSec - 0.25).toFixed(2)}:d=0.25[vout]`
+      `fontcolor=white:fontsize=58:line_spacing=18:` +
+      `x=(w-text_w)/2:y=h*0.64:` +
+      `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92,` +
+      `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`
   );
 
-  // Chuẩn hóa âm thanh stereo 44.1kHz + thêm khoảng nghỉ ngắn cuối cảnh
-  filters.push(`[1:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur=0.45[aout]`);
+  // Chuẩn hóa âm thanh giọng đọc stereo 44.1kHz + khoảng nghỉ ngắn dứt khoát giữa các cảnh
+  filters.push(`[1:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur=0.25[aout]`);
 
   const ffmpegArgs = [
     '-y',
@@ -256,9 +256,75 @@ function renderSceneClip({
   execFileSync(FFMPEG_PATH, ffmpegArgs, { stdio: 'pipe' });
 }
 
+// Hoàn thiện video master: thêm thanh tiến độ mượt dọc toàn video + trộn nhạc nền ambient không bản quyền
+function masterFinalReel({ rawConcatPath, finalVideoPath, bgmPath, bgmVolume = 0.14 }) {
+  const totalDur = getMediaDuration(rawConcatPath);
+  const fadeOutStart = Math.max(0.5, totalDur - 1.2).toFixed(2);
+  const hasBgm = bgmPath && fs.existsSync(bgmPath);
+
+  // Thanh tiến độ vàng chạy mượt từ trái sang phải trên mép trên vùng an toàn (tạo cảm giác cuốn hút, tăng tỷ lệ xem hết)
+  const videoFilter =
+    `[0:v]drawbox=x=0:y=0:w=iw:h=16:color=white@0.25:t=fill,` +
+    `drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=0xFACC15@0.98:t=fill[vfinal]`;
+
+  if (hasBgm) {
+    const audioFilter =
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=${bgmVolume},` +
+      `afade=t=in:st=0:d=0.8,afade=t=out:st=${fadeOutStart}:d=1.2[bgm];` +
+      `[0:a]volume=1.05[voice];` +
+      `[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[afinal]`;
+
+    execFileSync(
+      FFMPEG_PATH,
+      [
+        '-y',
+        '-i', rawConcatPath,
+        '-stream_loop', '-1', '-i', bgmPath,
+        '-filter_complex', `${videoFilter};${audioFilter}`,
+        '-map', '[vfinal]',
+        '-map', '[afinal]',
+        '-t', totalDur.toFixed(2),
+        '-c:v', 'libx264',
+        '-preset', 'veryfast',
+        '-crf', '21',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac',
+        '-b:a', '160k',
+        '-ar', '44100',
+        '-ac', '2',
+        '-movflags', '+faststart',
+        finalVideoPath,
+      ],
+      { stdio: 'pipe' }
+    );
+  } else {
+    execFileSync(
+      FFMPEG_PATH,
+      [
+        '-y',
+        '-i', rawConcatPath,
+        '-filter_complex', videoFilter,
+        '-map', '[vfinal]',
+        '-map', '0:a',
+        '-c:v', 'libx264',
+        '-preset', 'veryfast',
+        '-crf', '21',
+        '-pix_fmt', 'yuv420p',
+        '-c:a', 'copy',
+        '-movflags', '+faststart',
+        finalVideoPath,
+      ],
+      { stdio: 'pipe' }
+    );
+  }
+
+  return totalDur;
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const dayDir = path.join(ROOT_DIR, 'output', opts.date);
+  const runKey = resolveRunKey(opts.date, opts.slot);
+  const dayDir = path.join(ROOT_DIR, 'output', runKey);
   const scriptPath = path.join(dayDir, 'script.json');
   const contentConfigPath = path.join(ROOT_DIR, 'config', 'content.json');
 
@@ -272,7 +338,10 @@ async function main() {
     : {};
 
   const voice = script.voice || contentConfig.voice || 'vi-VN-HoaiMyNeural';
-  const speechRate = script.speech_rate || contentConfig.speech_rate || '+5%';
+  const speechRate = script.speech_rate || contentConfig.speech_rate || '+10%';
+  const bgmRel = contentConfig.bgm_file || 'assets/bgm-ambient.mp3';
+  const bgmPath = path.isAbsolute(bgmRel) ? bgmRel : path.join(ROOT_DIR, bgmRel);
+  const bgmVolume = typeof contentConfig.bgm_volume === 'number' ? contentConfig.bgm_volume : 0.14;
   const scenes = Array.isArray(script.scenes) ? script.scenes : [];
 
   if (scenes.length === 0) {
@@ -287,10 +356,9 @@ async function main() {
   fs.mkdirSync(textDir, { recursive: true });
   fs.mkdirSync(clipsDir, { recursive: true });
 
-  console.log(`🎬 Bắt đầu dựng Reels cho ngày ${opts.date} (${scenes.length} cảnh, giọng: ${voice})...`);
+  console.log(`🎬 Bắt đầu dựng Reels [${runKey}] (${scenes.length} cảnh, giọng: ${voice}, tốc độ: ${speechRate})...`);
 
-  // Tạo file tiêu đề đầu video (hiển thị gọn trên top safe-zone)
-  const headerText = wrapVietnameseText(script.badge_title || script.title || '', 26);
+  const headerText = wrapVietnameseText(script.badge_title || script.title || '', 24);
   let headerFilePath = null;
   if (headerText) {
     headerFilePath = path.join(textDir, 'header.txt');
@@ -298,7 +366,6 @@ async function main() {
   }
 
   const clipPaths = [];
-  let totalDuration = 0;
 
   for (let i = 0; i < scenes.length; i++) {
     const scene = scenes[i];
@@ -310,15 +377,12 @@ async function main() {
     console.log(`  [${idx}/${scenes.length}] Tạo giọng đọc TTS...`);
     await synthesizeTTS(scene.narration, audioPath, voice, speechRate);
 
-    const audioDur = getAudioDuration(audioPath);
-    const clipDur = audioDur + 0.4;
-    totalDuration += clipDur;
+    const audioDur = getMediaDuration(audioPath);
+    const clipDur = audioDur + 0.25;
 
-    // Ghi file phụ đề UTF-8 đã xuống dòng gọn gàng
-    const wrappedSub = wrapVietnameseText(scene.subtitle || scene.narration, 24);
+    const wrappedSub = wrapVietnameseText(scene.subtitle || scene.narration, 22);
     fs.writeFileSync(subFilePath, wrappedSub, 'utf8');
 
-    // Tự động tìm ảnh minh họa cho cảnh (ưu tiên scene.image_path, rồi output/<date>/scene-<i>.png)
     let resolvedImage = null;
     if (scene.image_path) {
       const candidate = path.isAbsolute(scene.image_path)
@@ -353,28 +417,29 @@ async function main() {
     clipPaths.push(clipPath);
   }
 
-  // Ghép tất cả cảnh thành file reel.mp4 chuẩn Facebook Reels
+  // Bước 1 ghép thô các cảnh
   const concatListPath = path.join(clipsDir, 'concat.txt');
   const concatContent = clipPaths
     .map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`)
     .join('\n');
   fs.writeFileSync(concatListPath, concatContent, 'utf8');
 
-  const finalVideoPath = path.join(dayDir, 'reel.mp4');
-  console.log('🔗 Đang ghép các cảnh thành file reel.mp4 hoàn chỉnh...');
+  const rawConcatPath = path.join(clipsDir, 'raw-concat.mp4');
   execFileSync(
     FFMPEG_PATH,
-    [
-      '-y',
-      '-f', 'concat',
-      '-safe', '0',
-      '-i', concatListPath,
-      '-c', 'copy',
-      '-movflags', '+faststart',
-      finalVideoPath,
-    ],
+    ['-y', '-f', 'concat', '-safe', '0', '-i', concatListPath, '-c', 'copy', rawConcatPath],
     { stdio: 'pipe' }
   );
+
+  // Bước 2 master cuối: trộn nhạc nền ambient + vẽ thanh tiến độ chạy mượt dọc video
+  const finalVideoPath = path.join(dayDir, 'reel.mp4');
+  console.log(`🎵 Đang trộn nhạc nền (${fs.existsSync(bgmPath) ? path.basename(bgmPath) : 'không có'}) & thanh tiến độ...`);
+  const totalDuration = masterFinalReel({
+    rawConcatPath,
+    finalVideoPath,
+    bgmPath,
+    bgmVolume,
+  });
 
   const stat = fs.statSync(finalVideoPath);
   if (opts.copyTo) {

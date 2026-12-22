@@ -31,10 +31,11 @@ function getTodayVN() {
   return formatter.format(new Date());
 }
 
-// Đọc tham số dòng lệnh (--date, --dry-run, --mode)
+// Đọc tham số dòng lệnh (--date, --slot, --dry-run, --mode)
 function parseArgs(argv) {
   const opts = {
     date: getTodayVN(),
+    slot: '',
     dryRun: false,
     mode: process.env.FB_POST_MODE || 'reels',
   };
@@ -42,6 +43,8 @@ function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
+    } else if (arg === '--slot' && argv[i + 1]) {
+      opts.slot = argv[++i];
     } else if (arg === '--dry-run') {
       opts.dryRun = true;
     } else if (arg === '--mode' && argv[i + 1]) {
@@ -49,6 +52,10 @@ function parseArgs(argv) {
     }
   }
   return opts;
+}
+
+function resolveRunKey(date, slot) {
+  return slot && slot !== 'none' ? `${date}-${slot}` : date;
 }
 
 // Đăng Facebook Reels theo luồng 3 bước chuẩn của Meta Graph API
@@ -153,8 +160,8 @@ async function publishStandardVideo({ graphVersion, pageId, accessToken, videoPa
   };
 }
 
-// Ghi nhận lịch sử bài đã đăng vào output/history.json để tránh trùng chủ đề
-function recordHistory({ date, script, publishResult }) {
+// Ghi nhận lịch sử bài đã đăng vào output/history.json để tránh trùng chủ đề (hỗ trợ nhiều khung giờ/ngày)
+function recordHistory({ date, slot, runKey, script, publishResult }) {
   const historyPath = path.join(ROOT_DIR, 'output', 'history.json');
   let history = { posts: [] };
   if (fs.existsSync(historyPath)) {
@@ -166,10 +173,13 @@ function recordHistory({ date, script, publishResult }) {
     }
   }
 
-  // Tránh thêm trùng bản ghi cùng ngày nếu đã tồn tại
-  const idx = history.posts.findIndex((p) => p.date === date);
+  // Tránh trùng bản ghi cùng run_key (date + slot)
+  const idx = history.posts.findIndex((p) => (p.run_key || p.date) === runKey);
   const entry = {
+    run_key: runKey,
     date,
+    slot: slot || 'daily',
+    episode: script.episode || history.posts.length + 1,
     topic: script.topic,
     title: script.title,
     mode: publishResult.mode,
@@ -191,7 +201,8 @@ function recordHistory({ date, script, publishResult }) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const dayDir = path.join(ROOT_DIR, 'output', opts.date);
+  const runKey = resolveRunKey(opts.date, opts.slot);
+  const dayDir = path.join(ROOT_DIR, 'output', runKey);
   const scriptPath = path.join(dayDir, 'script.json');
   const videoPath = path.join(dayDir, 'reel.mp4');
 
@@ -250,7 +261,13 @@ async function main() {
     });
   }
 
-  const historyPath = recordHistory({ date: opts.date, script, publishResult: result });
+  const historyPath = recordHistory({
+    date: opts.date,
+    slot: opts.slot,
+    runKey,
+    script,
+    publishResult: result,
+  });
   const receiptPath = path.join(dayDir, 'publish-result.json');
   fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2), 'utf8');
 

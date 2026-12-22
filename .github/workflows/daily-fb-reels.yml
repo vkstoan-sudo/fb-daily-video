@@ -1,15 +1,23 @@
-name: Tự động tạo & đăng Facebook Reels hằng ngày (08:00 VN)
+name: Tự động tạo & đăng Facebook Reels 2 lần/ngày (08:00 & 19:00 VN)
 
 on:
   schedule:
-    # 01:00 UTC = 08:00 sáng giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
-    - cron: '0 1 * * *'
+    # 01:00 UTC = 08:00 sáng VN & 12:00 UTC = 19:00 tối VN (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
+    - cron: '0 1,12 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Chạy thử (chỉ tạo & dựng video MP4, KHÔNG đăng thật lên Facebook)'
         type: boolean
         default: false
+      slot:
+        description: 'Khung giờ đăng (auto = tự nhận diện sáng/tối theo giờ VN)'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+        default: auto
       date:
         description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ tự lấy ngày hôm nay giờ VN)'
         type: string
@@ -47,31 +55,47 @@ jobs:
           fi
           node node_modules/ffmpeg-static/install.js
 
-      - name: Xác định ngày chạy theo múi giờ Việt Nam
-        id: vn_date
+      - name: Xác định ngày và khung giờ (sáng/tối) theo giờ Việt Nam
+        id: vn_run
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
-            echo "date=${{ github.event.inputs.date }}" >> "$GITHUB_OUTPUT"
+            RUN_DATE="${{ github.event.inputs.date }}"
           else
-            echo "date=$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
           fi
 
-      - name: 1. AI viết kịch bản & tạo ảnh minh họa 9:16
+          INPUT_SLOT="${{ github.event.inputs.slot }}"
+          if [ "$INPUT_SLOT" = "morning" ] || [ "$INPUT_SLOT" = "evening" ]; then
+            RUN_SLOT="$INPUT_SLOT"
+          else
+            VN_HOUR="$(TZ=Asia/Ho_Chi_Minh date +%H)"
+            if [ "$((10#$VN_HOUR))" -lt 14 ]; then
+              RUN_SLOT="morning"
+            else
+              RUN_SLOT="evening"
+            fi
+          fi
+
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+          echo "slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
+          echo "run_key=${RUN_DATE}-${RUN_SLOT}" >> "$GITHUB_OUTPUT"
+
+      - name: 1. AI viết kịch bản Series Viral (5 cảnh) & tạo ảnh minh họa 9:16
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: node scripts/generate-daily.mjs --date "${{ steps.vn_date.outputs.date }}"
+        run: node scripts/generate-daily.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
-      - name: 2. Tạo giọng đọc tiếng Việt & dựng video Reels MP4 (1080x1920)
-        run: node scripts/render-video.mjs --date "${{ steps.vn_date.outputs.date }}"
+      - name: 2. Tạo giọng đọc (+10%), trộn nhạc nền & thanh tiến độ (MP4 1080x1920)
+        run: node scripts/render-video.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: Lưu file video mẫu lên GitHub Actions Artifact (7 ngày)
         uses: actions/upload-artifact@v4
         with:
-          name: reel-${{ steps.vn_date.outputs.date }}
+          name: reel-${{ steps.vn_run.outputs.run_key }}
           path: |
-            output/${{ steps.vn_date.outputs.date }}/reel.mp4
-            output/${{ steps.vn_date.outputs.date }}/script.json
+            output/${{ steps.vn_run.outputs.run_key }}/reel.mp4
+            output/${{ steps.vn_run.outputs.run_key }}/script.json
           retention-days: 7
 
       - name: 3. Đăng video lên Facebook Page qua Facebook Graph API
@@ -84,18 +108,19 @@ jobs:
           FB_REELS_STATE: ${{ secrets.FB_REELS_STATE || 'PUBLISHED' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            node scripts/publish-fb.mjs --date "${{ steps.vn_date.outputs.date }}" --dry-run
+            node scripts/publish-fb.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
           else
-            node scripts/publish-fb.mjs --date "${{ steps.vn_date.outputs.date }}"
+            node scripts/publish-fb.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
-      - name: 4. Lưu lịch sử chủ đề đã đăng (output/history.json) để không bị trùng
+      - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history.json)
         if: ${{ github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main || true
           git add -f output/history.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: cập nhật lịch sử bài đăng ngày ${{ steps.vn_date.outputs.date }}"
+            git commit -m "chore: cập nhật lịch sử bài đăng ${{ steps.vn_run.outputs.run_key }}"
             git push
           fi

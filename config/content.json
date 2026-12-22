@@ -1,22 +1,27 @@
 {
   "language": "vi",
-  "niche": "Mẹo AI, công nghệ và nâng cao hiệu suất làm việc hằng ngày",
-  "target_audience": "Người đi làm, chủ kinh doanh nhỏ và người yêu công nghệ tại Việt Nam",
-  "tone": "Gần gũi, súc tích, dễ hiểu, có điểm nhấn ngay 3 giây đầu (hook mạnh)",
-  "duration_target_seconds": 35,
-  "scene_count": 4,
+  "series_prefix": "MẸO AI",
+  "niche": "Mẹo AI thực chiến, công cụ miễn phí, tự động hóa công việc và bí quyết tiết kiệm hàng giờ mỗi ngày",
+  "target_audience": "Người đi làm, chủ shop, freelancer và người yêu công nghệ tại Việt Nam",
+  "tone": "Năng động, trực diện, đánh thẳng vào lợi ích trong 3 giây đầu (không chào hỏi dài dòng), dễ áp dụng ngay",
+  "duration_target_seconds": 30,
+  "scene_count": 5,
   "voice": "vi-VN-HoaiMyNeural",
   "voice_options": {
     "female": "vi-VN-HoaiMyNeural",
     "male": "vi-VN-NamMinhNeural"
   },
-  "speech_rate": "+5%",
-  "cta": "Theo dõi trang để nhận thêm mẹo hay mỗi sáng lúc 08:00 nhé!",
+  "speech_rate": "+10%",
+  "bgm_file": "assets/bgm-ambient.mp3",
+  "bgm_volume": 0.14,
+  "schedule_slots_label": "08:00 sáng & 19:00 tối mỗi ngày",
+  "cta": "Lưu ngay kẻo quên và bấm Theo dõi trang để đón xem tập tiếp theo lúc 08:00 sáng & 19:00 tối mỗi ngày!",
   "default_hashtags": [
+    "#MeoAIMoiNgay",
     "#MeoAI",
     "#CongNghe",
     "#HieuSuat",
     "#ReelsVietNam"
   ],
-  "visual_style": "Modern vibrant minimalist 3D digital illustration, vertical 9:16 portrait composition, clean lighting, no text inside the image"
+  "visual_style": "Modern vibrant high-contrast 3D digital illustration, vertical 9:16 portrait composition, dynamic studio lighting, strictly no text inside the image"
 }

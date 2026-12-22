@@ -3,5 +3,6 @@ node_modules/
 output/*
 !output/history.json
 *.mp4
-*.mp3
 *.wav
+output/**/*.mp3
+
