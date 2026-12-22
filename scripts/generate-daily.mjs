@@ -78,32 +78,42 @@ Hãy trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown) 
 Lưu ý: Mảng "scenes" phải có đúng ${sceneCount} phần tử. Cảnh 1 là Hook mạnh, cảnh 2-${sceneCount - 1} là giá trị cốt lõi cụ thể, cảnh ${sceneCount} là chốt ý + kêu gọi theo dõi.`;
 }
 
-// Gọi Gemini REST API (gemini-2.5-flash) để sinh JSON kịch bản
+// Gọi Gemini REST API (tự động thử lần lượt các model mới đang hoạt động) để sinh JSON kịch bản
 async function generateScriptWithGemini(prompt, apiKey) {
-  const model = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const candidates = [
+    process.env.GEMINI_TEXT_MODEL,
+    'gemini-3.5-flash-lite',
+    'gemini-3.5-flash',
+    'gemini-flash-latest',
+  ].filter(Boolean);
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: 'application/json',
-        temperature: 0.9,
-      },
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok || data.error) {
-    throw new Error(`Lỗi Gemini Text API: ${JSON.stringify(data.error || data)}`);
+  let lastError = null;
+  for (const model of candidates) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.9,
+        },
+      }),
+    });
+    const data = await res.json();
+    if (res.ok && !data.error) {
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (rawText) {
+        console.log(`  [Gemini Text] Dùng model: ${model}`);
+        return JSON.parse(rawText);
+      }
+    }
+    lastError = `Model ${model}: ${JSON.stringify(data.error || data)}`;
+    console.warn(`  [Gemini Text] Model ${model} không khả dụng (${res.status}), thử model kế tiếp...`);
   }
 
-  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error('Gemini không trả về nội dung kịch bản.');
-  }
-  return JSON.parse(rawText);
+  throw new Error(`Lỗi Gemini Text API: ${lastError}`);
 }
 
 // Gọi OpenAI Chat Completions API (dự phòng nếu dùng OPENAI_API_KEY)
@@ -139,30 +149,38 @@ async function generateScriptWithOpenAI(prompt, apiKey) {
 
 // Sinh ảnh 9:16 bằng Gemini Image API (nếu có quyền), fallback sang OpenAI Image nếu có
 async function generateSceneImage({ imagePrompt, outputPath, geminiKey, openaiKey }) {
-  // Ưu tiên 1: Gemini native image generation
+  // Ưu tiên 1: Gemini native image generation (tự động thử các model ảnh mới đang hỗ trợ)
   if (geminiKey) {
-    const imgModel = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `${imagePrompt}. Aspect ratio 9:16 vertical portrait, strictly no text.` }] }],
-          generationConfig: {
-            responseModalities: ['IMAGE'],
-          },
-        }),
-      });
-      const data = await res.json();
-      const parts = data.candidates?.[0]?.content?.parts || [];
-      const imgPart = parts.find((p) => p.inlineData?.data);
-      if (res.ok && imgPart?.inlineData?.data) {
-        fs.writeFileSync(outputPath, Buffer.from(imgPart.inlineData.data, 'base64'));
-        return outputPath;
+    const imgModels = [
+      process.env.GEMINI_IMAGE_MODEL,
+      'gemini-3.1-flash-image',
+      'gemini-3.1-flash-lite-image',
+      'gemini-nano-banana-3',
+    ].filter(Boolean);
+
+    for (const imgModel of imgModels) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `${imagePrompt}. Aspect ratio 9:16 vertical portrait, strictly no text.` }] }],
+            generationConfig: {
+              responseModalities: ['IMAGE'],
+            },
+          }),
+        });
+        const data = await res.json();
+        const parts = data.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find((p) => p.inlineData?.data);
+        if (res.ok && imgPart?.inlineData?.data) {
+          fs.writeFileSync(outputPath, Buffer.from(imgPart.inlineData.data, 'base64'));
+          return outputPath;
+        }
+      } catch (err) {
+        console.warn(`  [Ảnh/Gemini ${imgModel}] Bỏ qua lỗi tạo ảnh: ${err.message}`);
       }
-    } catch (err) {
-      console.warn(`  [Ảnh/Gemini] Bỏ qua lỗi tạo ảnh: ${err.message}`);
     }
   }
 
