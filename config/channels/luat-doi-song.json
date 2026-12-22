@@ -1,0 +1,31 @@
+{
+  "channel_id": "luat-doi-song",
+  "page_name": "Luật & Đời Sống – Hỏi Đáp Tranh Luận",
+  "fb_page_id_env": "FB_PAGE_ID_LUAT",
+  "fb_token_env": "FB_PAGE_TOKEN_LUAT",
+  "history_file": "output/history-luat-doi-song.json",
+  "language": "vi",
+  "series_prefix": "LUẬT TRANH LUẬN",
+  "niche": "Tình huống pháp luật thực tế cập nhật hằng ngày tại Việt Nam (giao thông, đất đai, hợp đồng thuê nhà, vay mượn tiền, lao động – bảo hiểm, hôn nhân gia đình, quyền người tiêu dùng, phòng chống lừa đảo mạng) theo góc nhìn hỏi đáp và tranh luận đa chiều",
+  "target_audience": "Người trưởng thành tại Việt Nam quan tâm quyền lợi pháp lý hằng ngày và thích thảo luận, trao đổi quan điểm công bằng",
+  "tone": "Đĩnh đạc, sắc bén, khách quan, kích thích tư duy phản biện và tranh luận văn minh",
+  "extra_rules": "Cảnh 1 mở đầu trực diện bằng một tình huống đời sống gây tranh cãi rõ nét kiểu 'Đúng hay Sai?' hoặc 'Bạn xử lý sao nếu...?' (không chào hỏi dài dòng). Cảnh 2-4 phân tích ngắn gọn 2 luồng ý kiến phổ biến và nêu nguyên tắc pháp luật Việt Nam hiện hành một cách dễ hiểu — TUYỆT ĐỐI KHÔNG bịa số điều khoản hoặc số nghị định nếu không chắc chắn 100%, chỉ nêu nguyên tắc pháp lý chuẩn xác, phổ thông. Cảnh 5 đặt 1 câu hỏi tranh luận trực diện ('Bạn thấy quy định này đã hợp lý chưa? Bình luận quan điểm của bạn bên dưới!') + kêu gọi Follow đón xem tình huống tiếp theo lúc 08:00 sáng & 19:00 tối. Cuối caption BẮT BUỘC có dòng: 'Lưu ý: Nội dung mang tính tham khảo phổ biến pháp luật, không thay thế tư vấn pháp lý chính thức.'",
+  "duration_target_seconds": 32,
+  "scene_count": 5,
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "+8%",
+  "bgm_file": "assets/bgm-debate.mp3",
+  "bgm_volume": 0.13,
+  "badge_bg": "0xEF4444",
+  "badge_text": "white",
+  "progress_color": "0xEF4444",
+  "cta": "Bạn đứng về phía nào? Bình luận ngay bên dưới và bấm Theo dõi trang để cập nhật tình huống Luật mới lúc 08:00 sáng & 19:00 tối mỗi ngày!",
+  "default_hashtags": [
+    "#LuatVaDoiSong",
+    "#HoiDapPhapLuat",
+    "#TranhLuan",
+    "#KienThucPhapLuat",
+    "#ReelsVietNam"
+  ],
+  "visual_style": "Dramatic cinematic modern editorial courtroom and urban Vietnam street-life 3D illustration, balanced scale of justice motif, deep navy crimson and gold lighting, vertical 9:16 portrait, strictly no text inside the image"
+}

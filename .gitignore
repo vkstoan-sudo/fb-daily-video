@@ -1,8 +1,7 @@
 node_modules/
 .env
 output/*
-!output/history.json
+!output/history*.json
 *.mp4
 *.wav
 output/**/*.mp3
-

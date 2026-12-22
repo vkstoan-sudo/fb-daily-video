@@ -1,0 +1,31 @@
+{
+  "channel_id": "phat-giao",
+  "page_name": "Tĩnh Tâm - Lời Phật Dạy Mỗi Ngày",
+  "fb_page_id_env": "FB_PAGE_ID_PHAT_GIAO",
+  "fb_token_env": "FB_PAGE_TOKEN_PHAT_GIAO",
+  "history_file": "output/history-phat-giao.json",
+  "language": "vi",
+  "series_prefix": "LỜI PHẬT DẠY",
+  "niche": "Lời Phật dạy, triết lý nhân quả, nghệ thuật buông bỏ, nuôi dưỡng tâm an, lòng biết ơn và chữa lành áp lực trong cuộc sống hiện đại",
+  "target_audience": "Người Việt yêu thích Phật pháp, tìm kiếm sự bình an nội tâm, cân bằng cảm xúc và chiêm nghiệm cuộc sống",
+  "tone": "Trầm ấm, sâu lắng, giàu lòng từ bi, gần gũi đời thường, câu chữ ngắn gọn chạm cảm xúc",
+  "extra_rules": "Cảnh 1 mở đầu bằng một câu chiêm nghiệm sâu sắc chạm vào nỗi trăn trở thường ngày của người xem (tuyệt đối không chào hỏi sáo rỗng, không hô hào gay gắt). Cảnh 2-4 chia sẻ một bài học Phật pháp súc tích, dễ ứng dụng vào tâm trí và cách đối nhân xử thế hằng ngày. Cảnh 5 nhẹ nhàng mời người xem để lại một lời chúc bình an / cảm nhận ở phần bình luận, lưu lại khi lòng bất an và bấm Theo dõi để đón nghe tập tiếp theo lúc 08:00 sáng & 19:00 tối mỗi ngày.",
+  "duration_target_seconds": 32,
+  "scene_count": 5,
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "-4%",
+  "bgm_file": "assets/bgm-zen.mp3",
+  "bgm_volume": 0.18,
+  "badge_bg": "0xF59E0B",
+  "badge_text": "0x1C140D",
+  "progress_color": "0xFDE68A",
+  "cta": "Lưu lại để lòng luôn an nhiên và bấm Theo dõi trang đón nghe Lời Phật Dạy lúc 08:00 sáng & 19:00 tối mỗi ngày nhé!",
+  "default_hashtags": [
+    "#TinhTam",
+    "#LoiPhatDay",
+    "#PhatPhapNhiemMau",
+    "#AnNhien",
+    "#ReelsVietNam"
+  ],
+  "visual_style": "Serene warm golden lotus temple lighting, peaceful misty zen mountain pond and glowing lantern atmosphere, vertical 9:16 poetic digital painting, strictly no text inside the image"
+}

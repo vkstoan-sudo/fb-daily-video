@@ -1,4 +1,4 @@
-name: Tự động tạo & đăng Facebook Reels 2 lần/ngày (08:00 & 19:00 VN)
+name: Tự động tạo & đăng Facebook Reels 3 Kênh (08:00 & 19:00 VN)
 
 on:
   schedule:
@@ -6,6 +6,15 @@ on:
     - cron: '0 1,12 * * *'
   workflow_dispatch:
     inputs:
+      channel:
+        description: 'Chọn kênh chạy (all = cả 3 trang)'
+        type: choice
+        options:
+          - all
+          - meo-ai
+          - phat-giao
+          - luat-doi-song
+        default: all
       dry_run:
         description: 'Chạy thử (chỉ tạo & dựng video MP4, KHÔNG đăng thật lên Facebook)'
         type: boolean
@@ -30,23 +39,57 @@ jobs:
   daily-fb-reels:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel:
+          - meo-ai
+          - phat-giao
+          - luat-doi-song
+
+    # Chỉ chạy kênh được chọn khi chạy thủ công (workflow_dispatch); chạy đủ 3 kênh khi chạy theo lịch (schedule)
+    if: ${{ github.event_name == 'schedule' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.channel }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Kiểm tra cấu hình Facebook Page của kênh
+        id: check_channel
+        env:
+          CH: ${{ matrix.channel }}
+          DRY: ${{ github.event.inputs.dry_run }}
+          TOK_AI: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          TOK_PG: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
+          TOK_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
+        run: |
+          READY="true"
+          if [ "$DRY" != "true" ]; then
+            if [ "$CH" = "meo-ai" ] && [ -z "$TOK_AI" ]; then READY="false"; fi
+            if [ "$CH" = "phat-giao" ] && [ -z "$TOK_PG" ]; then READY="false"; fi
+            if [ "$CH" = "luat-doi-song" ] && [ -z "$TOK_LUAT" ]; then READY="false"; fi
+          fi
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then
+            echo "⏭️ Bỏ qua kênh $CH vì chưa cấu hình Page Access Token trên GitHub Secrets."
+          fi
+
       - name: Setup Node.js 22
+        if: steps.check_channel.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
       - name: Cài đặt font tiếng Việt (Noto Sans) & FFmpeg đầy đủ bộ lọc trên Linux
+        if: steps.check_channel.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-core ffmpeg
 
       - name: Cài đặt dependencies & FFmpeg binary
+        if: steps.check_channel.outputs.ready == 'true'
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
@@ -56,6 +99,7 @@ jobs:
           node node_modules/ffmpeg-static/install.js
 
       - name: Xác định ngày và khung giờ (sáng/tối) theo giờ Việt Nam
+        if: steps.check_channel.outputs.ready == 'true'
         id: vn_run
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
@@ -78,18 +122,21 @@ jobs:
 
           echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
           echo "slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
-          echo "run_key=${RUN_DATE}-${RUN_SLOT}" >> "$GITHUB_OUTPUT"
+          echo "run_key=${{ matrix.channel }}-${RUN_DATE}-${RUN_SLOT}" >> "$GITHUB_OUTPUT"
 
       - name: 1. AI viết kịch bản Series Viral (5 cảnh) & tạo ảnh minh họa 9:16
+        if: steps.check_channel.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: node scripts/generate-daily.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+        run: node scripts/generate-daily.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
-      - name: 2. Tạo giọng đọc (+10%), trộn nhạc nền & thanh tiến độ (MP4 1080x1920)
-        run: node scripts/render-video.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+      - name: 2. Tạo giọng đọc, trộn nhạc nền riêng & thanh tiến độ (MP4 1080x1920)
+        if: steps.check_channel.outputs.ready == 'true'
+        run: node scripts/render-video.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: Lưu file video mẫu lên GitHub Actions Artifact (7 ngày)
+        if: steps.check_channel.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: reel-${{ steps.vn_run.outputs.run_key }}
@@ -99,28 +146,33 @@ jobs:
           retention-days: 7
 
       - name: 3. Đăng video lên Facebook Page qua Facebook Graph API
+        if: steps.check_channel.outputs.ready == 'true'
         env:
           FB_APP_ID: ${{ secrets.FB_APP_ID }}
           FB_GRAPH_VERSION: 'v22.0'
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID_PHAT_GIAO: ${{ secrets.FB_PAGE_ID_PHAT_GIAO }}
+          FB_PAGE_TOKEN_PHAT_GIAO: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
+          FB_PAGE_ID_LUAT: ${{ secrets.FB_PAGE_ID_LUAT }}
+          FB_PAGE_TOKEN_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
           FB_POST_MODE: ${{ secrets.FB_POST_MODE || 'reels' }}
           FB_REELS_STATE: ${{ secrets.FB_REELS_STATE || 'PUBLISHED' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
-            node scripts/publish-fb.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
+            node scripts/publish-fb.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
           else
-            node scripts/publish-fb.mjs --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+            node scripts/publish-fb.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
-      - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history.json)
-        if: ${{ github.event.inputs.dry_run != 'true' }}
+      - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history*.json)
+        if: ${{ steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git pull --rebase origin main || true
-          git add -f output/history.json
+          git add -f output/history*.json
           if ! git diff --cached --quiet; then
-            git commit -m "chore: cập nhật lịch sử bài đăng ${{ steps.vn_run.outputs.run_key }}"
+            git commit -m "chore: cập nhật lịch sử ${{ steps.vn_run.outputs.run_key }}"
             git push
           fi

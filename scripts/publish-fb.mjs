@@ -11,29 +11,21 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, '..');
+import {
+  ROOT_DIR,
+  getTodayVN,
+  loadChannelConfig,
+  resolveRunKey,
+  resolveHistoryPath,
+} from './channel-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
-// Lấy ngày hiện tại theo múi giờ Việt Nam (Asia/Ho_Chi_Minh)
-function getTodayVN() {
-  const formatter = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
-  return formatter.format(new Date());
-}
-
-// Đọc tham số dòng lệnh (--date, --slot, --dry-run, --mode)
+// Đọc tham số dòng lệnh (--channel, --date, --slot, --dry-run, --mode)
 function parseArgs(argv) {
   const opts = {
+    channel: 'meo-ai',
     date: getTodayVN(),
     slot: '',
     dryRun: false,
@@ -41,7 +33,9 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--date' && argv[i + 1]) {
+    if (arg === '--channel' && argv[i + 1]) {
+      opts.channel = argv[++i];
+    } else if (arg === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
     } else if (arg === '--slot' && argv[i + 1]) {
       opts.slot = argv[++i];
@@ -52,10 +46,6 @@ function parseArgs(argv) {
     }
   }
   return opts;
-}
-
-function resolveRunKey(date, slot) {
-  return slot && slot !== 'none' ? `${date}-${slot}` : date;
 }
 
 // Đăng Facebook Reels theo luồng 3 bước chuẩn của Meta Graph API
@@ -160,9 +150,8 @@ async function publishStandardVideo({ graphVersion, pageId, accessToken, videoPa
   };
 }
 
-// Ghi nhận lịch sử bài đã đăng vào output/history.json để tránh trùng chủ đề (hỗ trợ nhiều khung giờ/ngày)
-function recordHistory({ date, slot, runKey, script, publishResult }) {
-  const historyPath = path.join(ROOT_DIR, 'output', 'history.json');
+// Ghi nhận lịch sử bài đã đăng vào file history riêng của từng kênh
+function recordHistory({ historyPath, channel, date, slot, runKey, script, publishResult }) {
   let history = { posts: [] };
   if (fs.existsSync(historyPath)) {
     try {
@@ -173,9 +162,9 @@ function recordHistory({ date, slot, runKey, script, publishResult }) {
     }
   }
 
-  // Tránh trùng bản ghi cùng run_key (date + slot)
   const idx = history.posts.findIndex((p) => (p.run_key || p.date) === runKey);
   const entry = {
+    channel,
     run_key: runKey,
     date,
     slot: slot || 'daily',
@@ -201,7 +190,9 @@ function recordHistory({ date, slot, runKey, script, publishResult }) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const runKey = resolveRunKey(opts.date, opts.slot);
+  const channelConfig = loadChannelConfig(opts.channel);
+  const historyPath = resolveHistoryPath(channelConfig);
+  const runKey = resolveRunKey(opts.channel, opts.date, opts.slot);
   const dayDir = path.join(ROOT_DIR, 'output', runKey);
   const scriptPath = path.join(dayDir, 'script.json');
   const videoPath = path.join(dayDir, 'reel.mp4');
@@ -229,14 +220,15 @@ async function main() {
   }
 
   const graphVersion = process.env.FB_GRAPH_VERSION || 'v22.0';
-  const pageId = (process.env.FB_PAGE_ID || '').trim();
-  const accessToken = (process.env.FB_PAGE_ACCESS_TOKEN || '').trim();
+  const pageIdEnv = channelConfig.fb_page_id_env || 'FB_PAGE_ID';
+  const tokenEnv = channelConfig.fb_token_env || 'FB_PAGE_ACCESS_TOKEN';
+  const pageId = (process.env[pageIdEnv] || '').trim();
+  const accessToken = (process.env[tokenEnv] || '').trim();
   const reelsState = (process.env.FB_REELS_STATE || 'PUBLISHED').trim().toUpperCase();
 
   if (!pageId || !accessToken) {
     throw new Error(
-      'Thiếu FB_PAGE_ID hoặc FB_PAGE_ACCESS_TOKEN trong file .env. ' +
-        'Hãy điền vào .env hoặc chạy: npm.cmd run exchange-token -- <SHORT_LIVED_USER_TOKEN>'
+      `Thiếu ${pageIdEnv} hoặc ${tokenEnv} cho kênh "${opts.channel}" (${channelConfig.page_name || ''}).`
     );
   }
 
@@ -261,7 +253,9 @@ async function main() {
     });
   }
 
-  const historyPath = recordHistory({
+  const historyPathSaved = recordHistory({
+    historyPath,
+    channel: opts.channel,
     date: opts.date,
     slot: opts.slot,
     runKey,
@@ -271,11 +265,11 @@ async function main() {
   const receiptPath = path.join(dayDir, 'publish-result.json');
   fs.writeFileSync(receiptPath, JSON.stringify(result, null, 2), 'utf8');
 
-  console.log('✅ Đăng Facebook thành công!');
+  console.log(`✅ Đăng Facebook thành công cho kênh [${opts.channel}] (${channelConfig.page_name || pageId})!`);
   console.log(`   - Chế độ   : ${result.mode} (${result.state})`);
   console.log(`   - Video ID : ${result.video_id}`);
   console.log(`   - Post ID  : ${result.post_id}`);
-  console.log(`   - Lịch sử  : ${historyPath}`);
+  console.log(`   - Lịch sử  : ${historyPathSaved}`);
 }
 
 main().catch((err) => {

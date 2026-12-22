@@ -14,51 +14,34 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, '..');
+import {
+  ROOT_DIR,
+  getTodayVN,
+  getDefaultSlotVN,
+  loadChannelConfig,
+  resolveRunKey,
+  resolveHistoryPath,
+} from './channel-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
-function getTodayVN() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
-function getDefaultSlotVN() {
-  const hourStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    hour: '2-digit',
-    hour12: false,
-  }).format(new Date());
-  const hour = parseInt(hourStr, 10);
-  return hour < 14 ? 'morning' : 'evening';
-}
-
 function parseArgs(argv) {
   const opts = {
+    channel: 'meo-ai',
     date: getTodayVN(),
     slot: getDefaultSlotVN(),
   };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--date' && argv[i + 1]) {
+    if (argv[i] === '--channel' && argv[i + 1]) {
+      opts.channel = argv[++i];
+    } else if (argv[i] === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
     } else if (argv[i] === '--slot' && argv[i + 1]) {
       opts.slot = argv[++i];
     }
   }
   return opts;
-}
-
-function resolveRunKey(date, slot) {
-  return slot && slot !== 'none' ? `${date}-${slot}` : date;
 }
 
 // Tạo prompt chuẩn viral Reels tiếng Việt để tăng tỷ lệ xem hết, bình luận và theo dõi (Follow)
@@ -74,8 +57,12 @@ function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousT
       ? previousTopics.slice(-50).map((t, i) => `${i + 1}. ${t}`).join('\n')
       : '(Chưa có bài nào)';
 
+  const extraRulesBlock = contentConfig.extra_rules
+    ? `\nQUY TẮC RIÊNG ĐẶC THÙ CỦA KÊNH NÀY (ƯU TIÊN TUÂN THỦ):\n${contentConfig.extra_rules}\n`
+    : '';
+
   return `Bạn là chuyên gia sáng tạo nội dung Facebook Reels viral bằng tiếng Việt chuyên kéo Follow tự nhiên.
-Hãy viết kịch bản cho tập Series **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
+Hãy viết kịch bản cho kênh **${contentConfig.page_name || seriesPrefix}**, tập Series **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
 
 Thông tin kênh:
 - Ngách nội dung: ${contentConfig.niche}
@@ -85,7 +72,7 @@ Thông tin kênh:
 - CTA chuẩn: ${contentConfig.cta}
 - Hashtags mặc định: ${hashtags}
 - Phong cách ảnh minh họa: ${contentConfig.visual_style}
-
+${extraRulesBlock}
 Các chủ đề ĐÃ ĐĂNG trước đây (tuyệt đối KHÔNG lặp lại ý tưởng):
 ${recentList}
 
@@ -271,7 +258,8 @@ async function generateSceneImage({ imagePrompt, outputPath, geminiKey, openaiKe
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const runKey = resolveRunKey(opts.date, opts.slot);
+  const contentConfig = loadChannelConfig(opts.channel);
+  const runKey = resolveRunKey(opts.channel, opts.date, opts.slot);
   const geminiKey = (process.env.GEMINI_API_KEY || '').trim();
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
 
@@ -281,9 +269,7 @@ async function main() {
     );
   }
 
-  const contentConfigPath = path.join(ROOT_DIR, 'config', 'content.json');
-  const historyPath = path.join(ROOT_DIR, 'output', 'history.json');
-  const contentConfig = JSON.parse(fs.readFileSync(contentConfigPath, 'utf8'));
+  const historyPath = resolveHistoryPath(contentConfig);
   const history = fs.existsSync(historyPath)
     ? JSON.parse(fs.readFileSync(historyPath, 'utf8'))
     : { posts: [] };
@@ -336,6 +322,8 @@ async function main() {
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
   const epTag = `#${String(episodeNumber).padStart(2, '0')}`;
   const scriptData = {
+    channel: opts.channel,
+    page_name: contentConfig.page_name || '',
     date: opts.date,
     slot: opts.slot,
     run_key: runKey,

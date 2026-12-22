@@ -12,14 +12,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import ffmpegPath from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+import {
+  ROOT_DIR,
+  getTodayVN,
+  loadChannelConfig,
+  resolveRunKey,
+} from './channel-utils.mjs';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, '..');
 const FFMPEG_PATH =
   process.env.FFMPEG_BIN ||
   (process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegPath);
@@ -27,19 +29,12 @@ const FFPROBE_PATH =
   process.env.FFPROBE_BIN ||
   (process.platform === 'linux' && fs.existsSync('/usr/bin/ffprobe') ? '/usr/bin/ffprobe' : ffprobeStatic.path);
 
-function getTodayVN() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-}
-
 function parseArgs(argv) {
-  const opts = { date: getTodayVN(), slot: '', copyTo: '' };
+  const opts = { channel: 'meo-ai', date: getTodayVN(), slot: '', copyTo: '' };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--date' && argv[i + 1]) {
+    if (argv[i] === '--channel' && argv[i + 1]) {
+      opts.channel = argv[++i];
+    } else if (argv[i] === '--date' && argv[i + 1]) {
       opts.date = argv[++i];
     } else if (argv[i] === '--slot' && argv[i + 1]) {
       opts.slot = argv[++i];
@@ -48,10 +43,6 @@ function parseArgs(argv) {
     }
   }
   return opts;
-}
-
-function resolveRunKey(date, slot) {
-  return slot && slot !== 'none' ? `${date}-${slot}` : date;
 }
 
 // Tìm font hệ thống (hỗ trợ cả Windows và Linux/GitHub Actions) có đầy đủ dấu tiếng Việt
@@ -173,6 +164,8 @@ function renderSceneClip({
   durationSec,
   outputClipPath,
   fontPath,
+  badgeBg = '0xFACC15',
+  badgeText = '0x0F172A',
 }) {
   const fps = 30;
   const totalFrames = Math.max(30, Math.ceil(durationSec * fps));
@@ -210,13 +203,13 @@ function renderSceneClip({
   );
   currentLabel = 'vdim';
 
-  // Nhãn Series vàng nổi bật ở vùng an toàn phía trên (ví dụ: MẸO AI #02)
+  // Nhãn Series nổi bật theo màu nhận diện của từng kênh
   if (escapedHeaderFile) {
     filters.push(
       `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedHeaderFile}':` +
-        `fontcolor=0x0F172A:fontsize=46:line_spacing=10:` +
+        `fontcolor=${badgeText}:fontsize=46:line_spacing=10:` +
         `x=(w-text_w)/2:y=165:` +
-        `box=1:boxcolor=0xFACC15@0.96:boxborderw=22[vhead]`
+        `box=1:boxcolor=${badgeBg}@0.96:boxborderw=22[vhead]`
     );
     currentLabel = 'vhead';
   }
@@ -256,16 +249,16 @@ function renderSceneClip({
   execFileSync(FFMPEG_PATH, ffmpegArgs, { stdio: 'pipe' });
 }
 
-// Hoàn thiện video master: thêm thanh tiến độ mượt dọc toàn video + trộn nhạc nền ambient không bản quyền
-function masterFinalReel({ rawConcatPath, finalVideoPath, bgmPath, bgmVolume = 0.14 }) {
+// Hoàn thiện video master: thêm thanh tiến độ mượt dọc toàn video + trộn nhạc nền không bản quyền
+function masterFinalReel({ rawConcatPath, finalVideoPath, bgmPath, bgmVolume = 0.14, progressColor = '0xFACC15' }) {
   const totalDur = getMediaDuration(rawConcatPath);
   const fadeOutStart = Math.max(0.5, totalDur - 1.2).toFixed(2);
   const hasBgm = bgmPath && fs.existsSync(bgmPath);
 
-  // Thanh tiến độ vàng chạy mượt từ trái sang phải trên mép trên vùng an toàn (tạo cảm giác cuốn hút, tăng tỷ lệ xem hết)
+  // Thanh tiến độ chạy mượt từ trái sang phải theo màu nhận diện kênh
   const videoFilter =
     `[0:v]drawbox=x=0:y=0:w=iw:h=16:color=white@0.25:t=fill,` +
-    `drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=0xFACC15@0.98:t=fill[vfinal]`;
+    `drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=${progressColor}@0.98:t=fill[vfinal]`;
 
   if (hasBgm) {
     const audioFilter =
@@ -323,19 +316,19 @@ function masterFinalReel({ rawConcatPath, finalVideoPath, bgmPath, bgmVolume = 0
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const runKey = resolveRunKey(opts.date, opts.slot);
+  const contentConfig = loadChannelConfig(opts.channel);
+  const runKey = resolveRunKey(opts.channel, opts.date, opts.slot);
   const dayDir = path.join(ROOT_DIR, 'output', runKey);
   const scriptPath = path.join(dayDir, 'script.json');
-  const contentConfigPath = path.join(ROOT_DIR, 'config', 'content.json');
 
   if (!fs.existsSync(scriptPath)) {
     throw new Error(`Không tìm thấy file kịch bản: ${scriptPath}`);
   }
 
   const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
-  const contentConfig = fs.existsSync(contentConfigPath)
-    ? JSON.parse(fs.readFileSync(contentConfigPath, 'utf8'))
-    : {};
+  const badgeBg = contentConfig.badge_bg || '0xFACC15';
+  const badgeText = contentConfig.badge_text || '0x0F172A';
+  const progressColor = contentConfig.progress_color || '0xFACC15';
 
   const voice = script.voice || contentConfig.voice || 'vi-VN-HoaiMyNeural';
   const speechRate = script.speech_rate || contentConfig.speech_rate || '+10%';
@@ -412,6 +405,8 @@ async function main() {
       durationSec: clipDur,
       outputClipPath: clipPath,
       fontPath,
+      badgeBg,
+      badgeText,
     });
 
     clipPaths.push(clipPath);
@@ -439,6 +434,7 @@ async function main() {
     finalVideoPath,
     bgmPath,
     bgmVolume,
+    progressColor,
   });
 
   const stat = fs.statSync(finalVideoPath);
