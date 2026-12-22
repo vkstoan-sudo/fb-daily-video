@@ -1,6 +1,6 @@
 {
   "channel_id": "luat-doi-song",
-  "page_name": "Luật & Đời Sống – Hỏi Đáp Tranh Luận",
+  "page_name": "Luật & Đời Sống - Hỏi Đáp Tranh Luận",
   "fb_page_id_env": "FB_PAGE_ID_LUAT",
   "fb_token_env": "FB_PAGE_TOKEN_LUAT",
   "history_file": "output/history-luat-doi-song.json",
