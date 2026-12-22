@@ -1,15 +1,13 @@
 /**
  * Script chạy tự động trên Cloud (GitHub Actions) để:
- *  1. Đọc config/content.json và output/history.json (tính số tập Series tự động + tránh trùng chủ đề)
- *  2. Gọi Gemini API (hoặc OpenAI API) viết kịch bản Viral Reels 5 cảnh (~30s):
- *     - Cảnh 1: Scroll-stopper Hook 3 giây đầu (không chào hỏi dài dòng)
- *     - Cảnh 2-4: 3 ý thực chiến nhanh, dễ áp dụng ngay
- *     - Cảnh 5: Câu hỏi kéo bình luận + CTA Follow đón xem Tập kế tiếp
- *  3. Tự động tạo ảnh minh họa dọc 9:16 cho từng cảnh
- *  4. Lưu vào output/<YYYY-MM-DD>-<slot>/script.json
- *
- * Cách dùng:
- *  node scripts/generate-daily.mjs --date 2026-12-22 --slot evening
+ *  1. Đọc config/channels/<channel>.json và history riêng (tính số tập Series + tránh trùng chủ đề)
+ *  2. Gọi Gemini API (hoặc OpenAI API) viết kịch bản Viral Reels 5 cảnh (~30s)
+ *  3. Đảm bảo 100% (5/5 cảnh) đều có ảnh minh họa 9:16 sắc nét:
+ *     - Ưu tiên 1: Gemini / OpenAI Image API (nếu khóa có quota tạo ảnh)
+ *     - Ưu tiên 2: Pollinations AI (768x1344 tỷ lệ 9:16, có giãn nhịp + retry chống rate-limit)
+ *     - Ưu tiên 3: Ảnh thật HD từ Wikimedia Commons theo từ khóa cảnh (stock_keywords)
+ *     - Ưu tiên 4: Ảnh nghệ thuật HD 1080x1920 từ Picsum (tuyệt đối không để nền đen trơn chỉ có chữ)
+ *  4. Lưu vào output/<channel>-<YYYY-MM-DD>-<slot>/script.json
  */
 
 import fs from 'node:fs';
@@ -33,18 +31,29 @@ function parseArgs(argv) {
     slot: getDefaultSlotVN(),
   };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--channel' && argv[i + 1]) {
-      opts.channel = argv[++i];
-    } else if (argv[i] === '--date' && argv[i + 1]) {
-      opts.date = argv[++i];
-    } else if (argv[i] === '--slot' && argv[i + 1]) {
-      opts.slot = argv[++i];
-    }
+    if (argv[i] === '--channel' && argv[i + 1]) opts.channel = argv[++i];
+    else if (argv[i] === '--date' && argv[i + 1]) opts.date = argv[++i];
+    else if (argv[i] === '--slot' && argv[i + 1]) opts.slot = argv[++i];
   }
   return opts;
 }
 
-// Tạo prompt chuẩn viral Reels tiếng Việt để tăng tỷ lệ xem hết, bình luận và theo dõi (Follow)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Kiểm tra buffer có phải ảnh JPEG/PNG/WebP thật hợp lệ không (tránh lưu nhầm trang lỗi HTML)
+function detectImageExt(buf) {
+  if (!buf || buf.length < 10000) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+  return null;
+}
+
 function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics }) {
   const sceneCount = contentConfig.scene_count || 5;
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
@@ -61,14 +70,14 @@ function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousT
     ? `\nQUY TẮC RIÊNG ĐẶC THÙ CỦA KÊNH NÀY (ƯU TIÊN TUÂN THỦ):\n${contentConfig.extra_rules}\n`
     : '';
 
-  return `Bạn là chuyên gia sáng tạo nội dung Facebook Reels viral bằng tiếng Việt chuyên kéo Follow tự nhiên.
+  return `Bạn là chuyên gia sáng tạo nội dung Facebook Reels & YouTube Shorts viral bằng tiếng Việt chuyên kéo Follow tự nhiên.
 Hãy viết kịch bản cho kênh **${contentConfig.page_name || seriesPrefix}**, tập Series **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
 
 Thông tin kênh:
 - Ngách nội dung: ${contentConfig.niche}
 - Đối tượng khán giả: ${contentConfig.target_audience}
 - Phong cách: ${contentConfig.tone}
-- Thời lượng mục tiêu: ~${contentConfig.duration_target_seconds || 30} giây với đúng ${sceneCount} cảnh cắt nhanh (mỗi cảnh 5-6 giây để giữ nhịp cao, tăng tỷ lệ xem hết)
+- Thời lượng mục tiêu: ~${contentConfig.duration_target_seconds || 30} giây với đúng ${sceneCount} cảnh cắt nhanh (mỗi cảnh 5-6 giây)
 - CTA chuẩn: ${contentConfig.cta}
 - Hashtags mặc định: ${hashtags}
 - Phong cách ảnh minh họa: ${contentConfig.visual_style}
@@ -76,34 +85,32 @@ ${extraRulesBlock}
 Các chủ đề ĐÃ ĐĂNG trước đây (tuyệt đối KHÔNG lặp lại ý tưởng):
 ${recentList}
 
-QUY TẮC VIRAL REELS BẮT BUỘC:
-1. Cảnh 1 (Hook 3 giây đầu): TUYỆT ĐỐI KHÔNG nói "Xin chào", "Hôm nay mình sẽ...". Vào thẳng một câu gây sốc/tò mò hoặc đánh đúng nỗi đau công việc (10-14 từ tiếng Việt). Ví dụ kiểu: "90% người dùng AI đang lãng phí 2 tiếng mỗi ngày vì bỏ qua mẹo này!"
-2. Cảnh 2 đến Cảnh ${sceneCount - 1}: Đưa ra giải pháp CỤ THỂ, có tên công cụ / mẫu câu prompt / con số rõ ràng để người xem muốn LƯU LẠI (Save) hoặc XEM LẠI (Rewatch). Mỗi cảnh ngắn gọn 14-19 từ.
-3. Cảnh ${sceneCount} (CTA kéo Comment & Follow): Đặt 1 câu hỏi cực ngắn để kích thích bình luận + nhắc lưu video và bấm Theo dõi để xem tập **${seriesPrefix} ${nextEpTag}** vào **${nextSlotText}**!
-4. Caption Facebook:
-   - Dòng 1 là câu hook giật tít ngắn gọn + emoji.
-   - 3 gạch đầu dòng tóm tắt giá trị cốt lõi.
-   - 1 câu hỏi mở dễ trả lời để kéo bình luận (ví dụ: "Bạn đang dùng công cụ AI nào nhiều nhất? Comment bên dưới nhé 👇").
-   - Dòng kêu gọi Follow cho tập ${nextEpTag} lúc ${nextSlotText} + hashtags mặc định.
+QUY TẮC BẮT BUỘC:
+1. Cảnh 1 (Hook 3 giây đầu): TUYỆT ĐỐI KHÔNG chào hỏi dài dòng. Vào thẳng câu gây tò mò/tranh luận/chạm cảm xúc (10-14 từ tiếng Việt).
+2. Cảnh 2 đến Cảnh ${sceneCount - 1}: Giá trị cốt lõi cụ thể, thực chiến, ngắn gọn 14-19 từ/cảnh.
+3. Cảnh ${sceneCount}: Câu hỏi kéo bình luận + nhắc lưu video & Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
+4. Mỗi cảnh phải có:
+   - "image_prompt": mô tả hình ảnh sinh động bằng tiếng Anh khớp phong cách kênh, KHÔNG có chữ trong ảnh.
+   - "stock_keywords": 2-3 từ khóa tiếng Anh đơn giản để tìm ảnh nền thật liên quan nếu cần dự phòng (ví dụ: "golden lotus temple", "courtroom gavel law", "modern workspace laptop").
 
 Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
 {
   "topic": "Chủ đề ngắn gọn (10-15 từ tiếng Việt)",
   "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption đăng Facebook Reels cuốn hút theo đúng quy tắc trên",
+  "caption": "Caption đăng Facebook Reels & YouTube Shorts cuốn hút bằng tiếng Việt, có câu hỏi kéo bình luận, CTA Follow tập ${nextEpTag} và hashtags mặc định",
   "scenes": [
     {
-      "narration": "Lời đọc tiếng Việt dứt khoát, tự nhiên, tốc độ nhanh cho cảnh này",
-      "subtitle": "Phụ đề nổi bật trên màn hình (tối đa 10 từ tiếng Việt, súc tích, dễ đọc lướt)",
-      "image_prompt": "Detailed English visual prompt matching visual_style, vertical 9:16 portrait, high contrast, strictly NO text or letters anywhere in the image"
+      "narration": "Lời đọc tiếng Việt dứt khoát, tự nhiên cho cảnh này",
+      "subtitle": "Phụ đề nổi bật trên màn hình (tối đa 10 từ tiếng Việt)",
+      "image_prompt": "Vivid English visual scene description, vertical 9:16 portrait, cinematic lighting, strictly no text",
+      "stock_keywords": "2-3 simple English photo keywords"
     }
   ]
 }
 Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
 }
 
-// Gọi Gemini REST API (ưu tiên gemini-flash-latest đã xác thực ổn định)
 async function generateScriptWithGemini(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
@@ -121,10 +128,7 @@ async function generateScriptWithGemini(prompt, apiKey) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.95,
-        },
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.95 },
       }),
     });
     const data = await res.json();
@@ -138,19 +142,14 @@ async function generateScriptWithGemini(prompt, apiKey) {
     lastError = `Model ${model}: ${JSON.stringify(data.error || data)}`;
     console.warn(`  [Gemini Text] Model ${model} không khả dụng (${res.status}), thử model kế tiếp...`);
   }
-
   throw new Error(`Lỗi Gemini Text API: ${lastError}`);
 }
 
-// Dự phòng OpenAI Chat Completions API nếu dùng OPENAI_API_KEY
 async function generateScriptWithOpenAI(prompt, apiKey) {
   const model = process.env.OPENAI_TEXT_MODEL || 'gpt-4o-mini';
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
       response_format: { type: 'json_object' },
@@ -162,95 +161,178 @@ async function generateScriptWithOpenAI(prompt, apiKey) {
     }),
   });
   const data = await res.json();
-  if (!res.ok || data.error) {
-    throw new Error(`Lỗi OpenAI Text API: ${JSON.stringify(data.error || data)}`);
-  }
-
-  const rawText = data.choices?.[0]?.message?.content;
-  if (!rawText) {
-    throw new Error('OpenAI không trả về nội dung kịch bản.');
-  }
-  return JSON.parse(rawText);
+  if (!res.ok || data.error) throw new Error(`Lỗi OpenAI Text API: ${JSON.stringify(data.error || data)}`);
+  return JSON.parse(data.choices[0].message.content);
 }
 
-// Sinh ảnh minh họa dọc 9:16 (Gemini Image -> OpenAI Image -> Pollinations miễn phí -> fallback nền gradient)
-async function generateSceneImage({ imagePrompt, outputPath, geminiKey, openaiKey }) {
-  if (geminiKey) {
-    const imgModels = [
-      process.env.GEMINI_IMAGE_MODEL,
-      'gemini-3.1-flash-image',
-      'gemini-3.1-flash-lite-image',
-      'gemini-nano-banana-3',
-    ].filter(Boolean);
+// Nguồn dự phòng 3: Tìm ảnh thật HD từ Wikimedia Commons (miễn phí 100%, không cần API key)
+async function fetchWikimediaPhoto(keywords, sceneIndex) {
+  const query = (keywords || 'nature architecture').trim();
+  const apiUrl =
+    `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
+    `&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(`${query} filetype:bitmap`)}` +
+    `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1080`;
+  const res = await fetch(apiUrl, { headers: { 'User-Agent': 'AutoReelsBot/1.0 (https://github.com/vkstoan-sudo)' } });
+  if (!res.ok) return null;
+  const data = await res.json();
+  const pages = Object.values(data.query?.pages || {});
+  const validUrls = [];
+  for (const p of pages) {
+    const info = p.imageinfo?.[0];
+    if (!info) continue;
+    const mime = info.mime || '';
+    if (!mime.startsWith('image/jpeg') && !mime.startsWith('image/png')) continue;
+    if ((info.width || 0) < 600 || (info.height || 0) < 600) continue;
+    validUrls.push(info.thumburl || info.url);
+  }
+  if (validUrls.length === 0) return null;
 
-    for (const imgModel of imgModels) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `${imagePrompt}. Aspect ratio 9:16 vertical portrait, strictly no text.` }] }],
-            generationConfig: { responseModalities: ['IMAGE'] },
-          }),
-        });
+  const chosenUrl = validUrls[sceneIndex % validUrls.length];
+  const imgRes = await fetch(chosenUrl, { headers: { 'User-Agent': 'AutoReelsBot/1.0' } });
+  if (!imgRes.ok) return null;
+  const buf = Buffer.from(await imgRes.arrayBuffer());
+  const ext = detectImageExt(buf);
+  return ext ? { buf, ext } : null;
+}
+
+// Nguồn dự phòng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo 100% luôn có ảnh thật, không bao giờ đen trơn)
+async function fetchPicsumPhoto(seedText) {
+  const seed = encodeURIComponent(seedText.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24) || String(Date.now()));
+  const res = await fetch(`https://picsum.photos/seed/${seed}/1080/1920`, { redirect: 'follow' });
+  if (!res.ok) return null;
+  const buf = Buffer.from(await res.arrayBuffer());
+  const ext = detectImageExt(buf);
+  return ext ? { buf, ext } : null;
+}
+
+// Tạo / tải ảnh minh họa 9:16 cho từng cảnh (4 tầng dự phòng đảm bảo 5/5 cảnh đều có ảnh sắc nét)
+async function generateSceneImage({
+  sceneIndex,
+  imagePrompt,
+  stockKeywords,
+  dayDir,
+  geminiKey,
+  openaiKey,
+  state,
+}) {
+  const baseName = `scene-${sceneIndex + 1}`;
+
+  // Tầng 1: Gemini native image (bỏ qua ngay nếu key free đã báo 429 hết quota)
+  if (geminiKey && !state.geminiImageExhausted) {
+    const imgModel = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${imgModel}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `${imagePrompt}. Vertical 9:16 portrait, strictly no text.` }] }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
+        }),
+      });
+      if (res.status === 429) {
+        state.geminiImageExhausted = true;
+        console.log('  [Ảnh/Gemini] Key miễn phí không có quota tạo ảnh, chuyển thẳng sang nguồn AI miễn phí...');
+      } else if (res.ok) {
         const data = await res.json();
         const parts = data.candidates?.[0]?.content?.parts || [];
         const imgPart = parts.find((p) => p.inlineData?.data);
-        if (res.ok && imgPart?.inlineData?.data) {
-          fs.writeFileSync(outputPath, Buffer.from(imgPart.inlineData.data, 'base64'));
-          return outputPath;
+        if (imgPart?.inlineData?.data) {
+          const buf = Buffer.from(imgPart.inlineData.data, 'base64');
+          const ext = detectImageExt(buf);
+          if (ext) {
+            const fileName = `${baseName}.${ext}`;
+            fs.writeFileSync(path.join(dayDir, fileName), buf);
+            console.log(`  [Ảnh] OK từ Gemini (${fileName}, ${Math.round(buf.length / 1024)} KB)`);
+            return fileName;
+          }
         }
-      } catch {
-        // Thử nguồn tiếp theo
       }
+    } catch {
+      // Tiếp tục tầng dự phòng
     }
   }
 
+  // Tầng 1b: OpenAI Images API (nếu người dùng có OPENAI_API_KEY)
   if (openaiKey) {
     try {
       const res = await fetch('https://api.openai.com/v1/images/generations', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${openaiKey}`,
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${openaiKey}` },
         body: JSON.stringify({
           model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1',
-          prompt: `${imagePrompt}. Vertical 9:16 portrait composition, strictly no text.`,
+          prompt: `${imagePrompt}. Vertical 9:16 portrait, strictly no text.`,
           size: '1024x1536',
         }),
       });
       const data = await res.json();
       const b64 = data.data?.[0]?.b64_json;
       if (res.ok && b64) {
-        fs.writeFileSync(outputPath, Buffer.from(b64, 'base64'));
-        return outputPath;
+        const buf = Buffer.from(b64, 'base64');
+        const ext = detectImageExt(buf) || 'png';
+        const fileName = `${baseName}.${ext}`;
+        fs.writeFileSync(path.join(dayDir, fileName), buf);
+        console.log(`  [Ảnh] OK từ OpenAI (${fileName}, ${Math.round(buf.length / 1024)} KB)`);
+        return fileName;
       }
     } catch {
-      // Thử nguồn tiếp theo
+      // Tiếp tục tầng dự phòng
     }
   }
 
-  // Nguồn miễn phí Pollinations.ai (không cần API key)
-  try {
-    const seed = Math.floor(Math.random() * 1_000_000);
-    const pollPrompt = `${imagePrompt}, vertical 9:16 composition, vibrant high contrast 3d illustration, no text`;
-    const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(pollPrompt)}?width=1080&height=1920&nologo=true&seed=${seed}`;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 35000);
-    const res = await fetch(pollUrl, { signal: controller.signal });
-    clearTimeout(timer);
-    const ct = res.headers.get('content-type') || '';
-    if (res.ok && ct.startsWith('image/')) {
-      const arrBuf = await res.arrayBuffer();
-      if (arrBuf.byteLength > 10000) {
-        fs.writeFileSync(outputPath, Buffer.from(arrBuf));
-        return outputPath;
+  // Tầng 2: Pollinations AI (768x1344 chuẩn 9:16, giãn nhịp 4.5s + retry 3 lần chống rate-limit)
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (sceneIndex > 0 || attempt > 1) {
+      await sleep(attempt === 1 ? 4500 : 6000 * attempt);
+    }
+    try {
+      const seed = Math.floor(Math.random() * 900_000) + 100_000;
+      const cleanPrompt = `${imagePrompt}, vertical 9:16 cinematic vibrant illustration, no text`.slice(0, 320);
+      const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=1344&nologo=true&seed=${seed}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 50000);
+      const res = await fetch(pollUrl, { signal: controller.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const buf = Buffer.from(await res.arrayBuffer());
+        const ext = detectImageExt(buf);
+        if (ext) {
+          const fileName = `${baseName}.${ext}`;
+          fs.writeFileSync(path.join(dayDir, fileName), buf);
+          console.log(`  [Ảnh] OK từ Pollinations AI (${fileName}, ${Math.round(buf.length / 1024)} KB)`);
+          return fileName;
+        }
       }
+      console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 chưa thành công (HTTP ${res.status})`);
+    } catch (err) {
+      console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 lỗi: ${err.message}`);
+    }
+  }
+
+  // Tầng 3: Ảnh thật HD từ Wikimedia Commons theo stock_keywords của cảnh
+  try {
+    const wiki = await fetchWikimediaPhoto(stockKeywords || imagePrompt.split(',')[0], sceneIndex);
+    if (wiki) {
+      const fileName = `${baseName}.${wiki.ext}`;
+      fs.writeFileSync(path.join(dayDir, fileName), wiki.buf);
+      console.log(`  [Ảnh] OK từ Wikimedia HD (${fileName}, ${Math.round(wiki.buf.length / 1024)} KB)`);
+      return fileName;
     }
   } catch (err) {
-    console.warn(`  [Ảnh/Pollinations] Bỏ qua lỗi tạo ảnh: ${err.message}`);
+    console.warn(`  [Ảnh/Wikimedia] Lỗi: ${err.message}`);
+  }
+
+  // Tầng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo tuyệt đối không bao giờ ra nền đen trơn)
+  try {
+    const picsum = await fetchPicsumPhoto(`${stockKeywords || 'reel'}${sceneIndex}${Date.now()}`);
+    if (picsum) {
+      const fileName = `${baseName}.${picsum.ext}`;
+      fs.writeFileSync(path.join(dayDir, fileName), picsum.buf);
+      console.log(`  [Ảnh] OK từ Picsum HD (${fileName}, ${Math.round(picsum.buf.length / 1024)} KB)`);
+      return fileName;
+    }
+  } catch (err) {
+    console.warn(`  [Ảnh/Picsum] Lỗi: ${err.message}`);
   }
 
   return null;
@@ -264,9 +346,7 @@ async function main() {
   const openaiKey = (process.env.OPENAI_API_KEY || '').trim();
 
   if (!geminiKey && !openaiKey) {
-    throw new Error(
-      'Thiếu GEMINI_API_KEY hoặc OPENAI_API_KEY trong biến môi trường / GitHub Secrets.'
-    );
+    throw new Error('Thiếu GEMINI_API_KEY hoặc OPENAI_API_KEY trong biến môi trường / GitHub Secrets.');
   }
 
   const historyPath = resolveHistoryPath(contentConfig);
@@ -299,23 +379,22 @@ async function main() {
   const dayDir = path.join(ROOT_DIR, 'output', runKey);
   fs.mkdirSync(dayDir, { recursive: true });
 
+  const imageState = { geminiImageExhausted: false };
   for (let i = 0; i < generated.scenes.length; i++) {
     const scene = generated.scenes[i];
     const idx = i + 1;
-    const imgFileName = `scene-${idx}.png`;
-    const imgFullPath = path.join(dayDir, imgFileName);
-
-    if (scene.image_prompt) {
-      console.log(`🎨 [${idx}/${generated.scenes.length}] Đang tạo ảnh minh họa 9:16...`);
-      const saved = await generateSceneImage({
-        imagePrompt: scene.image_prompt,
-        outputPath: imgFullPath,
-        geminiKey,
-        openaiKey,
-      });
-      if (saved) {
-        scene.image_path = imgFileName;
-      }
+    console.log(`🎨 [${idx}/${generated.scenes.length}] Đang tạo ảnh minh họa 9:16...`);
+    const fileName = await generateSceneImage({
+      sceneIndex: i,
+      imagePrompt: scene.image_prompt || contentConfig.visual_style,
+      stockKeywords: scene.stock_keywords || contentConfig.page_name,
+      dayDir,
+      geminiKey,
+      openaiKey,
+      state: imageState,
+    });
+    if (fileName) {
+      scene.image_path = fileName;
     }
   }
 
@@ -339,8 +418,8 @@ async function main() {
 
   const scriptPath = path.join(dayDir, 'script.json');
   fs.writeFileSync(scriptPath, JSON.stringify(scriptData, null, 2), 'utf8');
-  console.log(`✅ Đã tạo kịch bản ${scriptData.badge_title} (${runKey}): "${scriptData.topic}"`);
-  console.log(`   - File: ${scriptPath}`);
+  const imgCount = scriptData.scenes.filter((s) => s.image_path).length;
+  console.log(`✅ Đã tạo kịch bản ${scriptData.badge_title} (${runKey}): "${scriptData.topic}" (có ảnh: ${imgCount}/${scriptData.scenes.length} cảnh)`);
 }
 
 main().catch((err) => {

@@ -207,11 +207,11 @@ function renderSceneClip({
 
   inputs.push('-i', audioPath);
 
-  // Lớp phủ tương phản tối ưu giúp phụ đề luôn nổi bật trên mọi nền ảnh
+  // Lớp phủ nhẹ để ảnh nền luôn sáng rõ, sắc nét trong khi vẫn nổi bật phụ đề trắng
   let currentLabel = 'bg';
   filters.push(
-    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.20:t=fill,` +
-      `drawbox=x=0:y=ih*0.58:w=iw:h=ih*0.30:color=black@0.46:t=fill[vdim]`
+    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.08:t=fill,` +
+      `drawbox=x=0:y=ih*0.60:w=iw:h=ih*0.24:color=black@0.32:t=fill[vdim]`
   );
   currentLabel = 'vdim';
 
@@ -396,7 +396,7 @@ async function main() {
       if (fs.existsSync(candidate)) resolvedImage = candidate;
     }
     if (!resolvedImage) {
-      for (const ext of ['png', 'jpg', 'jpeg']) {
+      for (const ext of ['jpg', 'png', 'jpeg', 'webp']) {
         const defaultImg = path.join(dayDir, `scene-${idx}.${ext}`);
         if (fs.existsSync(defaultImg)) {
           resolvedImage = defaultImg;
