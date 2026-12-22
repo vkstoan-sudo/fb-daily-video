@@ -1,3 +1,14 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "date": "2026-12-22",
+      "topic": "Sử dụng AI tự động hóa lịch làm việc và email mỗi sáng",
+      "title": "Biến AI thành trợ lý cá nhân, tiết kiệm 2 tiếng mỗi ngày cho người bận rộn",
+      "mode": "reels",
+      "video_id": "1473456248288849",
+      "post_id": "122103774789587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-22T03:19:20.120Z"
+    }
+  ]
 }
