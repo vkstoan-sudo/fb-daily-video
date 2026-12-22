@@ -48,16 +48,12 @@ jobs:
           - phat-giao
           - luat-doi-song
 
-    # Chỉ chạy kênh được chọn khi chạy thủ công (workflow_dispatch); chạy đủ 3 kênh khi chạy theo lịch (schedule)
-    if: ${{ github.event_name == 'schedule' || github.event.inputs.channel == 'all' || github.event.inputs.channel == matrix.channel }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Kiểm tra cấu hình Facebook Page của kênh
+      - name: Kiểm tra kênh cần chạy & cấu hình Facebook Page
         id: check_channel
         env:
+          EVT: ${{ github.event_name }}
+          INPUT_CH: ${{ github.event.inputs.channel }}
           CH: ${{ matrix.channel }}
           DRY: ${{ github.event.inputs.dry_run }}
           TOK_AI: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
@@ -65,15 +61,22 @@ jobs:
           TOK_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
         run: |
           READY="true"
-          if [ "$DRY" != "true" ]; then
+          if [ "$EVT" != "schedule" ] && [ -n "$INPUT_CH" ] && [ "$INPUT_CH" != "all" ] && [ "$INPUT_CH" != "$CH" ]; then
+            READY="false"
+            echo "⏭️ Bỏ qua kênh $CH (không nằm trong lựa chọn chạy thủ công: $INPUT_CH)."
+          elif [ "$DRY" != "true" ]; then
             if [ "$CH" = "meo-ai" ] && [ -z "$TOK_AI" ]; then READY="false"; fi
             if [ "$CH" = "phat-giao" ] && [ -z "$TOK_PG" ]; then READY="false"; fi
             if [ "$CH" = "luat-doi-song" ] && [ -z "$TOK_LUAT" ]; then READY="false"; fi
+            if [ "$READY" != "true" ]; then
+              echo "⏭️ Bỏ qua kênh $CH vì chưa cấu hình Page Access Token trên GitHub Secrets."
+            fi
           fi
           echo "ready=$READY" >> "$GITHUB_OUTPUT"
-          if [ "$READY" != "true" ]; then
-            echo "⏭️ Bỏ qua kênh $CH vì chưa cấu hình Page Access Token trên GitHub Secrets."
-          fi
+
+      - name: Checkout repository
+        if: steps.check_channel.outputs.ready == 'true'
+        uses: actions/checkout@v4
 
       - name: Setup Node.js 22
         if: steps.check_channel.outputs.ready == 'true'
