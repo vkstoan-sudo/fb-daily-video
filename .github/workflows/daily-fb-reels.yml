@@ -33,10 +33,10 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Cài đặt font tiếng Việt (Noto Sans) cho FFmpeg trên Linux
+      - name: Cài đặt font tiếng Việt (Noto Sans) & FFmpeg đầy đủ bộ lọc trên Linux
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-core
+          sudo apt-get install -y -qq fonts-noto-core ffmpeg
 
       - name: Cài đặt dependencies & FFmpeg binary
         run: |

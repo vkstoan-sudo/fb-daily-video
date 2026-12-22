@@ -82,9 +82,10 @@ Lưu ý: Mảng "scenes" phải có đúng ${sceneCount} phần tử. Cảnh 1 l
 async function generateScriptWithGemini(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
+    'gemini-flash-latest',
+    'gemini-flash-lite-latest',
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
-    'gemini-flash-latest',
   ].filter(Boolean);
 
   let lastError = null;
@@ -208,6 +209,27 @@ async function generateSceneImage({ imagePrompt, outputPath, geminiKey, openaiKe
     } catch (err) {
       console.warn(`  [Ảnh/OpenAI] Bỏ qua lỗi tạo ảnh: ${err.message}`);
     }
+  }
+
+  // Ưu tiên 3: Pollinations.ai (miễn phí, không cần API key) cho ảnh minh họa dọc 9:16
+  try {
+    const seed = Math.floor(Math.random() * 1_000_000);
+    const pollPrompt = `${imagePrompt}, vertical 9:16 composition, vibrant high quality 3d illustration, no text`;
+    const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(pollPrompt)}?width=1080&height=1920&nologo=true&seed=${seed}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 35000);
+    const res = await fetch(pollUrl, { signal: controller.signal });
+    clearTimeout(timer);
+    const ct = res.headers.get('content-type') || '';
+    if (res.ok && ct.startsWith('image/')) {
+      const arrBuf = await res.arrayBuffer();
+      if (arrBuf.byteLength > 10000) {
+        fs.writeFileSync(outputPath, Buffer.from(arrBuf));
+        return outputPath;
+      }
+    }
+  } catch (err) {
+    console.warn(`  [Ảnh/Pollinations] Bỏ qua lỗi tạo ảnh: ${err.message}`);
   }
 
   // Fallback an toàn: trả về null để render-video.mjs dùng nền gradient hiện đại

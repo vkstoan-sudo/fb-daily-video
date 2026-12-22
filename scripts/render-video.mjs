@@ -21,7 +21,12 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-const FFPROBE_PATH = ffprobeStatic.path;
+const FFMPEG_PATH =
+  process.env.FFMPEG_BIN ||
+  (process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegPath);
+const FFPROBE_PATH =
+  process.env.FFPROBE_BIN ||
+  (process.platform === 'linux' && fs.existsSync('/usr/bin/ffprobe') ? '/usr/bin/ffprobe' : ffprobeStatic.path);
 
 // Lấy ngày hiện tại theo múi giờ Việt Nam (Asia/Ho_Chi_Minh)
 function getTodayVN() {
@@ -248,7 +253,7 @@ function renderSceneClip({
     outputClipPath,
   ];
 
-  execFileSync(ffmpegPath, ffmpegArgs, { stdio: 'pipe' });
+  execFileSync(FFMPEG_PATH, ffmpegArgs, { stdio: 'pipe' });
 }
 
 async function main() {
@@ -358,7 +363,7 @@ async function main() {
   const finalVideoPath = path.join(dayDir, 'reel.mp4');
   console.log('🔗 Đang ghép các cảnh thành file reel.mp4 hoàn chỉnh...');
   execFileSync(
-    ffmpegPath,
+    FFMPEG_PATH,
     [
       '-y',
       '-f', 'concat',
