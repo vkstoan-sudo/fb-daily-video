@@ -1,0 +1,22 @@
+{
+  "language": "vi",
+  "niche": "Mẹo AI, công nghệ và nâng cao hiệu suất làm việc hằng ngày",
+  "target_audience": "Người đi làm, chủ kinh doanh nhỏ và người yêu công nghệ tại Việt Nam",
+  "tone": "Gần gũi, súc tích, dễ hiểu, có điểm nhấn ngay 3 giây đầu (hook mạnh)",
+  "duration_target_seconds": 35,
+  "scene_count": 4,
+  "voice": "vi-VN-HoaiMyNeural",
+  "voice_options": {
+    "female": "vi-VN-HoaiMyNeural",
+    "male": "vi-VN-NamMinhNeural"
+  },
+  "speech_rate": "+5%",
+  "cta": "Theo dõi trang để nhận thêm mẹo hay mỗi sáng lúc 08:00 nhé!",
+  "default_hashtags": [
+    "#MeoAI",
+    "#CongNghe",
+    "#HieuSuat",
+    "#ReelsVietNam"
+  ],
+  "visual_style": "Modern vibrant minimalist 3D digital illustration, vertical 9:16 portrait composition, clean lighting, no text inside the image"
+}

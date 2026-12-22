@@ -1,0 +1,21 @@
+{
+  "name": "fb-daily-video",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tự động tạo video Facebook Reels 9:16 tiếng Việt và đăng qua Facebook Graph API hằng ngày",
+  "scripts": {
+    "generate": "node scripts/generate-daily.mjs",
+    "render": "node scripts/render-video.mjs",
+    "publish": "node scripts/publish-fb.mjs",
+    "record-history": "node scripts/record-history.mjs",
+    "exchange-token": "node scripts/exchange-token.mjs",
+    "check-env": "node scripts/check-env.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "msedge-tts": "^2.0.3"
+  }
+}

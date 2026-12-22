@@ -1,0 +1,101 @@
+name: Tự động tạo & đăng Facebook Reels hằng ngày (08:00 VN)
+
+on:
+  schedule:
+    # 01:00 UTC = 08:00 sáng giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ tạo & dựng video MP4, KHÔNG đăng thật lên Facebook)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ tự lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-fb-reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt font tiếng Việt (Noto Sans) cho FFmpeg trên Linux
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core
+
+      - name: Cài đặt dependencies & FFmpeg binary
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          node node_modules/ffmpeg-static/install.js
+
+      - name: Xác định ngày chạy theo múi giờ Việt Nam
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            echo "date=${{ github.event.inputs.date }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "date=$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 1. AI viết kịch bản & tạo ảnh minh họa 9:16
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node scripts/generate-daily.mjs --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 2. Tạo giọng đọc tiếng Việt & dựng video Reels MP4 (1080x1920)
+        run: node scripts/render-video.mjs --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: Lưu file video mẫu lên GitHub Actions Artifact (7 ngày)
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ steps.vn_date.outputs.date }}
+          path: |
+            output/${{ steps.vn_date.outputs.date }}/reel.mp4
+            output/${{ steps.vn_date.outputs.date }}/script.json
+          retention-days: 7
+
+      - name: 3. Đăng video lên Facebook Page qua Facebook Graph API
+        env:
+          FB_APP_ID: ${{ secrets.FB_APP_ID }}
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_POST_MODE: ${{ secrets.FB_POST_MODE || 'reels' }}
+          FB_REELS_STATE: ${{ secrets.FB_REELS_STATE || 'PUBLISHED' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-fb.mjs --date "${{ steps.vn_date.outputs.date }}" --dry-run
+          else
+            node scripts/publish-fb.mjs --date "${{ steps.vn_date.outputs.date }}"
+          fi
+
+      - name: 4. Lưu lịch sử chủ đề đã đăng (output/history.json) để không bị trùng
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: cập nhật lịch sử bài đăng ngày ${{ steps.vn_date.outputs.date }}"
+            git push
+          fi
