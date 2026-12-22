@@ -9,6 +9,23 @@
       "post_id": "122103774789587378",
       "state": "PUBLISHED",
       "published_at": "2026-12-22T03:19:20.120Z"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-23-morning",
+      "date": "2026-12-23",
+      "slot": "morning",
+      "episode": 2,
+      "topic": "Biến file ghi âm cuộc họp thành biên bản hành động bằng AI trong chớp mắt",
+      "title": "MẸO AI #02: Biến Ghi Âm Cuộc Họp Thành Biên Bản Trong 10 Giây",
+      "mode": "reels",
+      "video_id": "1179622194441960",
+      "post_id": "122104407345587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-22T18:46:50.301Z",
+      "youtube_video_id": "AJn4xAV7AzI",
+      "youtube_url": "https://youtube.com/shorts/AJn4xAV7AzI",
+      "youtube_privacy": "public"
     }
   ]
 }
