@@ -43,11 +43,14 @@ async function main() {
 
   let chatId = explicitChatId;
   if (!chatId) {
-    const updData = await (await fetch(`https://api.telegram.org/bot${token}/getUpdates`)).json();
+    const updData = await (await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=20`)).json();
+    if (!updData.ok) {
+      throw new Error(`getUpdates lỗi: ${JSON.stringify(updData)}`);
+    }
     const updates = updData.result || [];
     const chats = new Map();
     for (const u of updates) {
-      const msg = u.message || u.channel_post || u.my_chat_member;
+      const msg = u.message || u.edited_message || u.channel_post || u.edited_channel_post || u.my_chat_member || u.callback_query?.message;
       if (msg?.chat?.id) {
         chats.set(String(msg.chat.id), {
           id: String(msg.chat.id),
@@ -57,8 +60,9 @@ async function main() {
       }
     }
     if (chats.size === 0) {
-      console.log(`⚠️ Chưa thấy tin nhắn nào tới @${meData.result.username}.`);
-      console.log(`👉 Hãy mở Telegram, nhắn "/start" cho @${meData.result.username} rồi chạy lại lệnh này!`);
+      console.log(`⚠️ getUpdates trả về ${updates.length} bản ghi cho @${meData.result.username}.`);
+      if (updates.length > 0) console.log('Keys:', updates.map((u) => Object.keys(u)));
+      console.log(`👉 Hãy mở Telegram, nhắn "/start" hoặc "hello" cho @${meData.result.username} rồi chạy lại lệnh này!`);
       process.exit(1);
     }
     const list = [...chats.values()];

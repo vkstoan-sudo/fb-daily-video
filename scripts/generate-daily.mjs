@@ -170,7 +170,7 @@ async function fetchWikimediaPhoto(keywords, sceneIndex) {
   const query = (keywords || 'nature architecture').trim();
   const apiUrl =
     `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
-    `&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(`${query} filetype:bitmap`)}` +
+    `&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(query)}` +
     `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1080`;
   const res = await fetch(apiUrl, { headers: { 'User-Agent': 'AutoReelsBot/1.0 (https://github.com/vkstoan-sudo)' } });
   if (!res.ok) return null;
@@ -304,6 +304,7 @@ async function generateSceneImage({
         }
       }
       console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 chưa thành công (HTTP ${res.status})`);
+      if (res.status === 402 || res.status === 403) break;
     } catch (err) {
       console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 lỗi: ${err.message}`);
     }

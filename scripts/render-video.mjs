@@ -108,12 +108,76 @@ function sanitizeForTTS(text) {
     .trim();
 }
 
-// Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (có retry khi mạng chập chờn)
-async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 4) {
+// Dự phòng giọng đọc tiếng Việt ổn định 100% từ Google TTS khi Edge TTS bị nghẽn WebSocket trên Cloud
+async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%') {
+  // Chia nhỏ câu dưới 170 ký tự theo dấu câu để Google TTS đọc trôi chảy
+  const chunks = [];
+  const sentences = text.split(/(?<=[.,!?;:])\s+/);
+  let buf = '';
+  for (const s of sentences) {
+    if (!buf) {
+      buf = s;
+    } else if ((buf + ' ' + s).length <= 165) {
+      buf += ' ' + s;
+    } else {
+      chunks.push(buf);
+      buf = s;
+    }
+  }
+  if (buf) chunks.push(buf);
+
+  const partFiles = [];
+  const dir = path.dirname(outputMp3Path);
+  const base = path.basename(outputMp3Path, '.mp3');
+  try {
+    for (let i = 0; i < chunks.length; i++) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunks[i])}`;
+      const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+      if (!res.ok) throw new Error(`Google TTS HTTP ${res.status}`);
+      const audioBuf = Buffer.from(await res.arrayBuffer());
+      if (audioBuf.length < 400) throw new Error('Google TTS trả về audio rỗng.');
+      const partPath = path.join(dir, `${base}_g${i}.mp3`);
+      fs.writeFileSync(partPath, audioBuf);
+      partFiles.push(partPath);
+    }
+
+    // Chuyển rate (+10% / -4%) sang hệ số atempo của FFmpeg
+    const pct = parseFloat(String(rate).replace('%', '')) || 0;
+    const tempo = Math.max(0.85, Math.min(1.25, 1 + pct / 100));
+
+    if (partFiles.length === 1) {
+      execFileSync(
+        FFMPEG_PATH,
+        ['-y', '-i', partFiles[0], '-af', `atempo=${tempo.toFixed(2)}`, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
+        { stdio: 'pipe' }
+      );
+    } else {
+      const listPath = path.join(dir, `${base}_glist.txt`);
+      fs.writeFileSync(
+        listPath,
+        partFiles.map((p) => `file '${p.replace(/\\/g, '/').replace(/'/g, "'\\''")}'`).join('\n'),
+        'utf8'
+      );
+      execFileSync(
+        FFMPEG_PATH,
+        ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-af', `atempo=${tempo.toFixed(2)}`, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
+        { stdio: 'pipe' }
+      );
+      fs.unlinkSync(listPath);
+    }
+    return outputMp3Path;
+  } finally {
+    for (const f of partFiles) {
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+  }
+}
+
+// Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (tự chuyển sang Google TTS nếu Edge WebSocket bị rớt)
+async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 3) {
   const safeText = sanitizeForTTS(text);
-  let lastError;
   for (let attempt = 1; attempt <= retries; attempt++) {
-    const tts = new MsEdgeTTS({ connectionTimeoutMs: 15000, synthesisTimeoutMs: 45000 });
+    const tts = new MsEdgeTTS({ connectionTimeoutMs: 12000, synthesisTimeoutMs: 30000 });
     try {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
       const { audioStream } = tts.toStream(safeText, { rate });
@@ -137,14 +201,15 @@ async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries 
       } catch {
         // Bỏ qua lỗi đóng socket
       }
-      lastError = err;
       if (attempt < retries) {
-        console.warn(`  [TTS] Thử lại lần ${attempt + 1}/${retries} do lỗi: ${err.message}`);
+        console.warn(`  [TTS] Thử lại Edge TTS lần ${attempt + 1}/${retries} do lỗi: ${err.message}`);
         await new Promise((r) => setTimeout(r, 1500 * attempt));
+      } else {
+        console.warn(`  [TTS] Edge TTS gián đoạn, chuyển sang giọng đọc dự phòng Google TTS (vi)...`);
+        return await synthesizeGoogleTTS(safeText, outputMp3Path, rate);
       }
     }
   }
-  throw lastError;
 }
 
 // Đo thời lượng file âm thanh/video (giây) bằng ffprobe
