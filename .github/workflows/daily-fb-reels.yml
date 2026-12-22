@@ -184,6 +184,29 @@ jobs:
             node scripts/publish-youtube.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
+      - name: 3c. Gửi video & báo cáo lên Telegram (nếu đã cấu hình)
+        if: ${{ always() && steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID_MEO_AI: ${{ secrets.TELEGRAM_CHAT_ID_MEO_AI }}
+          TELEGRAM_CHAT_ID_PHAT_GIAO: ${{ secrets.TELEGRAM_CHAT_ID_PHAT_GIAO }}
+          TELEGRAM_CHAT_ID_LUAT: ${{ secrets.TELEGRAM_CHAT_ID_LUAT }}
+        run: |
+          STATUS="success"
+          if [ "${{ job.status }}" != "success" ]; then STATUS="failed"; fi
+          node scripts/notify-telegram.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --status "$STATUS"
+
+      - name: 3d. Gửi thông báo lên Zalo OA / Webhook (nếu đã cấu hình)
+        if: ${{ steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        continue-on-error: true
+        env:
+          ZALO_OA_ACCESS_TOKEN: ${{ secrets.ZALO_OA_ACCESS_TOKEN }}
+          ZALO_USER_ID: ${{ secrets.ZALO_USER_ID }}
+          ZALO_WEBHOOK_URL: ${{ secrets.ZALO_WEBHOOK_URL }}
+        run: node scripts/notify-zalo.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --status success
+
       - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history*.json)
         if: ${{ steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         run: |

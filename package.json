@@ -10,6 +10,9 @@
     "publish": "node scripts/publish-fb.mjs",
     "publish-youtube": "node scripts/publish-youtube.mjs",
     "auth-youtube": "node scripts/auth-youtube.mjs",
+    "notify-telegram": "node scripts/notify-telegram.mjs",
+    "setup-telegram": "node scripts/setup-telegram.mjs",
+    "notify-zalo": "node scripts/notify-zalo.mjs",
     "record-history": "node scripts/record-history.mjs",
     "exchange-token": "node scripts/exchange-token.mjs",
     "check-env": "node scripts/check-env.mjs"

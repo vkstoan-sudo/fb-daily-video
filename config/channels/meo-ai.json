@@ -4,6 +4,7 @@
   "fb_page_id_env": "FB_PAGE_ID",
   "fb_token_env": "FB_PAGE_ACCESS_TOKEN",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_MEO_AI",
+  "tg_chat_id_env": "TELEGRAM_CHAT_ID_MEO_AI",
   "yt_category_id": "28",
   "yt_default_tags": ["Mẹo AI", "AI miễn phí", "Công nghệ", "Hiệu suất làm việc"],
   "history_file": "output/history.json",
