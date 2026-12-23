@@ -26,6 +26,23 @@
       "youtube_video_id": "lmKI3QLgPJo",
       "youtube_url": "https://youtube.com/shorts/lmKI3QLgPJo",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-24-morning",
+      "date": "2026-12-24",
+      "slot": "morning",
+      "episode": 3,
+      "topic": "Dùng AI chuyển ghi âm cuộc họp thành biên bản hành động ngay lập tức",
+      "title": "MẸO AI #03: Biến ghi âm thành biên bản họp trong 3 giây",
+      "mode": "reels",
+      "video_id": "1494953198638464",
+      "post_id": "122105597649587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-23T18:40:53.325Z",
+      "youtube_video_id": "F3VtNABg_ns",
+      "youtube_url": "https://youtube.com/shorts/F3VtNABg_ns",
+      "youtube_privacy": "public"
     }
   ]
 }
