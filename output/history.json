@@ -43,6 +43,23 @@
       "youtube_video_id": "F3VtNABg_ns",
       "youtube_url": "https://youtube.com/shorts/F3VtNABg_ns",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-24-evening",
+      "date": "2026-12-24",
+      "slot": "evening",
+      "episode": 4,
+      "topic": "Dùng AI bóc tách và phân tích tài liệu PDF khổng lồ trong một giây",
+      "title": "MẸO AI #04: Đọc xong tài liệu trăm trang chỉ trong một nốt nhạc",
+      "mode": "reels",
+      "video_id": "1100804606311511",
+      "post_id": "122105999967587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-24T07:05:02.087Z",
+      "youtube_video_id": "32Lup9GX5W8",
+      "youtube_url": "https://youtube.com/shorts/32Lup9GX5W8",
+      "youtube_privacy": "public"
     }
   ]
 }
