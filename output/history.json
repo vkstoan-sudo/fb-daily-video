@@ -60,6 +60,23 @@
       "youtube_video_id": "32Lup9GX5W8",
       "youtube_url": "https://youtube.com/shorts/32Lup9GX5W8",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-25-morning",
+      "date": "2026-12-25",
+      "slot": "morning",
+      "episode": 5,
+      "topic": "Dùng AI viết công thức Excel phức tạp tức thì chỉ bằng mô tả tiếng Việt",
+      "title": "MẸO AI #05: Bỏ Túi Bí Thuật Viết Mọi Công Thức Excel Trong 3 Giây",
+      "mode": "reels",
+      "video_id": "1223428780010742",
+      "post_id": "122106509559587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-24T18:19:33.051Z",
+      "youtube_video_id": "VcgiaLIJdiQ",
+      "youtube_url": "https://youtube.com/shorts/VcgiaLIJdiQ",
+      "youtube_privacy": "public"
     }
   ]
 }
