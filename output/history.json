@@ -77,6 +77,23 @@
       "youtube_video_id": "VcgiaLIJdiQ",
       "youtube_url": "https://youtube.com/shorts/VcgiaLIJdiQ",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-25-evening",
+      "date": "2026-12-25",
+      "slot": "evening",
+      "episode": 6,
+      "topic": "Dùng AI biến ảnh chụp điện thoại thành ảnh quảng cáo studio chuyên nghiệp",
+      "title": "MẸO AI #06: Biến ảnh điện thoại thành ảnh studio triệu view",
+      "mode": "reels",
+      "video_id": "1567753381846803",
+      "post_id": "122106941931587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-25T07:27:00.106Z",
+      "youtube_video_id": "OPlugzSpCho",
+      "youtube_url": "https://youtube.com/shorts/OPlugzSpCho",
+      "youtube_privacy": "public"
     }
   ]
 }
