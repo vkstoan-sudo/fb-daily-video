@@ -1,0 +1,34 @@
+# Hướng dẫn dự án `fb-daily-video` cho Antigravity (Mobile & Desktop)
+
+## Quy tắc ngôn ngữ bắt buộc
+- Luôn phản hồi, lập kế hoạch và viết chú thích bằng **tiếng Việt**; giữ nguyên thuật ngữ kỹ thuật chuẩn tiếng Anh khi cần.
+
+## Tổng quan hệ thống đang chạy trên Cloud 24/7
+Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Việt (AI viết kịch bản Series 5 cảnh + ảnh nền 9:16 + giọng đọc Edge TTS / dự phòng Google TTS + nhạc nền riêng không bản quyền + thanh tiến độ) và tự động đăng lên **Facebook Reels + YouTube Shorts + Telegram** qua **GitHub Actions** (`.github/workflows/daily-fb-reels.yml`) lúc **08:00 sáng & 19:00 tối giờ Việt Nam** (`cron: '0 1,12 * * *'`).
+
+### 3 Kênh đang hoạt động
+1. **`meo-ai`** — `config/channels/meo-ai.json`
+   - Facebook Page: **Mẹo AI Mỗi Ngày** (ID `1436910692848955`)
+   - YouTube Channel: **Mẹo AI Mỗi Ngày** (`@MeoAIMoiNgay247`, `UCfnBfo7BDFgbjYH7gZlUl-Q`)
+   - Lịch sử chống trùng: `output/history.json`
+2. **`phat-giao`** — `config/channels/phat-giao.json`
+   - Facebook Page: **Tĩnh Tâm - Lời Phật Dạy Mỗi Ngày** (ID `1565985543261387`)
+   - YouTube Channel: **Tĩnh Tâm - Lời Phật Dạy Mỗi Ngày** (`@TinhTamLoiPhatDay247`, `UCAhs0vxZ04a4FVSPhAmYTdw`)
+   - Lịch sử chống trùng: `output/history-phat-giao.json`
+3. **`luat-doi-song`** — `config/channels/luat-doi-song.json`
+   - Facebook Page: **Luật & Đời Sống - Hỏi Đáp Tranh Luận** (ID `162510560270792`)
+   - YouTube Channel: **Luật & Đời Sống - Hỏi Đáp Tranh Luận** (`@LuatVaDoiSong247`)
+   - Lịch sử chống trùng: `output/history-luat-doi-song.json`
+
+### Thông báo & Tiện ích
+- **Telegram Bot**: `@Aiauto888_bot` (tự gửi video MP4 + link Facebook Reels & YouTube Shorts + cảnh báo lỗi qua `scripts/notify-telegram.mjs`).
+- **Zalo OA / Webhook**: `scripts/notify-zalo.mjs` (sẵn sàng kích hoạt khi thêm Secrets `ZALO_OA_ACCESS_TOKEN`/`ZALO_USER_ID` hoặc `ZALO_WEBHOOK_URL`).
+
+## Thao tác quản trị nhanh (dùng tốt từ Antigravity trên điện thoại)
+- **Đổi chủ đề, giọng đọc, tốc độ, CTA, hashtag**: Sửa `config/channels/<channel>.json` rồi commit & push lên nhánh `main`.
+- **Xem trạng thái các lượt chạy Cloud**: `gh run list -L 10`
+- **Chạy thủ công 1 kênh ngay lập tức trên Cloud**:
+  ```bash
+  gh workflow run daily-fb-reels.yml -f channel=meo-ai -f dry_run=false -f slot=auto
+  ```
+- **Lưu ý bảo mật**: Tuyệt đối không commit file `.env` hoặc lộ token/API key vào mã nguồn; mọi khóa bí mật được lưu trong GitHub Actions Secrets.
