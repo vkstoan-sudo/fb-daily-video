@@ -1,9 +1,8 @@
 name: Đăng Bài Tương Tác 12:00 trưa (Kéo Thích & Bình Luận cho 5 Page)
 
 on:
-  schedule:
-    # 05:00 UTC = 12:00 trưa giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
-    - cron: '0 5 * * *'
+  # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 11:50 VN hằng ngày để đăng đúng ~12:00 trưa VN.
   workflow_dispatch:
     inputs:
       channel:

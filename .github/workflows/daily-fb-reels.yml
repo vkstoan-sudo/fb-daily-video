@@ -1,9 +1,8 @@
 name: Tự động tạo & đăng Facebook Reels 4 Kênh (08:00 & 19:00 VN)
 
 on:
-  schedule:
-    # 01:00 UTC = 08:00 sáng VN & 12:00 UTC = 19:00 tối VN (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
-    - cron: '0 1,12 * * *'
+  # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 07:45 VN (slot=morning) và 18:45 VN (slot=evening) để loại bỏ độ trễ 5-6 tiếng của cron GitHub Actions.
   workflow_dispatch:
     inputs:
       channel:

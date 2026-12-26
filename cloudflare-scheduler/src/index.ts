@@ -1,0 +1,215 @@
+import { env } from "cloudflare:workers";
+
+/**
+ * Cloudflare Worker hẹn giờ chuẩn xác theo múi giờ Việt Nam (UTC+7).
+ * Gọi trực tiếp GitHub Actions API `workflow_dispatch` (chạy ngay trong ~3 giây,
+ * khắc phục triệt để tình trạng hàng đợi cron GitHub Actions miễn phí bị trễ 5-6 tiếng).
+ */
+
+interface ScheduleEntry {
+	hourVN: number;
+	minuteVN: number;
+	label: string;
+	workflow: string;
+	inputs: Record<string, string>;
+}
+
+const VN_SCHEDULES: readonly ScheduleEntry[] = [
+	{
+		hourVN: 7,
+		minuteVN: 45,
+		label: "Reels Sáng 5 kênh (đăng ~08:00 VN)",
+		workflow: "daily-fb-reels.yml",
+		inputs: { channel: "all", dry_run: "false", slot: "morning" },
+	},
+	{
+		hourVN: 11,
+		minuteVN: 50,
+		label: "Bài Ảnh Tương Tác Trưa (đăng ~12:00 VN)",
+		workflow: "daily-fb-engagement.yml",
+		inputs: { channel: "all", dry_run: "false" },
+	},
+	{
+		hourVN: 16,
+		minuteVN: 40,
+		label: "Lịch Bóng Đá & Nhận Định Chuyên Sâu (đăng ~17:00 VN)",
+		workflow: "daily-bong-da.yml",
+		inputs: { dry_run: "false" },
+	},
+	{
+		hourVN: 18,
+		minuteVN: 45,
+		label: "Reels Tối 5 kênh (đăng ~19:00 VN)",
+		workflow: "daily-fb-reels.yml",
+		inputs: { channel: "all", dry_run: "false", slot: "evening" },
+	},
+	{
+		hourVN: 19,
+		minuteVN: 40,
+		label: "Radio Tâm Sự 8X (đăng ~20:00 VN)",
+		workflow: "daily-ky-uc-8x-radio.yml",
+		inputs: { dry_run: "false" },
+	},
+	{
+		hourVN: 20,
+		minuteVN: 40,
+		label: "Truyện Ma Đêm Khuya (đăng ~21:00 VN)",
+		workflow: "daily-truyen-ma.yml",
+		inputs: { dry_run: "false" },
+	},
+];
+
+function getVnClock(timestampMs: number) {
+	const roundedMs = Math.round(timestampMs / 60_000) * 60_000;
+	const vnDate = new Date(roundedMs + 7 * 3_600_000);
+	const year = vnDate.getUTCFullYear();
+	const month = String(vnDate.getUTCMonth() + 1).padStart(2, "0");
+	const day = String(vnDate.getUTCDate()).padStart(2, "0");
+	const hour = vnDate.getUTCHours();
+	const minute = vnDate.getUTCMinutes();
+	return {
+		dateStr: `${year}-${month}-${day}`,
+		hour,
+		minute,
+		clockStr: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} VN`,
+	};
+}
+
+async function notifyTelegramError(text: string): Promise<void> {
+	if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
+	try {
+		const res = await fetch(
+			`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`,
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					chat_id: env.TELEGRAM_CHAT_ID,
+					text,
+				}),
+			},
+		);
+		await res.body?.cancel();
+	} catch (err) {
+		console.error(
+			JSON.stringify({
+				event: "telegram_alert_failed",
+				error: err instanceof Error ? err.message : String(err),
+			}),
+		);
+	}
+}
+
+async function dispatchGithubWorkflow(
+	job: ScheduleEntry,
+	dateStr: string,
+): Promise<{ ok: boolean; status: number }> {
+	if (!env.GITHUB_PAT) {
+		console.error(
+			JSON.stringify({ event: "missing_github_pat", workflow: job.workflow }),
+		);
+		return { ok: false, status: 500 };
+	}
+
+	const url = `https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/workflows/${encodeURIComponent(
+		job.workflow,
+	)}/dispatches`;
+
+	const res = await fetch(url, {
+		method: "POST",
+		headers: {
+			Authorization: `Bearer ${env.GITHUB_PAT}`,
+			Accept: "application/vnd.github+json",
+			"X-GitHub-Api-Version": "2022-11-28",
+			"User-Agent": "fb-daily-video-vn-scheduler/1.0",
+			"Content-Type": "application/json",
+		},
+		body: JSON.stringify({
+			ref: env.GITHUB_REF,
+			inputs: job.inputs,
+		}),
+	});
+
+	if (res.status === 204) {
+		console.log(
+			JSON.stringify({
+				event: "workflow_dispatched",
+				workflow: job.workflow,
+				label: job.label,
+				dateVN: dateStr,
+				status: 204,
+			}),
+		);
+		return { ok: true, status: 204 };
+	}
+
+	const errBody = (await res.text()).slice(0, 400);
+	console.error(
+		JSON.stringify({
+			event: "workflow_dispatch_failed",
+			workflow: job.workflow,
+			label: job.label,
+			dateVN: dateStr,
+			status: res.status,
+			body: errBody,
+		}),
+	);
+	await notifyTelegramError(
+		`⚠️ Cloudflare Scheduler không kích hoạt được ${job.workflow} (${job.label}): HTTP ${res.status}`,
+	);
+	return { ok: false, status: res.status };
+}
+
+export default {
+	fetch(request: Request): Response {
+		const url = new URL(request.url);
+		const nowVN = getVnClock(Date.now());
+
+		if (url.pathname === "/" || url.pathname === "/health") {
+			return Response.json({
+				service: "fb-daily-video-vn-scheduler",
+				status: "ok",
+				now_vn: `${nowVN.dateStr} ${nowVN.clockStr}`,
+				repo: `${env.GITHUB_OWNER}/${env.GITHUB_REPO}@${env.GITHUB_REF}`,
+				github_pat_configured: Boolean(env.GITHUB_PAT),
+				schedules_vn: VN_SCHEDULES.map((s) => ({
+					trigger_vn: `${String(s.hourVN).padStart(2, "0")}:${String(s.minuteVN).padStart(2, "0")}`,
+					label: s.label,
+					workflow: s.workflow,
+				})),
+			});
+		}
+
+		return new Response("Not Found", { status: 404 });
+	},
+
+	scheduled(
+		controller: ScheduledController,
+		_env: unknown,
+		ctx: ExecutionContext,
+	): void {
+		const clock = getVnClock(controller.scheduledTime);
+		const dueJobs = VN_SCHEDULES.filter(
+			(s) => s.hourVN === clock.hour && s.minuteVN === clock.minute,
+		);
+
+		if (dueJobs.length === 0) {
+			return;
+		}
+
+		console.log(
+			JSON.stringify({
+				event: "cron_matched_vn_slot",
+				cron: controller.cron,
+				vn_time: `${clock.dateStr} ${clock.clockStr}`,
+				matched_count: dueJobs.length,
+			}),
+		);
+
+		ctx.waitUntil(
+			Promise.all(
+				dueJobs.map((job) => dispatchGithubWorkflow(job, clock.dateStr)),
+			),
+		);
+	},
+} satisfies ExportedHandler;

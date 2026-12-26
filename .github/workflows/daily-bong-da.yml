@@ -1,9 +1,8 @@
 name: Tự động Lịch Bóng Đá & Nhận Định Chuyên Sâu (17:00 VN hằng ngày)
 
 on:
-  schedule:
-    # 10:00 UTC = 17:00 chiều giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày — trước giờ bóng lăn châu Âu
-    - cron: '0 10 * * *'
+  # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 16:40 VN hằng ngày để đăng trọn bộ Bóng Đá đúng ~17:00 chiều VN.
   workflow_dispatch:
     inputs:
       dry_run:

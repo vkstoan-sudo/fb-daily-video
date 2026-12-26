@@ -45,7 +45,8 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - YouTube Channel: **Nhận Định Bóng Đá 247** (`@NhanDinhBongDa247VN`, `UCcvSSu591e7uAaMbN5bG4lw` — chạy trên **Google Cloud Project #2** `YT_CLIENT_ID_2` / `YT_CLIENT_SECRET_2` để nâng tổng hạn mức YouTube API lên 20.000 đơn vị/ngày)
    - Lịch sử chống trùng: `output/history-bong-da.json`
 
-### Thông báo & Đăng chéo mở rộng
+### Thông báo, Hẹn giờ chuẩn VN & Đăng chéo mở rộng
+- **Cloudflare Worker Hẹn Giờ Chuẩn Giờ Việt Nam (`cloudflare-scheduler/`)**: Đã triển khai tại `https://fb-daily-video-vn-scheduler.vkstoan.workers.dev/health` (1 Cron Trigger `*/5 * * * *` miễn phí trên Cloudflare Workers Free), tự động gọi GitHub Actions `workflow_dispatch` chuẩn từng phút giờ VN (`07:45`, `11:50`, `16:40`, `18:45`, `19:40`, `20:40` VN — đã tắt `schedule:` trễ 5-6 tiếng trên các file `.github/workflows/*.yml`).
 - **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
 - **Threads API**: `scripts/publish-threads.mjs` (đăng bài thảo luận + link video lên Threads khi cấu hình `THREADS_USER_ID` & `THREADS_ACCESS_TOKEN`).
 - **Telegram Bot**: `@Aiauto888_bot` (tự gửi video MP4 + link Facebook Reels & YouTube Shorts + cảnh báo lỗi qua `scripts/notify-telegram.mjs`).

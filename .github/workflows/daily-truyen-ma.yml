@@ -1,9 +1,8 @@
 name: Tự động kể & đăng Truyện Ma Đêm Khuya (21:00 VN hằng ngày)
 
 on:
-  schedule:
-    # 14:00 UTC = 21:00 tối giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
-    - cron: '0 14 * * *'
+  # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 20:40 VN hằng ngày để phát Truyện Ma Đêm Khuya đúng ~21:00 tối VN.
   workflow_dispatch:
     inputs:
       dry_run:

@@ -1,9 +1,8 @@
 name: Tự động phát Radio Tâm Sự 8X (20:00 VN hằng ngày)
 
 on:
-  schedule:
-    # 13:00 UTC = 20:00 tối giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
-    - cron: '0 13 * * *'
+  # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 19:40 VN hằng ngày để phát Radio 8X đúng ~20:00 tối VN.
   workflow_dispatch:
     inputs:
       dry_run:
