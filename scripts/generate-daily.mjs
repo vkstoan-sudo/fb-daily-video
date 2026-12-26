@@ -233,6 +233,81 @@ async function fetchWikimediaPhoto(keywords, sceneIndex) {
   return ext ? { buf, ext } : null;
 }
 
+// Nguồn ảnh món ăn thật HD miễn phí 100% từ TheMealDB (dành riêng cho kênh Ẩm Thực để không bao giờ ra ảnh phong cảnh lạc đề)
+async function fetchFoodPhoto(keywords, sceneIndex, state) {
+  if (!state.foodPool) {
+    state.foodPool = [];
+    const urls = [
+      'https://www.themealdb.com/api/json/v1/1/filter.php?a=Vietnamese',
+      'https://www.themealdb.com/api/json/v1/1/filter.php?a=Chinese',
+      'https://www.themealdb.com/api/json/v1/1/filter.php?a=Thai',
+      'https://www.themealdb.com/api/json/v1/1/filter.php?c=Pork',
+      'https://www.themealdb.com/api/json/v1/1/filter.php?c=Chicken',
+    ];
+    for (const u of urls) {
+      try {
+        const res = await fetch(u, { signal: AbortSignal.timeout(12000) });
+        if (!res.ok) continue;
+        const data = await res.json();
+        for (const m of data.meals || []) {
+          if (m.strMealThumb && !state.foodPool.includes(m.strMealThumb)) {
+            state.foodPool.push(m.strMealThumb);
+          }
+        }
+      } catch {
+        // Thử nhóm món tiếp theo
+      }
+    }
+    // Xáo trộn nhẹ theo ngày để mỗi tập có bộ ảnh món ăn mới mẻ
+    state.foodPool.sort(() => Math.random() - 0.5);
+  }
+
+  // Ưu tiên tìm theo từ khóa chính của món nếu TheMealDB có
+  const firstWord = String(keywords || '')
+    .replace(/[^a-zA-Z\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .find((w) => w.length >= 4);
+  if (firstWord) {
+    try {
+      const sRes = await fetch(
+        `https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(firstWord)}`,
+        { signal: AbortSignal.timeout(10000) }
+      );
+      if (sRes.ok) {
+        const sData = await sRes.json();
+        const meals = (sData.meals || []).filter((m) => m.strMealThumb);
+        if (meals.length > 0) {
+          const pick = meals[sceneIndex % meals.length].strMealThumb;
+          const imgRes = await fetch(pick, { signal: AbortSignal.timeout(18000) });
+          if (imgRes.ok) {
+            const buf = Buffer.from(await imgRes.arrayBuffer());
+            const ext = detectImageExt(buf);
+            if (ext) return { buf, ext };
+          }
+        }
+      }
+    } catch {
+      // Fallback sang pool món ăn châu Á
+    }
+  }
+
+  if (state.foodPool.length === 0) return null;
+  for (let offset = 0; offset < 3; offset++) {
+    const thumb = state.foodPool[(sceneIndex + offset) % state.foodPool.length];
+    try {
+      const imgRes = await fetch(thumb, { signal: AbortSignal.timeout(18000) });
+      if (!imgRes.ok) continue;
+      const buf = Buffer.from(await imgRes.arrayBuffer());
+      const ext = detectImageExt(buf);
+      if (ext) return { buf, ext };
+    } catch {
+      // Thử ảnh kế tiếp
+    }
+  }
+  return null;
+}
+
 // Nguồn dự phòng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo 100% luôn có ảnh thật, không bao giờ đen trơn)
 async function fetchPicsumPhoto(seedText) {
   const seed = encodeURIComponent(seedText.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24) || String(Date.now()));
@@ -248,6 +323,7 @@ async function fetchPicsumPhoto(seedText) {
 
 // Tạo / tải ảnh minh họa 9:16 cho từng cảnh (4 tầng dự phòng đảm bảo 5/5 cảnh đều có ảnh sắc nét)
 async function generateSceneImage({
+  channelId,
   sceneIndex,
   imagePrompt,
   stockKeywords,
@@ -369,6 +445,21 @@ async function generateSceneImage({
     console.warn(`  [Ảnh/Wikimedia] Lỗi: ${err.message}`);
   }
 
+  // Tầng 3b (riêng kênh Ẩm Thực): Ảnh món ăn thật HD từ TheMealDB (đảm bảo 100% là đồ ăn ngon mắt, không lạc sang Picsum phong cảnh)
+  if (channelId === 'am-thuc') {
+    try {
+      const food = await fetchFoodPhoto(stockKeywords || imagePrompt, sceneIndex, state);
+      if (food) {
+        const fileName = `${baseName}.${food.ext}`;
+        fs.writeFileSync(path.join(dayDir, fileName), food.buf);
+        console.log(`  [Ảnh] OK từ TheMealDB Ẩm Thực (${fileName}, ${Math.round(food.buf.length / 1024)} KB)`);
+        return fileName;
+      }
+    } catch (err) {
+      console.warn(`  [Ảnh/TheMealDB] Lỗi: ${err.message}`);
+    }
+  }
+
   // Tầng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo tuyệt đối không bao giờ ra nền đen trơn)
   try {
     const picsum = await fetchPicsumPhoto(`${stockKeywords || 'reel'}${sceneIndex}${Date.now()}`);
@@ -432,6 +523,7 @@ async function main() {
     const idx = i + 1;
     console.log(`🎨 [${idx}/${generated.scenes.length}] Đang tạo ảnh minh họa 9:16...`);
     const fileName = await generateSceneImage({
+      channelId: opts.channel,
       sceneIndex: i,
       imagePrompt: scene.image_prompt || contentConfig.visual_style,
       stockKeywords: scene.stock_keywords || contentConfig.page_name,

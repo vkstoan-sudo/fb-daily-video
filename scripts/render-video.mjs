@@ -102,12 +102,23 @@ const REEL_SFX_VOLUMES = {
   'ev-chime': 0.48,
   cassette: 0.52,
   'piano-chime': 0.46,
+  sizzle: 0.48,
+  chop: 0.5,
 };
 
 // Chọn hiệu ứng SFX mặc định phù hợp từng kênh nếu kịch bản không chỉ định
 function resolveSceneSfx(channelId, sceneIndex, totalScenes, requestedSfx) {
   const req = String(requestedSfx || '').trim().toLowerCase();
   if (req === 'none') return '';
+
+  // Riêng kênh Ẩm Thực luôn ưu tiên tiếng ASMR bếp núc (xèo chảo + thái thớt + ding chốt món)
+  if (channelId === 'am-thuc') {
+    if (sceneIndex === 0) return 'sizzle';
+    if (sceneIndex === 1) return 'chop';
+    if (sceneIndex === totalScenes - 1) return 'ding';
+    return sceneIndex % 2 === 1 ? 'sizzle' : 'whoosh';
+  }
+
   if (req && REEL_SFX_VOLUMES[req]) return req;
 
   if (channelId === 'phat-giao') {

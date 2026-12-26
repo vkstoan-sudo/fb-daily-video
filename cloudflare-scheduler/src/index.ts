@@ -30,6 +30,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		inputs: { channel: "all", dry_run: "false", slot: "morning" },
 	},
 	{
+		hourVN: 10,
+		minuteVN: 45,
+		label: "Bếp Ngon Mỗi Ngày - Ca Trưa (đăng ~11:00 VN)",
+		workflow: "daily-fb-reels.yml",
+		inputs: { channel: "am-thuc", dry_run: "false", slot: "morning" },
+	},
+	{
 		hourVN: 11,
 		minuteVN: 50,
 		label: "Bài Ảnh Tương Tác Trưa (đăng ~12:00 VN)",
@@ -42,6 +49,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		label: "Lịch Bóng Đá & Nhận Định Chuyên Sâu (đăng ~17:00 VN)",
 		workflow: "daily-bong-da.yml",
 		inputs: { dry_run: "false" },
+	},
+	{
+		hourVN: 17,
+		minuteVN: 15,
+		label: "Bếp Ngon Mỗi Ngày - Ca Chiều Đi Chợ (đăng ~17:30 VN)",
+		workflow: "daily-fb-reels.yml",
+		inputs: { channel: "am-thuc", dry_run: "false", slot: "evening" },
 	},
 	{
 		hourVN: 18,

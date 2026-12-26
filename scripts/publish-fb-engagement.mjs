@@ -89,6 +89,15 @@ const CHANNEL_THEMES = {
     footer: 'THẾ HỆ 8X THẢ TIM ĐIỂM DANH & KỂ CHUYỆN XƯA BÊN DƯỚI!',
     styleHint: '1 câu hỏi gợi ký ức tuổi thơ 8X (mùa hè mất điện, lưu bút, băng cassette, quán nét, món ăn vặt xưa) hoặc dòng tâm sự cực thấm của tuổi 35-45 khiến người 8X muốn bấm Thích và bình luận kể chuyện của mình ngay',
   },
+  'am-thuc': {
+    bg: '#431407',
+    card: '#7C2D12',
+    accent: '#FACC15',
+    badgeText: '#431407',
+    header: 'BẾP NGON MỖI NGÀY | HÔM NAY ĂN GÌ?',
+    footer: 'BẠN CHỌN MÓN NÀO? BẤM THÍCH & BÌNH LUẬN CÔNG THỨC YÊU THÍCH!',
+    styleHint: '1 câu hỏi bình chọn 1 vs 2 về món cơm nhà Việt Nam siêu đưa cơm hoặc mẹo nấu ăn nhanh gọn khiến hội yêu bếp muốn bấm Thích và bình luận ngay (ví dụ: Thịt kho tàu hay Cá kho tộ? Sườn xào chua ngọt hay Cánh gà chiên mắm?)',
+  },
 };
 
 function parseArgs(argv) {

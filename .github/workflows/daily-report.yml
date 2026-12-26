@@ -1,4 +1,4 @@
-name: Báo cáo Quản trị Chi tiết 7 Kênh Hằng Ngày (07:00 sáng VN)
+name: Báo cáo Quản trị Chi tiết 8 Kênh Hằng Ngày (07:00 sáng VN)
 
 on:
   # Được kích hoạt tự động đúng 07:00 sáng giờ Việt Nam bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
@@ -70,6 +70,8 @@ jobs:
           FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
           FB_PAGE_ID_BONG_DA: ${{ secrets.FB_PAGE_ID_BONG_DA }}
           FB_PAGE_TOKEN_BONG_DA: ${{ secrets.FB_PAGE_TOKEN_BONG_DA }}
+          FB_PAGE_ID_AM_THUC: ${{ secrets.FB_PAGE_ID_AM_THUC }}
+          FB_PAGE_TOKEN_AM_THUC: ${{ secrets.FB_PAGE_TOKEN_AM_THUC }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
@@ -81,6 +83,7 @@ jobs:
           YT_REFRESH_TOKEN_TRUYEN_MA: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
           YT_REFRESH_TOKEN_8X: ${{ secrets.YT_REFRESH_TOKEN_8X }}
           YT_REFRESH_TOKEN_BONG_DA: ${{ secrets.YT_REFRESH_TOKEN_BONG_DA }}
+          YT_REFRESH_TOKEN_AM_THUC: ${{ secrets.YT_REFRESH_TOKEN_AM_THUC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node scripts/daily-report.mjs --date "${{ steps.vn_date.outputs.date }}"

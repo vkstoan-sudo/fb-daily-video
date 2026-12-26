@@ -90,6 +90,15 @@ const MANAGED_CHANNELS = [
     historyFiles: ['output/history-bong-da.json'],
     ytProject: 2,
   },
+  {
+    index: 8,
+    key: 'am-thuc',
+    shortName: 'Bếp Ngon Mỗi Ngày 24/7',
+    scheduleLabel: 'Reels 11h & 17h30 | Ảnh 12h',
+    configIds: ['am-thuc'],
+    historyFiles: ['output/history-am-thuc.json', 'output/history-engagement-am-thuc.json'],
+    ytProject: 2,
+  },
 ];
 
 function parseArgs(argv) {
@@ -359,7 +368,7 @@ async function main() {
   const dateDisplay = opts.date.split('-').reverse().join('/');
   const graphVersion = (process.env.FB_GRAPH_VERSION || 'v22.0').trim();
 
-  console.log(`📊 Đang tổng hợp Báo cáo Quản trị 7 Kênh ngày ${dateDisplay}...`);
+  console.log(`📊 Đang tổng hợp Báo cáo Quản trị ${MANAGED_CHANNELS.length} Kênh ngày ${dateDisplay}...`);
 
   // Đọc snapshot lịch sử trước đó để tính tăng trưởng (+Δ)
   let metricsDb = { snapshots: [] };
@@ -465,11 +474,11 @@ async function main() {
   // Dựng tin nhắn 1: TỔNG QUAN HỆ THỐNG 7 KÊNH
   const prevTot = prevSnap?.totals || {};
   const msg1Lines = [
-    `📊 <b>BÁO CÁO QUẢN TRỊ 7 KÊNH — ${escapeHtml(dateDisplay)}</b>`,
+    `📊 <b>BÁO CÁO QUẢN TRỊ ${MANAGED_CHANNELS.length} KÊNH — ${escapeHtml(dateDisplay)}</b>`,
     `━━━━━━━━━━━━━━━━━━`,
     `🌐 <b>TỔNG QUAN TOÀN MẠNG LƯỚI:</b>`,
-    `• 📘 Facebook: <b>${fmtNum(totalFbFollowers)}${fmtDelta(totalFbFollowers, prevTot.fb_followers)}</b> người theo dõi (${fbOkCount}/7 Page OK)`,
-    `• ▶️ YouTube: <b>${fmtNum(totalYtSubs)}${fmtDelta(totalYtSubs, prevTot.yt_subs)}</b> Subs | <b>${fmtNum(totalYtViews)}${fmtDelta(totalYtViews, prevTot.yt_views)}</b> Views | <b>${fmtNum(totalYtVideos)}</b> Videos (${ytOkCount}/7 Kênh OK)`,
+    `• 📘 Facebook: <b>${fmtNum(totalFbFollowers)}${fmtDelta(totalFbFollowers, prevTot.fb_followers)}</b> người theo dõi (${fbOkCount}/${MANAGED_CHANNELS.length} Page OK)`,
+    `• ▶️ YouTube: <b>${fmtNum(totalYtSubs)}${fmtDelta(totalYtSubs, prevTot.yt_subs)}</b> Subs | <b>${fmtNum(totalYtViews)}${fmtDelta(totalYtViews, prevTot.yt_views)}</b> Views | <b>${fmtNum(totalYtVideos)}</b> Videos (${ytOkCount}/${MANAGED_CHANNELS.length} Kênh OK)`,
     `• 🎬 Nội dung xuất bản hôm nay: <b>${fmtNum(totalPostsToday)}</b> lượt đăng`,
     topViewChannel
       ? `• 🏆 Dẫn đầu lượt xem YT: <b>${escapeHtml(topViewChannel.shortName)}</b> (${fmtNum(topViewChannel.yt.views)} views)`
@@ -486,7 +495,7 @@ async function main() {
   if (alerts.length > 0) {
     msg1Lines.push('', `⚠️ <b>CẦN CHÚ Ý (${alerts.length}):</b>`, ...alerts.map((a) => escapeHtml(a)));
   } else {
-    msg1Lines.push('', `✅ <b>Tình trạng chung:</b> Tất cả 7/7 kênh Facebook & YouTube hoạt động khỏe mạnh, không lỗi token!`);
+    msg1Lines.push('', `✅ <b>Tình trạng chung:</b> Tất cả ${MANAGED_CHANNELS.length}/${MANAGED_CHANNELS.length} kênh Facebook & YouTube hoạt động khỏe mạnh, không lỗi token!`);
   }
 
   // Dựng tin nhắn 2: CHI TIẾT TỪNG KÊNH (#1 -> #7)

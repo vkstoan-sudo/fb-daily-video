@@ -45,9 +45,16 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - YouTube Channel: **Nhận Định Bóng Đá 247** (`@NhanDinhBongDa247VN`, `UCcvSSu591e7uAaMbN5bG4lw` — chạy trên **Google Cloud Project #2** `YT_CLIENT_ID_2` / `YT_CLIENT_SECRET_2` để nâng tổng hạn mức YouTube API lên 20.000 đơn vị/ngày)
    - Lịch sử chống trùng: `output/history-bong-da.json`
 
+### Kênh 8 (Ẩm thực & Dạy Nấu Ăn Viral — Khung giờ vàng đi chợ 11:00 trưa & 17:30 chiều + Bài ảnh 12:00 trưa)
+8. **`am-thuc`** — `config/channels/am-thuc.json`
+   - Công thức nấu ăn ngon, nhanh, tỷ lệ gia vị rõ ràng (kèm bình luận đầu tiên ghi sẵn công thức để người xem Lưu lại), ASMR tiếng xèo chảo (`sizzle.wav`), thái thớt (`chop.wav`), nhạc nền bếp núc (`bgm-cooking.mp3`) và nguồn ảnh món ăn thật 100% (TheMealDB + Wikimedia Food).
+   - Facebook Page: **Bếp Ngon Mỗi Ngày 24/7** (ID `1465356010005375`, URL `https://www.facebook.com/profile.php?id=61597985885572`)
+   - YouTube Channel: **Bếp Ngon Mỗi Ngày 247** (`@BepNgonMoiNgay247`, `UCa1Dm1lgjWJFFyalwqyA79Q` — dùng chung **Google Cloud Project #2** `YT_CLIENT_ID_2` / `YT_CLIENT_SECRET_2`)
+   - Lịch sử chống trùng: `output/history-am-thuc.json` & `output/history-engagement-am-thuc.json`
+
 ### Thông báo, Hẹn giờ chuẩn VN & Đăng chéo mở rộng
-- **Cloudflare Worker Hẹn Giờ Chuẩn Giờ Việt Nam (`cloudflare-scheduler/`)**: Đã triển khai tại `https://fb-daily-video-vn-scheduler.vkstoan.workers.dev/health` (1 Cron Trigger `*/5 * * * *` miễn phí trên Cloudflare Workers Free), tự động gọi GitHub Actions `workflow_dispatch` chuẩn từng phút giờ VN (`07:00`, `07:45`, `11:50`, `16:40`, `18:45`, `19:40`, `20:40` VN — đã tắt `schedule:` trễ 5-6 tiếng trên các file `.github/workflows/*.yml`).
-- **Báo cáo Quản trị Chi tiết 7 Kênh Hằng Ngày (07:00 sáng VN)**: `scripts/daily-report.mjs` + `.github/workflows/daily-report.yml` tự thu thập số liệu thật Facebook Graph API + YouTube Data API v3 + lịch sử tăng trưởng `output/daily-metrics-history.json` + sức khỏe Cloud (tự động tổng kết trọn ngày hôm qua khi chạy buổi sáng) và gửi chi tiết từng kênh qua Telegram mỗi sáng 07:00 VN.
+- **Cloudflare Worker Hẹn Giờ Chuẩn Giờ Việt Nam (`cloudflare-scheduler/`)**: Đã triển khai tại `https://fb-daily-video-vn-scheduler.vkstoan.workers.dev/health` (1 Cron Trigger `*/5 * * * *` miễn phí trên Cloudflare Workers Free), tự động gọi GitHub Actions `workflow_dispatch` chuẩn từng phút giờ VN (`07:00`, `07:45`, `10:45`, `11:50`, `16:40`, `17:15`, `18:45`, `19:40`, `20:40` VN — đã tắt `schedule:` trễ 5-6 tiếng trên các file `.github/workflows/*.yml`).
+- **Báo cáo Quản trị Chi tiết 8 Kênh Hằng Ngày (07:00 sáng VN)**: `scripts/daily-report.mjs` + `.github/workflows/daily-report.yml` tự thu thập số liệu thật Facebook Graph API + YouTube Data API v3 + lịch sử tăng trưởng `output/daily-metrics-history.json` + sức khỏe Cloud (tự động tổng kết trọn ngày hôm qua khi chạy buổi sáng) và gửi chi tiết từng kênh qua Telegram mỗi sáng 07:00 VN.
 - **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
 - **Threads API**: `scripts/publish-threads.mjs` (đăng bài thảo luận + link video lên Threads khi cấu hình `THREADS_USER_ID` & `THREADS_ACCESS_TOKEN`).
 - **Telegram Bot**: `@Aiauto888_bot` (tự gửi video MP4 + link Facebook Reels & YouTube Shorts + cảnh báo lỗi qua `scripts/notify-telegram.mjs`).

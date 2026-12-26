@@ -11,5 +11,5 @@ it("returns Vietnamese schedule health status on /health", async () => {
 	};
 	expect(body.service).toBe("fb-daily-video-vn-scheduler");
 	expect(body.status).toBe("ok");
-	expect(body.schedules_vn).toHaveLength(7);
+	expect(body.schedules_vn).toHaveLength(9);
 });
