@@ -88,7 +88,7 @@ ${recentList}
 QUY TẮC BẮT BUỘC:
 1. Cảnh 1 (Hook 3 giây đầu): TUYỆT ĐỐI KHÔNG chào hỏi dài dòng. Vào thẳng câu gây tò mò/tranh luận/chạm cảm xúc (10-14 từ tiếng Việt).
 2. Cảnh 2 đến Cảnh ${sceneCount - 1}: Giá trị cốt lõi cụ thể, thực chiến, ngắn gọn 14-19 từ/cảnh.
-3. Cảnh ${sceneCount}: Câu hỏi kéo bình luận + nhắc lưu video & Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
+3. Cảnh ${sceneCount}: Câu hỏi kéo bình luận + lời kêu gọi bấm Thích/Thả tim thật tự nhiên (ví dụ: "Nếu thấy hữu ích bấm Thích lưu lại ngay!" hoặc "Đồng quan điểm thì thả tim nhé!") + nhắc Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
 4. Mỗi cảnh phải có:
    - "image_prompt": mô tả hình ảnh sinh động bằng tiếng Anh khớp phong cách kênh, KHÔNG có chữ trong ảnh.
    - "stock_keywords": 2-3 từ khóa tiếng Anh đơn giản để tìm ảnh nền thật liên quan nếu cần dự phòng (ví dụ: "golden lotus temple", "courtroom gavel law", "modern workspace laptop").
@@ -102,7 +102,8 @@ Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
   "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn",
   "badge_title": "${seriesPrefix} ${epTag}",
   "caption": "Caption đăng Facebook Reels & YouTube Shorts cuốn hút bằng tiếng Việt, có câu hỏi kéo bình luận, CTA Follow tập ${nextEpTag} và hashtags mặc định",
-  "first_comment": "1 bình luận mở đầu ngắn (1-2 câu tiếng Việt) bám sát đúng nội dung video để tự động bình luận dưới bài Facebook Reels nhằm kích thích người xem trả lời tranh luận hoặc chia sẻ ý kiến (ví dụ: chọn 1 hay 2, hỏi trải nghiệm thực tế)",
+  "first_comment": "1 bình luận mở đầu dạng Bình chọn 1 vs 2 hoặc Điểm danh thả tim cực dễ trả lời (1-2 câu tiếng Việt, ví dụ: 'Bạn chọn cách 1 hay cách 2? Bấm Thích nếu chọn 1, bình luận số 2 bên dưới để cùng trao đổi nhé!') để nhân đôi lượt thích & bình luận dưới bài Facebook Reels",
+  "cta_banner": "Dòng kêu gọi Thích & Lưu siêu ngắn trên thanh nổi ở cảnh cuối (tối đa 7 từ tiếng Việt, KHÔNG emoji, ví dụ: 'THÍCH & LƯU NGAY | BÌNH LUẬN BÊN DƯỚI')",
   "threads_post": "1 bài đăng thảo luận tự nhiên chuẩn Threads (tối đa 360 ký tự tiếng Việt): 1 câu mở đầu gây chú ý/tranh luận + 2 ý ngắn gọn + 1 câu hỏi mở kêu gọi mọi người trả lời (không gắn link, script sẽ tự gắn link video)",
   "scenes": [
     {
@@ -460,6 +461,7 @@ async function main() {
     speech_rate: contentConfig.speech_rate || '+10%',
     caption: generated.caption,
     first_comment: generated.first_comment || contentConfig.first_comment_fallback || '',
+    cta_banner: generated.cta_banner || '',
     threads_post: generated.threads_post || '',
     scenes: generated.scenes,
   };

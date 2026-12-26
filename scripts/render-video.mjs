@@ -327,6 +327,7 @@ function renderSceneClip({
   pauseAfterSec = 0.35,
   subtitleFilePath,
   headerFilePath,
+  ctaFilePath,
   durationSec,
   outputClipPath,
   fontPath,
@@ -338,6 +339,7 @@ function renderSceneClip({
   const escapedFont = escapeFilterPath(fontPath);
   const escapedSubFile = escapeFilterPath(subtitleFilePath);
   const escapedHeaderFile = headerFilePath ? escapeFilterPath(headerFilePath) : null;
+  const escapedCtaFile = ctaFilePath ? escapeFilterPath(ctaFilePath) : null;
   const hasImage = imagePath && fs.existsSync(imagePath);
 
   const inputs = [];
@@ -381,13 +383,27 @@ function renderSceneClip({
   }
 
   // Phụ đề chính tiếng Việt to, sắc nét tại vùng an toàn Facebook Reels
+  const subOutLabel = escapedCtaFile ? 'vsub' : 'vout';
   filters.push(
     `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':expansion=none:` +
       `fontcolor=white:fontsize=58:line_spacing=18:` +
       `x=(w-text_w)/2:y=h*0.64:` +
-      `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92,` +
-      `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`
+      `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92` +
+      (escapedCtaFile
+        ? `[${subOutLabel}]`
+        : `,fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`)
   );
+
+  // Thanh CTA Thích & Lưu nổi bật ở cảnh cuối để kích thích người xem bấm Thích/Follow tự nhiên
+  if (escapedCtaFile) {
+    filters.push(
+      `[vsub]drawtext=fontfile='${escapedFont}':textfile='${escapedCtaFile}':expansion=none:` +
+        `fontcolor=${badgeText}:fontsize=36:` +
+        `x=(w-text_w)/2:y=h*0.82:` +
+        `box=1:boxcolor=${badgeBg}@0.96:boxborderw=20,` +
+        `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`
+    );
+  }
 
   // Chuẩn hóa giọng đọc chuẩn studio (EQ ấm + nén đều âm lượng + vang nhẹ cho kênh Phật giáo) & lồng SFX đầu cảnh
   const padSec = Math.max(0.25, Math.min(0.8, Number(pauseAfterSec) || 0.35)).toFixed(2);
@@ -591,6 +607,24 @@ async function main() {
       }
     }
 
+    const defaultCtaBanner =
+      opts.channel === 'phat-giao'
+        ? 'THẢ TIM BÌNH AN | THEO DÕI 08H & 19H'
+        : opts.channel === 'luat-doi-song'
+          ? 'CHỌN 1 HAY 2? THÍCH & BÌNH LUẬN NGAY'
+          : opts.channel === 'vf3'
+            ? 'CHỦ XE VF3 THÍCH & LƯU NGAY!'
+            : 'THÍCH & LƯU MẸO HAY | 08H & 19H';
+
+    let ctaFilePath = null;
+    if (i === scenes.length - 1) {
+      const ctaText = sanitizeDisplayText(script.cta_banner || defaultCtaBanner).toUpperCase();
+      if (ctaText) {
+        ctaFilePath = path.join(textDir, 'cta.txt');
+        fs.writeFileSync(ctaFilePath, ctaText, 'utf8');
+      }
+    }
+
     console.log(
       `  [${idx}/${scenes.length}] Render cảnh (${clipDur.toFixed(1)}s, ảnh: ${resolvedImage ? path.basename(resolvedImage) : 'nền dự phòng'})...`
     );
@@ -603,6 +637,7 @@ async function main() {
       pauseAfterSec,
       subtitleFilePath: subFilePath,
       headerFilePath,
+      ctaFilePath,
       durationSec: clipDur,
       outputClipPath: clipPath,
       fontPath,

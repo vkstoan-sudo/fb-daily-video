@@ -1,0 +1,111 @@
+name: Đăng Bài Tương Tác 12:00 trưa (Kéo Thích & Bình Luận cho 5 Page)
+
+on:
+  schedule:
+    # 05:00 UTC = 12:00 trưa giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: 'Chọn Page chạy (all = cả 5 Facebook Page)'
+        type: choice
+        options:
+          - all
+          - meo-ai
+          - phat-giao
+          - luat-doi-song
+          - vf3
+          - truyen-ma
+        default: all
+      dry_run:
+        description: 'Chạy thử (chỉ dựng ảnh 1080x1080, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  daily-engagement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        channel:
+          - meo-ai
+          - phat-giao
+          - luat-doi-song
+          - vf3
+          - truyen-ma
+
+    steps:
+      - name: Kiểm tra kênh cần chạy
+        id: check_ch
+        env:
+          EVT: ${{ github.event_name }}
+          INPUT_CH: ${{ github.event.inputs.channel }}
+          CH: ${{ matrix.channel }}
+        run: |
+          if [ "$EVT" != "schedule" ] && [ -n "$INPUT_CH" ] && [ "$INPUT_CH" != "all" ] && [ "$INPUT_CH" != "$CH" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ch.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ch.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt FFmpeg & dependencies
+        if: steps.check_ch.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Tạo ảnh 1080x1080 & đăng Bài Tương Tác lên Facebook Page
+        if: steps.check_ch.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID_PHAT_GIAO: ${{ secrets.FB_PAGE_ID_PHAT_GIAO }}
+          FB_PAGE_TOKEN_PHAT_GIAO: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
+          FB_PAGE_ID_LUAT: ${{ secrets.FB_PAGE_ID_LUAT }}
+          FB_PAGE_TOKEN_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
+          FB_PAGE_ID_VF3: ${{ secrets.FB_PAGE_ID_VF3 }}
+          FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          FB_PAGE_ID_TRUYEN_MA: ${{ secrets.FB_PAGE_ID_TRUYEN_MA }}
+          FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-fb-engagement.mjs --channel "${{ matrix.channel }}" --dry-run
+          else
+            node scripts/publish-fb-engagement.mjs --channel "${{ matrix.channel }}"
+          fi
+
+      - name: Lưu lịch sử bài tương tác (output/history-engagement.json)
+        if: ${{ steps.check_ch.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history-engagement.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(engagement): cap nhat lich su bai tuong tac ${{ matrix.channel }}"
+            git pull --rebase origin main
+            git push
+          fi

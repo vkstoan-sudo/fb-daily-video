@@ -225,6 +225,71 @@ async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, titl
   };
 }
 
+// --- 2b. Đăng Teaser 35s (9:16) lên Facebook Reels kéo người xem sang bản Full ---
+async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, teaserPath, story, fullFbUrl, fullYtUrl }) {
+  const startRes = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/video_reels`, {
+    method: 'POST',
+    body: new URLSearchParams({ upload_phase: 'start', access_token: accessToken }),
+  });
+  const startData = await startRes.json();
+  if (!startRes.ok || startData.error || !startData.video_id) {
+    throw new Error(`FB Teaser Reel start lỗi: ${JSON.stringify(startData)}`);
+  }
+
+  const videoBuf = fs.readFileSync(teaserPath);
+  const uploadUrl = startData.upload_url || `https://rupload.facebook.com/video-upload/${graphVersion}/${startData.video_id}`;
+  const upRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `OAuth ${accessToken}`,
+      offset: '0',
+      file_size: String(videoBuf.length),
+      'Content-Type': 'application/octet-stream',
+    },
+    body: videoBuf,
+  });
+  const upData = await upRes.json();
+  if (!upRes.ok || upData.error) {
+    throw new Error(`FB Teaser Reel upload lỗi: ${JSON.stringify(upData)}`);
+  }
+
+  const reelDesc =
+    `🕯️ [TRÍCH ĐOẠN RÙNG RỢN] ${story.story_name}\n` +
+    `Bấm THÍCH & xem bản FULL trọn bộ ngay dưới phần bình luận nhé!\n` +
+    `#DemKhuyaKeChuyenMa #TruyenMaDemKhuya #ReelsVietNam`;
+
+  const finRes = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/video_reels`, {
+    method: 'POST',
+    body: new URLSearchParams({
+      upload_phase: 'finish',
+      video_id: startData.video_id,
+      video_state: 'PUBLISHED',
+      description: reelDesc,
+      access_token: accessToken,
+    }),
+  });
+  const finData = await finRes.json();
+  if (!finRes.ok || finData.error || !finData.success) {
+    throw new Error(`FB Teaser Reel finish lỗi: ${JSON.stringify(finData)}`);
+  }
+
+  const targetId = finData.post_id || startData.video_id;
+  try {
+    const commentLines = ['🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):'];
+    if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
+    if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
+    commentLines.push('', 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!');
+    await fetch(`https://graph.facebook.com/${graphVersion}/${targetId}/comments`, {
+      method: 'POST',
+      body: new URLSearchParams({ message: commentLines.join('\n'), access_token: accessToken }),
+    });
+  } catch {
+    // Không chặn luồng chính
+  }
+
+  return { video_id: startData.video_id, url: `https://www.facebook.com/reel/${startData.video_id}` };
+}
+
 // --- 3. Báo cáo Telegram (gửi ảnh Thumbnail + link Facebook & YouTube) ---
 async function notifyTelegram({ botToken, chatId, thumbPath, captionHtml }) {
   if (!botToken || !chatId) return;
@@ -255,6 +320,7 @@ async function main() {
   const dayDir = path.join(ROOT_DIR, 'output', runKey);
   const storyPath = path.join(dayDir, 'story.json');
   const videoPath = path.join(dayDir, 'story.mp4');
+  const teaserPath = path.join(dayDir, 'teaser.mp4');
   const thumbPath = path.join(dayDir, 'thumbnail.jpg');
 
   if (!fs.existsSync(storyPath) || !fs.existsSync(videoPath)) {
@@ -279,6 +345,9 @@ async function main() {
 
   let fbResult = null;
   let ytResult = null;
+  let ytShortResult = null;
+  let fbTeaserResult = null;
+  let ytAccessToken = '';
 
   // Đăng YouTube trước để có thể đính link YouTube vào First Comment của Facebook
   if (ytClientId && ytClientSecret && ytRefresh) {
@@ -290,13 +359,13 @@ async function main() {
       contentConfig.facebook_page_url ? `\n📘 Theo dõi Facebook Page Đêm Khuya Kể Chuyện Ma: ${contentConfig.facebook_page_url}` : '',
     ].filter(Boolean).join('\n');
 
-    const accessToken = await refreshGoogleAccessToken({
+    ytAccessToken = await refreshGoogleAccessToken({
       clientId: ytClientId,
       clientSecret: ytClientSecret,
       refreshToken: ytRefresh,
     });
     ytResult = await publishYouTubeLongVideo({
-      accessToken,
+      accessToken: ytAccessToken,
       videoPath,
       thumbPath,
       title: story.title,
@@ -324,6 +393,52 @@ async function main() {
     console.log(`✅ Facebook Video dài thành công: ${fbResult.url}`);
   } else {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_TRUYEN_MA / FB_PAGE_TOKEN_TRUYEN_MA.');
+  }
+
+  // Đăng thêm Clip Teaser 35s (9:16) lên YouTube Shorts & Facebook Reels để kéo lượt Thích & người nghe về bản Full!
+  if (fs.existsSync(teaserPath)) {
+    if (ytAccessToken) {
+      try {
+        const shortTitle = `${story.story_name} - Trích đoạn rùng rợn #Shorts`.slice(0, 100);
+        const shortDesc = [
+          `🕯️ Nghe TRỌN BỘ FULL câu chuyện "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
+          '',
+          story.first_comment || 'Bấm Thích & Đăng ký kênh đón nghe truyện ma mới lúc 21:00 mỗi tối!',
+          '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
+        ].join('\n');
+        ytShortResult = await publishYouTubeLongVideo({
+          accessToken: ytAccessToken,
+          videoPath: teaserPath,
+          thumbPath: '',
+          title: shortTitle,
+          description: shortDesc,
+          tags: ['Truyện ma', 'Truyện ma đêm khuya', 'Shorts', 'Kể chuyện ma'],
+          categoryId: contentConfig.yt_category_id || '24',
+          privacyStatus: ytPrivacy,
+        });
+        ytShortResult.url = `https://youtube.com/shorts/${ytShortResult.video_id}`;
+        console.log(`✅ YouTube Shorts Teaser 35s thành công: ${ytShortResult.url}`);
+      } catch (err) {
+        console.warn(`⚠️ Đăng YouTube Shorts Teaser gặp lỗi (không ảnh hưởng bản Full): ${err.message}`);
+      }
+    }
+
+    if (fbPageId && fbToken) {
+      try {
+        fbTeaserResult = await publishFacebookTeaserReel({
+          pageId: fbPageId,
+          accessToken: fbToken,
+          graphVersion,
+          teaserPath,
+          story,
+          fullFbUrl: fbResult?.url || '',
+          fullYtUrl: ytResult?.url || '',
+        });
+        console.log(`✅ Facebook Reels Teaser 35s thành công: ${fbTeaserResult.url}`);
+      } catch (err) {
+        console.warn(`⚠️ Đăng Facebook Reels Teaser gặp lỗi (không ảnh hưởng bản Full): ${err.message}`);
+      }
+    }
   }
 
   // Ghi lịch sử chống trùng
@@ -356,8 +471,10 @@ async function main() {
       `🎬 <b>${escapeHtml(story.title)}</b>`,
       `📖 Độ dài: ${story.total_words} từ (~${Math.round(story.total_words / 195)} phút nghe trọn bộ)`,
     ];
-    if (fbResult?.url) lines.push(`📘 Facebook Video: ${fbResult.url}`);
+    if (fbResult?.url) lines.push(`📘 Facebook Video Full: ${fbResult.url}`);
     if (ytResult?.url) lines.push(`▶️ YouTube Full: ${ytResult.url}`);
+    if (fbTeaserResult?.url) lines.push(`🎬 FB Reels Teaser 35s: ${fbTeaserResult.url}`);
+    if (ytShortResult?.url) lines.push(`⚡ YT Shorts Teaser 35s: ${ytShortResult.url}`);
     await notifyTelegram({ botToken: tgToken, chatId: tgChat, thumbPath, captionHtml: lines.join('\n') });
     console.log('✅ Đã gửi báo cáo Truyện Ma Dài lên Telegram!');
   }

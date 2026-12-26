@@ -129,7 +129,7 @@ Trả về DUY NHẤT một JSON object hợp lệ (không markdown):
   "topic": "Tóm tắt cốt truyện chính trong 1 câu tiếng Việt (15-25 từ)",
   "setting": "Bối cảnh không gian, thời gian và các nhân vật chính để giữ nhất quán xuyên suốt các hồi",
   "description": "Mô tả hấp dẫn đăng YouTube & Facebook (3-4 câu tiếng Việt gợi tò mò, KHÔNG spoil cái kết, kèm lời mời đeo tai nghe và nhắc đón nghe 21:00 mỗi tối + hashtags ${(contentConfig.default_hashtags || []).join(' ')})",
-  "first_comment": "1 câu bình luận mở đầu ngắn bằng tiếng Việt để kéo người nghe kể trải nghiệm tâm linh của họ",
+  "first_comment": "1 câu bình luận mở đầu dạng điểm danh thả tim / bình chọn cực dễ tương tác bằng tiếng Việt (ví dụ: 'Nghe tới hồi mấy bạn nổi da gà? Bấm Thích điểm danh hội nghe truyện đêm khuya và bình luận số hồi bên dưới nhé!')",
   "thumbnail_keywords": "3-4 English keywords for a dark eerie Vietnamese night scene photo",
   "chapters": [
     {

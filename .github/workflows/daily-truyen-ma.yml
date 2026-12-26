@@ -85,6 +85,11 @@ jobs:
         if: steps.check_ready.outputs.ready == 'true'
         run: node scripts/render-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
 
+      - name: 2b. Cắt Clip Teaser 35s (9:16) kéo view từ Reels & Shorts về bản Full
+        if: steps.check_ready.outputs.ready == 'true'
+        continue-on-error: true
+        run: node scripts/render-story-teaser.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
+
       - name: 3. Đăng Video dài lên Facebook Page + YouTube + gửi Telegram
         if: steps.check_ready.outputs.ready == 'true'
         env:
