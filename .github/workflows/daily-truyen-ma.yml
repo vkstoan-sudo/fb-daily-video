@@ -1,0 +1,117 @@
+name: Tự động kể & đăng Truyện Ma Đêm Khuya (21:00 VN hằng ngày)
+
+on:
+  schedule:
+    # 14:00 UTC = 21:00 tối giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ tạo & dựng video MP4 dài, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-truyen-ma:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Kiểm tra cấu hình kênh Truyện Ma
+        id: check_ready
+        env:
+          DRY: ${{ github.event.inputs.dry_run }}
+          FB_TOK: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+          YT_TOK: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
+        run: |
+          if [ "$DRY" = "true" ] || [ -n "$FB_TOK" ] || [ -n "$YT_TOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⏭️ Chưa cấu hình FB_PAGE_TOKEN_TRUYEN_MA hoặc YT_REFRESH_TOKEN_TRUYEN_MA."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt font tiếng Việt & FFmpeg đầy đủ bộ lọc
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core ffmpeg
+
+      - name: Cài đặt dependencies
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Xác định ngày chạy theo giờ Việt Nam
+        if: steps.check_ready.outputs.ready == 'true'
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: 1. AI sáng tác trọn bộ Truyện Ma Đêm Khuya (6 hồi ~12 phút) & tải ảnh 16:9
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 2. Thu âm giọng nam trầm ma mị, trộn nhạc mưa đêm & dựng Video 16:9 HD
+        if: steps.check_ready.outputs.ready == 'true'
+        run: node scripts/render-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 3. Đăng Video dài lên Facebook Page + YouTube + gửi Telegram
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID_TRUYEN_MA: ${{ secrets.FB_PAGE_ID_TRUYEN_MA }}
+          FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_TRUYEN_MA: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}" --dry-run
+          else
+            node scripts/publish-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
+          fi
+
+      - name: 4. Lưu lịch sử truyện ma đã phát (output/history-truyen-ma.json)
+        if: ${{ steps.check_ready.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history-truyen-ma.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(truyen-ma): cap nhat lich su truyen-ma-${{ steps.vn_date.outputs.date }}"
+            git pull --rebase origin main
+            git push
+          fi

@@ -35,10 +35,16 @@ async function main() {
   const args = process.argv.slice(2);
   let shortToken = '';
   let targetPageId = (process.env.FB_PAGE_ID || '').trim();
+  let idEnvKey = 'FB_PAGE_ID';
+  let tokenEnvKey = 'FB_PAGE_ACCESS_TOKEN';
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--page-id' && args[i + 1]) {
       targetPageId = args[++i].trim();
+    } else if (args[i] === '--id-env' && args[i + 1]) {
+      idEnvKey = args[++i].trim();
+    } else if (args[i] === '--token-env' && args[i + 1]) {
+      tokenEnvKey = args[++i].trim();
     } else if (!args[i].startsWith('--') && !shortToken) {
       shortToken = args[i].trim();
     }
@@ -106,13 +112,13 @@ async function main() {
     return;
   }
 
-  // Cập nhật FB_PAGE_ID và FB_PAGE_ACCESS_TOKEN vào .env
+  // Cập nhật Page ID và Never-Expiring Page Access Token vào .env
   let envContent = fs.existsSync(ENV_PATH) ? fs.readFileSync(ENV_PATH, 'utf8') : '';
-  envContent = upsertEnvValue(envContent, 'FB_PAGE_ID', selectedPage.id);
-  envContent = upsertEnvValue(envContent, 'FB_PAGE_ACCESS_TOKEN', selectedPage.access_token);
+  envContent = upsertEnvValue(envContent, idEnvKey, selectedPage.id);
+  envContent = upsertEnvValue(envContent, tokenEnvKey, selectedPage.access_token);
   fs.writeFileSync(ENV_PATH, envContent, 'utf8');
 
-  console.log(`✅ Đã lưu Never-Expiring Page Access Token vào .env cho Page: ${selectedPage.name} (ID: ${selectedPage.id})`);
+  console.log(`✅ Đã lưu Never-Expiring Page Access Token (${idEnvKey}, ${tokenEnvKey}) vào .env cho Page: ${selectedPage.name} (ID: ${selectedPage.id})`);
 }
 
 main().catch((err) => {
