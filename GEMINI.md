@@ -21,6 +21,7 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - Lịch sử chống trùng: `output/history-luat-doi-song.json`
 4. **`vf3`** — `config/channels/vf3.json`
    - Facebook Page: **VF3 VietNam** (ID `1231730913356715`, URL `https://www.facebook.com/profile.php?id=61591926483158`)
+   - YouTube Channel: **VF3 VietNam** (`@VF3VietNam247`, `UCFIRdgSSog9SEIcHuIVUwoQ`)
    - Lịch sử chống trùng: `output/history-vf3.json`
 
 ### Thông báo & Đăng chéo mở rộng
