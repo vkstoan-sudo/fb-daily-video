@@ -331,8 +331,10 @@ async function main() {
   const graphVersion = (process.env.FB_GRAPH_VERSION || 'v22.0').trim();
   const fbPageId = (process.env[contentConfig.fb_page_id_env || 'FB_PAGE_ID_TRUYEN_MA'] || '').trim();
   const fbToken = (process.env[contentConfig.fb_token_env || 'FB_PAGE_TOKEN_TRUYEN_MA'] || '').trim();
-  const ytClientId = (process.env.YT_CLIENT_ID || '').trim();
-  const ytClientSecret = (process.env.YT_CLIENT_SECRET || '').trim();
+  const ytClientIdEnv = contentConfig.yt_client_id_env || 'YT_CLIENT_ID';
+  const ytClientSecretEnv = contentConfig.yt_client_secret_env || 'YT_CLIENT_SECRET';
+  const ytClientId = (process.env[ytClientIdEnv] || process.env.YT_CLIENT_ID || '').trim();
+  const ytClientSecret = (process.env[ytClientSecretEnv] || process.env.YT_CLIENT_SECRET || '').trim();
   const ytRefresh = (process.env[contentConfig.yt_refresh_token_env || 'YT_REFRESH_TOKEN_TRUYEN_MA'] || '').trim();
   const ytPrivacy = (process.env.YT_PRIVACY_STATUS || 'public').trim().toLowerCase();
 

@@ -26,6 +26,7 @@ function parseArgs(argv) {
     date: getTodayVN(),
     slot: '',
     dryRun: false,
+    forceYoutube: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -33,6 +34,7 @@ function parseArgs(argv) {
     else if (arg === '--date' && argv[i + 1]) opts.date = argv[++i];
     else if (arg === '--slot' && argv[i + 1]) opts.slot = argv[++i];
     else if (arg === '--dry-run') opts.dryRun = true;
+    else if (arg === '--force-youtube') opts.forceYoutube = true;
   }
   return opts;
 }
@@ -198,28 +200,49 @@ async function main() {
     return;
   }
 
-  const clientId = (process.env.YT_CLIENT_ID || '').trim();
-  const clientSecret = (process.env.YT_CLIENT_SECRET || '').trim();
+  // Kiểm tra chia ca YouTube (mặc định 4 kênh ngắn đăng YouTube vào ca tối 19:00 để tổng 6 video/ngày vừa khít 10.000 units/ngày miễn phí)
+  const allowBothSlots = String(process.env.YT_ALLOW_BOTH_SLOTS || '').trim().toLowerCase() === 'true';
+  const ytSlots = Array.isArray(channelConfig.yt_slots) ? channelConfig.yt_slots : [];
+  if (!opts.dryRun && !opts.forceYoutube && !allowBothSlots && opts.slot && ytSlots.length > 0 && !ytSlots.includes(opts.slot)) {
+    console.log(
+      `⏭️ Bỏ qua YouTube ca [${opts.slot}] cho kênh [${opts.channel}] theo cơ chế bảo vệ quota (chỉ đăng YT ở ca: ${ytSlots.join(', ')}).`
+    );
+    return;
+  }
+
+  const clientIdEnv = channelConfig.yt_client_id_env || 'YT_CLIENT_ID';
+  const clientSecretEnv = channelConfig.yt_client_secret_env || 'YT_CLIENT_SECRET';
+  const clientId = (process.env[clientIdEnv] || process.env.YT_CLIENT_ID || '').trim();
+  const clientSecret = (process.env[clientSecretEnv] || process.env.YT_CLIENT_SECRET || '').trim();
   const refreshEnvName = channelConfig.yt_refresh_token_env || 'YT_REFRESH_TOKEN_MEO_AI';
   const refreshToken = (process.env[refreshEnvName] || '').trim();
 
   if (!clientId || !clientSecret || !refreshToken) {
     console.log(
-      `⏭️ Bỏ qua đăng YouTube cho kênh [${opts.channel}] vì chưa cấu hình YT_CLIENT_ID / YT_CLIENT_SECRET / ${refreshEnvName}.`
+      `⏭️ Bỏ qua đăng YouTube cho kênh [${opts.channel}] vì chưa cấu hình ${clientIdEnv} / ${clientSecretEnv} / ${refreshEnvName}.`
     );
     return;
   }
 
-  const accessToken = await refreshGoogleAccessToken({ clientId, clientSecret, refreshToken });
-  const result = await uploadYouTubeShort({
-    accessToken,
-    videoPath,
-    title,
-    description,
-    tags,
-    categoryId,
-    privacyStatus,
-  });
+  let result;
+  try {
+    const accessToken = await refreshGoogleAccessToken({ clientId, clientSecret, refreshToken });
+    result = await uploadYouTubeShort({
+      accessToken,
+      videoPath,
+      title,
+      description,
+      tags,
+      categoryId,
+      privacyStatus,
+    });
+  } catch (err) {
+    if (/quotaExceeded/i.test(err.message || '')) {
+      console.warn(`⚠️ Hết quota YouTube API trong ngày cho Project hiện tại (không làm hỏng luồng Facebook/TikTok): ${err.message}`);
+      return;
+    }
+    throw err;
+  }
 
   attachYouTubeToHistory({
     historyPath: resolveHistoryPath(channelConfig),

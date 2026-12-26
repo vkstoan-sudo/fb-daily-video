@@ -179,6 +179,9 @@ jobs:
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_ALLOW_BOTH_SLOTS: ${{ secrets.YT_ALLOW_BOTH_SLOTS }}
           YT_REFRESH_TOKEN_MEO_AI: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
           YT_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.YT_REFRESH_TOKEN_PHAT_GIAO }}
           YT_REFRESH_TOKEN_LUAT: ${{ secrets.YT_REFRESH_TOKEN_LUAT }}

@@ -46,10 +46,12 @@ async function main() {
   const channelConfig = loadChannelConfig(opts.channel);
   const envKey = channelConfig.yt_refresh_token_env || 'YT_REFRESH_TOKEN_MEO_AI';
 
-  const clientId = (process.env.YT_CLIENT_ID || '').trim();
-  const clientSecret = (process.env.YT_CLIENT_SECRET || '').trim();
+  const clientIdEnv = channelConfig.yt_client_id_env || 'YT_CLIENT_ID';
+  const clientSecretEnv = channelConfig.yt_client_secret_env || 'YT_CLIENT_SECRET';
+  const clientId = (process.env[clientIdEnv] || process.env.YT_CLIENT_ID || '').trim();
+  const clientSecret = (process.env[clientSecretEnv] || process.env.YT_CLIENT_SECRET || '').trim();
   if (!clientId || !clientSecret) {
-    throw new Error('Thiếu YT_CLIENT_ID hoặc YT_CLIENT_SECRET trong file .env.');
+    throw new Error(`Thiếu ${clientIdEnv} hoặc ${clientSecretEnv} trong file .env.`);
   }
 
   const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');

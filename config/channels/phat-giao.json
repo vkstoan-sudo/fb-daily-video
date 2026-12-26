@@ -7,6 +7,7 @@
   "fb_page_id_env": "FB_PAGE_ID_PHAT_GIAO",
   "fb_token_env": "FB_PAGE_TOKEN_PHAT_GIAO",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_PHAT_GIAO",
+  "yt_slots": ["evening"],
   "tiktok_refresh_token_env": "TIKTOK_REFRESH_TOKEN_PHAT_GIAO",
   "tiktok_profile_url": "",
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_PHAT_GIAO",

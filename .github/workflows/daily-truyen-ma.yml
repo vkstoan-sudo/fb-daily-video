@@ -98,6 +98,8 @@ jobs:
           FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
           YT_REFRESH_TOKEN_TRUYEN_MA: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
           YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
