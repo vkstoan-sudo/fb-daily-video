@@ -690,11 +690,48 @@ async function main() {
   const finalReel = path.join(dayDir, 'reel.mp4');
   mixWithAutoDuckBgm({ rawMp4: rawReel, bgmFile, bgmVol, progressColor: '0x10B981', addProgressBar: true, outMp4: finalReel });
 
-  // 3. Bản Tin Bóng Đá Dài 16:9 (3-5 phút) + Thumbnail 16:9 có 2 logo thật
-  console.log('📺 [3/4] Đang dựng Bản Tin Dài 16:9 Phân Tích Chuyên Sâu Top Trận Đinh...');
+  // 3. Dựng Thumbnail 16:9 trận tâm điểm (2 logo CLB lớn) trước để chèn 1.5s mở đầu bản tin
+  // giúp YouTube & Facebook hiển thị ảnh bìa 2 logo siêu đẹp ngay cả khi kênh chưa xác minh SĐT
+  console.log('🎯 [3/4] Đang dựng Ảnh Bìa 16:9 trận tâm điểm & Bản Tin Dài (<14 phút)...');
   const fb = football.full_broadcast || {};
   const analyses = Array.isArray(fb.match_analyses) ? fb.match_analyses : [];
+  const thumbPath = path.join(dayDir, 'thumbnail.jpg');
+  renderBroadcastMatchFrame({
+    match: headlineMatch,
+    analysis: analyses[0] || {},
+    idxNum: 0,
+    totalMatches: football.top_matches.length,
+    dayDir,
+    workDir,
+    outPng: thumbPath,
+    isThumb: true,
+  });
+
   const broadcastClips = [];
+
+  // 1.5 giây mở đầu bằng chính ảnh bìa 2 logo CLB + còi khai cuộc
+  const splashWav = path.join(workDir, 'bc-splash.wav');
+  const whistleFile = path.join(SFX_DIR, 'whistle.wav');
+  if (fs.existsSync(whistleFile)) {
+    runFfmpeg(
+      ['-y', '-i', whistleFile, '-t', '1.5', '-af', 'aresample=44100,aformat=channel_layouts=stereo,apad=whole_dur=1.5,volume=0.55', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', splashWav],
+      'bc-splash-wav'
+    );
+  } else {
+    runFfmpeg(['-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', '1.5', '-c:a', 'pcm_s16le', splashWav], 'bc-splash-sil');
+  }
+  const splashMp4 = path.join(workDir, 'bc-splash.mp4');
+  runFfmpeg(
+    [
+      '-y', '-loop', '1', '-framerate', '15', '-t', '1.50', '-i', thumbPath,
+      '-i', splashWav,
+      '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
+      '-c:a', 'aac', '-b:a', '160k', '-shortest',
+      splashMp4,
+    ],
+    'bc-splash-clip'
+  );
+  broadcastClips.push(splashMp4);
 
   // Intro: Bảng Lịch Thi Đấu
   const introPng = path.join(workDir, 'bc-intro.png');
@@ -704,7 +741,7 @@ async function main() {
     text: fb.intro_narration || `Chào mừng anh em đến với Bản Tin Lịch Thi Đấu và Nhận Định Bóng Đá 24/7 ngày ${football.date_display}.`,
     voice,
     rate,
-    sfxName: 'whistle',
+    sfxName: 'whoosh',
     pauseAfter: 0.7,
     workDir,
     prefix: 'bc-intro',
@@ -795,22 +832,17 @@ async function main() {
   fs.writeFileSync(bcList, broadcastClips.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'), 'ascii');
   const rawBc = path.join(workDir, 'bc-raw.mp4');
   runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', bcList, '-c', 'copy', rawBc], 'bc-concat');
+  // Khóa an toàn thời lượng < 14 phút (840s) để luôn đạt chuẩn YouTube khi kênh chưa xác minh SĐT (giới hạn 15 phút)
+  const MAX_UNVERIFIED_YT_SEC = 840;
+  const rawDur = getAudioDurationSec(rawBc);
+  const safeRawBc = rawDur > MAX_UNVERIFIED_YT_SEC ? path.join(workDir, 'bc-safe.mp4') : rawBc;
+  if (rawDur > MAX_UNVERIFIED_YT_SEC) {
+    runFfmpeg(['-y', '-i', rawBc, '-t', String(MAX_UNVERIFIED_YT_SEC), '-c', 'copy', safeRawBc], 'bc-cap-14m');
+  }
   const finalBc = path.join(dayDir, 'broadcast.mp4');
-  mixWithAutoDuckBgm({ rawMp4: rawBc, bgmFile, bgmVol, progressColor: '0x10B981', addProgressBar: false, outMp4: finalBc });
+  mixWithAutoDuckBgm({ rawMp4: safeRawBc, bgmFile, bgmVol, progressColor: '0x10B981', addProgressBar: false, outMp4: finalBc });
 
-  // 4. Thumbnail 16:9 cho YouTube (có 2 logo thật trận tâm điểm)
-  console.log('🎯 [4/4] Đang dựng Thumbnail 16:9 trận tâm điểm...');
-  const thumbPath = path.join(dayDir, 'thumbnail.jpg');
-  renderBroadcastMatchFrame({
-    match: headlineMatch,
-    analysis: analyses[0] || {},
-    idxNum: 0,
-    totalMatches: football.top_matches.length,
-    dayDir,
-    workDir,
-    outPng: thumbPath,
-    isThumb: true,
-  });
+  console.log('🧹 [4/4] Đang dọn tệp tạm...');
 
   fs.rmSync(workDir, { recursive: true, force: true });
 
