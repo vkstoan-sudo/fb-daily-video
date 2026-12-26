@@ -17,7 +17,13 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import ffmpegPath from 'ffmpeg-static';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
-import { ROOT_DIR, getTodayVN, loadChannelConfig } from './channel-utils.mjs';
+import {
+  ROOT_DIR,
+  getTodayVN,
+  loadChannelConfig,
+  resolveDedicatedVietnameseFont,
+  sanitizeDisplayText,
+} from './channel-utils.mjs';
 
 const FFMPEG_BIN =
   process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg')
@@ -73,17 +79,8 @@ function getAudioDurationSec(audioPath) {
   return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseFloat(m[3]);
 }
 
-function findFontPath() {
-  const candidates = [
-    'C:/Windows/Fonts/segoeuib.ttf',
-    'C:/Windows/Fonts/arialbd.ttf',
-    '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf',
-    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-  ];
-  for (const p of candidates) {
-    if (fs.existsSync(p)) return p;
-  }
-  return '';
+function findFontPath(weight = 'bold') {
+  return resolveDedicatedVietnameseFont(weight);
 }
 
 function escapeFilterPath(p) {
@@ -285,7 +282,7 @@ function masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav }) {
 }
 
 function wrapText(text, maxCharsPerLine = 22) {
-  const words = String(text || '').trim().split(/\s+/);
+  const words = sanitizeDisplayText(text).replace(/\s+/g, ' ').trim().split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = '';
   for (const w of words) {
@@ -303,8 +300,8 @@ function wrapText(text, maxCharsPerLine = 22) {
 function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg }) {
   const titleFile = `${outJpg}.title.txt`;
   const badgeFile = `${outJpg}.badge.txt`;
-  fs.writeFileSync(titleFile, wrapText(storyName.toUpperCase(), 22), 'utf8');
-  fs.writeFileSync(badgeFile, badgeTitle, 'utf8');
+  fs.writeFileSync(titleFile, wrapText(sanitizeDisplayText(storyName).toUpperCase(), 22), 'utf8');
+  fs.writeFileSync(badgeFile, sanitizeDisplayText(badgeTitle), 'utf8');
 
   const inputArgs = bgImage && fs.existsSync(bgImage)
     ? ['-i', bgImage]
@@ -344,7 +341,8 @@ async function buildStoryVideo() {
   const workDir = path.join(dayDir, 'work');
   fs.mkdirSync(workDir, { recursive: true });
 
-  const fontPath = findFontPath();
+  const fontPath = findFontPath('bold');
+  const thumbFontPath = findFontPath('extrabold');
   const voice = story.voice || contentConfig.voice || 'vi-VN-NamMinhNeural';
   const bgmFile = path.join(ROOT_DIR, contentConfig.bgm_file || 'assets/bgm-horror.mp3');
   const bgmVol = Number(contentConfig.bgm_volume ?? 0.30);
@@ -454,9 +452,9 @@ async function buildStoryVideo() {
     const titleFile = path.join(workDir, `ch${chIdx}-title.txt`);
     const chLabelFile = path.join(workDir, `ch${chIdx}-label.txt`);
 
-    fs.writeFileSync(badgeFile, `${story.badge_title}  •  ĐÊM KHUYA KỂ CHUYỆN MA`, 'utf8');
-    fs.writeFileSync(titleFile, story.story_name, 'utf8');
-    fs.writeFileSync(chLabelFile, ch.chapter_title, 'utf8');
+    fs.writeFileSync(badgeFile, sanitizeDisplayText(`${story.badge_title} | ĐÊM KHUYA KỂ CHUYỆN MA`), 'utf8');
+    fs.writeFileSync(titleFile, sanitizeDisplayText(story.story_name), 'utf8');
+    fs.writeFileSync(chLabelFile, sanitizeDisplayText(ch.chapter_title), 'utf8');
 
     const vfParts = [
       'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
@@ -540,7 +538,7 @@ async function buildStoryVideo() {
     bgImage: firstImg,
     storyName: story.story_name,
     badgeTitle: story.badge_title,
-    fontPath,
+    fontPath: thumbFontPath,
     outJpg: thumbPath,
   });
 

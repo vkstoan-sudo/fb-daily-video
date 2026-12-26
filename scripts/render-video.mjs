@@ -20,6 +20,8 @@ import {
   getTodayVN,
   loadChannelConfig,
   resolveRunKey,
+  resolveDedicatedVietnameseFont,
+  sanitizeDisplayText,
 } from './channel-utils.mjs';
 
 const FFMPEG_PATH =
@@ -45,27 +47,9 @@ function parseArgs(argv) {
   return opts;
 }
 
-// Tìm font hệ thống (hỗ trợ cả Windows và Linux/GitHub Actions) có đầy đủ dấu tiếng Việt
+// Sử dụng font chuyên dụng tiếng Việt Be Vietnam Pro (đóng gói sẵn trong assets/fonts/)
 function resolveVietnameseFont() {
-  const candidates = [
-    // Windows
-    'C:/Windows/Fonts/segoeuib.ttf',
-    'C:/Windows/Fonts/arialbd.ttf',
-    'C:/Windows/Fonts/tahomabd.ttf',
-    'C:/Windows/Fonts/segoeui.ttf',
-    // Linux (Ubuntu / GitHub Actions)
-    '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf',
-    '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf',
-    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-    '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
-    '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf',
-  ];
-  for (const fontPath of candidates) {
-    if (fs.existsSync(fontPath)) {
-      return fontPath;
-    }
-  }
-  throw new Error('Không tìm thấy font hỗ trợ tiếng Việt trên hệ thống (hãy cài fonts-noto-core trên Linux).');
+  return resolveDedicatedVietnameseFont('bold');
 }
 
 function escapeFilterPath(filePath) {
@@ -75,9 +59,9 @@ function escapeFilterPath(filePath) {
     .replace(/'/g, "\\'");
 }
 
-// Tự động xuống dòng phụ đề tiếng Việt gọn gàng để dễ đọc lướt trên màn hình điện thoại
+// Tự động làm sạch ký tự lỗi ô vuông & xuống dòng phụ đề tiếng Việt gọn gàng trên màn hình điện thoại
 function wrapVietnameseText(text, maxCharsPerLine = 22) {
-  const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+  const cleaned = sanitizeDisplayText(text).replace(/\s+/g, ' ').trim();
   if (!cleaned) return '';
   const words = cleaned.split(' ');
   const lines = [];
