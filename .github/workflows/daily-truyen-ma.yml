@@ -21,7 +21,7 @@ permissions:
 jobs:
   daily-truyen-ma:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
 
     steps:
       - name: Kiểm tra cấu hình kênh Truyện Ma

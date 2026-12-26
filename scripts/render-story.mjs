@@ -134,7 +134,7 @@ async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
       const { audioStream } = tts.toStream(cleanText, { rate, pitch });
       await new Promise((resolve, reject) => {
         const chunks = [];
-        const timer = setTimeout(() => reject(new Error('Edge TTS timeout')), 25000);
+        const timer = setTimeout(() => reject(new Error('Edge TTS timeout')), 15000);
         audioStream.on('data', (d) => chunks.push(d));
         audioStream.on('end', () => {
           clearTimeout(timer);
@@ -242,7 +242,7 @@ async function buildStoryVideo() {
   for (let i = 0; i < story.chapters.length; i++) {
     const ch = story.chapters[i];
     const chIdx = i + 1;
-    const chunks = splitIntoTtsChunks(ch.narration, 260);
+    const chunks = splitIntoTtsChunks(ch.narration, 520);
     const wavParts = [];
     let googleCount = 0;
 

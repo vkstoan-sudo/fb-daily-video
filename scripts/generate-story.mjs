@@ -156,7 +156,7 @@ Thông tin nhất quán của cả câu chuyện:
 - Nhiệm vụ của hồi này: ${chapter.plot_summary}
 
 QUY TẮC BẮT BUỘC:
-1. Độ dài: viết ĐỦ SÂU, ĐỦ CHI TIẾT khoảng **380 đến 460 từ tiếng Việt** (chia thành 5–7 đoạn văn ngắn mượt mà, có miêu tả âm thanh, ánh sáng, cảm giác lạnh sống lưng và đối thoại tự nhiên).
+1. Độ dài: viết ĐỦ SÂU, ĐỦ CHI TIẾT khoảng **300 đến 360 từ tiếng Việt** (tổng cả 6 hồi ~2.000 từ tương đương 11–13 phút nghe trọn vẹn, chia thành 4–6 đoạn văn ngắn mượt mà, có miêu tả âm thanh, ánh sáng, cảm giác lạnh sống lưng và đối thoại tự nhiên).
 2. ${
     isFirst
       ? `Mở đầu bằng 1 câu dẫn radio đêm khuya thật trầm ấm: "Chào mừng quý vị quay trở lại với Đêm Khuya Kể Chuyện Ma. Đêm nay, xin mời quý vị đeo tai nghe, tắt bớt ánh đèn, để cùng bước vào câu chuyện mang tên: ${outline.story_name}..." rồi đi thẳng vào truyện.`
