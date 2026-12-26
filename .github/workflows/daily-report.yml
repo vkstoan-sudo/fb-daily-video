@@ -1,0 +1,91 @@
+name: Báo cáo Quản trị Chi tiết 7 Kênh Hằng Ngày (22:00 VN)
+
+on:
+  # Được kích hoạt tự động đúng 22:00 tối giờ Việt Nam bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Ngày báo cáo (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Xác định ngày báo cáo theo giờ Việt Nam
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: Thu thập số liệu thật 7 kênh (FB + YT + Cloud) & gửi báo cáo Telegram
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID_PHAT_GIAO: ${{ secrets.FB_PAGE_ID_PHAT_GIAO }}
+          FB_PAGE_TOKEN_PHAT_GIAO: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
+          FB_PAGE_ID_LUAT: ${{ secrets.FB_PAGE_ID_LUAT }}
+          FB_PAGE_TOKEN_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
+          FB_PAGE_ID_VF3: ${{ secrets.FB_PAGE_ID_VF3 }}
+          FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          FB_PAGE_ID_TRUYEN_MA: ${{ secrets.FB_PAGE_ID_TRUYEN_MA }}
+          FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+          FB_PAGE_ID_8X: ${{ secrets.FB_PAGE_ID_8X }}
+          FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
+          FB_PAGE_ID_BONG_DA: ${{ secrets.FB_PAGE_ID_BONG_DA }}
+          FB_PAGE_TOKEN_BONG_DA: ${{ secrets.FB_PAGE_TOKEN_BONG_DA }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_MEO_AI: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
+          YT_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.YT_REFRESH_TOKEN_PHAT_GIAO }}
+          YT_REFRESH_TOKEN_LUAT: ${{ secrets.YT_REFRESH_TOKEN_LUAT }}
+          YT_REFRESH_TOKEN_VF3: ${{ secrets.YT_REFRESH_TOKEN_VF3 }}
+          YT_REFRESH_TOKEN_TRUYEN_MA: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
+          YT_REFRESH_TOKEN_8X: ${{ secrets.YT_REFRESH_TOKEN_8X }}
+          YT_REFRESH_TOKEN_BONG_DA: ${{ secrets.YT_REFRESH_TOKEN_BONG_DA }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: node scripts/daily-report.mjs --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: Lưu lịch sử chỉ số tăng trưởng (output/daily-metrics-history.json)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/daily-metrics-history.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(report): luu chi so 7 kenh ngay ${{ steps.vn_date.outputs.date }}"
+            git pull --rebase origin main
+            git push
+          fi

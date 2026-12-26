@@ -9,3 +9,4 @@ Worker này chạy trên gói **Cloudflare Workers Free** (1 Cron Trigger duy nh
 - **18:45 VN** → `daily-fb-reels.yml` (`slot=evening`) — đăng Reels tối 5 kênh lúc ~19:00 VN
 - **19:40 VN** → `daily-ky-uc-8x-radio.yml` — đăng Radio Tâm Sự 8X 20:00 tối VN
 - **20:40 VN** → `daily-truyen-ma.yml` — đăng Truyện Ma Đêm Khuya 21:00 tối VN
+- **22:00 VN** → `daily-report.yml` — tổng hợp & gửi Báo cáo Quản trị Chi tiết 7 Kênh lên Telegram

@@ -57,6 +57,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		workflow: "daily-truyen-ma.yml",
 		inputs: { dry_run: "false" },
 	},
+	{
+		hourVN: 22,
+		minuteVN: 0,
+		label: "Báo Cáo Quản Trị Chi Tiết 7 Kênh Hằng Ngày (22:00 VN)",
+		workflow: "daily-report.yml",
+		inputs: {},
+	},
 ];
 
 function getVnClock(timestampMs: number) {
