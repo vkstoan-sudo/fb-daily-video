@@ -133,18 +133,47 @@ async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
       const { audioStream } = tts.toStream(cleanText, { rate, pitch });
       await new Promise((resolve, reject) => {
+        let settled = false;
         const chunks = [];
-        const timer = setTimeout(() => reject(new Error('Edge TTS timeout')), 15000);
-        audioStream.on('data', (d) => chunks.push(d));
+        const cleanup = () => {
+          try {
+            audioStream.destroy();
+          } catch {
+            // Bỏ qua
+          }
+          try {
+            tts.close();
+          } catch {
+            // Bỏ qua
+          }
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Edge TTS timeout'));
+        }, 22000);
+        audioStream.on('data', (d) => {
+          if (!settled) chunks.push(d);
+        });
         audioStream.on('end', () => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
           const buf = Buffer.concat(chunks);
-          if (buf.length < 500) return reject(new Error('Edge TTS audio quá ngắn'));
+          if (buf.length < 500) {
+            cleanup();
+            return reject(new Error('Edge TTS audio quá ngắn'));
+          }
           fs.writeFileSync(outMp3, buf);
+          cleanup();
           resolve();
         });
         audioStream.on('error', (err) => {
+          if (settled) return;
+          settled = true;
           clearTimeout(timer);
+          cleanup();
           reject(err);
         });
       });
@@ -242,7 +271,7 @@ async function buildStoryVideo() {
   for (let i = 0; i < story.chapters.length; i++) {
     const ch = story.chapters[i];
     const chIdx = i + 1;
-    const chunks = splitIntoTtsChunks(ch.narration, 520);
+    const chunks = splitIntoTtsChunks(ch.narration, 340);
     const wavParts = [];
     let googleCount = 0;
 
@@ -407,6 +436,7 @@ async function buildStoryVideo() {
   console.log(
     `✅ [3/3] Dựng xong video Truyện Ma Dài: ${finalMp4} (${finalSizeMb} MB, ${(totalSec / 60).toFixed(1)} phút) + thumbnail.jpg!`
   );
+  process.exit(0);
 }
 
 buildStoryVideo().catch((err) => {
