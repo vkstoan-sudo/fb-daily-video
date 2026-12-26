@@ -367,11 +367,26 @@ function renderSceneClip({
   const filters = [];
 
   if (hasImage) {
-    // Ảnh nền thật: scale phủ kín 1080x1920 + hiệu ứng Ken Burns zoom-in năng động
+    // Ảnh nền thật: phủ kín khung 9:16 + chuyển động máy quay 4 hướng mượt mà theo từng cảnh (Zoom-in / Pan trái->phải / Zoom-out / Pan phải->trái)
     inputs.push('-loop', '1', '-i', imagePath);
+    const motionMode = sceneIndex % 4;
+    let zpExpr;
+    if (motionMode === 0) {
+      // Cảnh 1, 5: Zoom-in mượt vào trung tâm
+      zpExpr = `z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
+    } else if (motionMode === 1) {
+      // Cảnh 2: Pan nhẹ từ trái sang phải giữ góc nhìn rộng 1.09x
+      zpExpr = `z='1.09':x='(iw-iw/zoom)*on/${totalFrames}':y='ih/2-(ih/zoom/2)'`;
+    } else if (motionMode === 2) {
+      // Cảnh 3: Zoom-out điện ảnh từ 1.12x về 1.01x
+      zpExpr = `z='max(1.12-0.0007*on,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
+    } else {
+      // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
+      zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
+    }
     filters.push(
-      `[0:v]scale=1200:2134:force_original_aspect_ratio=increase,crop=1200:2134,` +
-        `zoompan=z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${totalFrames}:s=1080x1920:fps=${fps},` +
+      `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
+        `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps},` +
         `setsar=1[bg]`
     );
   } else {

@@ -21,6 +21,7 @@ import {
   resolveRunKey,
   resolveHistoryPath,
 } from './channel-utils.mjs';
+import { resolveContextualImage } from './visual-engine.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -91,7 +92,7 @@ QUY TẮC BẮT BUỘC:
 3. Cảnh ${sceneCount}: Câu hỏi kéo bình luận + lời kêu gọi bấm Thích/Thả tim thật tự nhiên (ví dụ: "Nếu thấy hữu ích bấm Thích lưu lại ngay!" hoặc "Đồng quan điểm thì thả tim nhé!") + nhắc Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
 4. Mỗi cảnh phải có:
    - "image_prompt": mô tả hình ảnh sinh động bằng tiếng Anh khớp phong cách kênh, KHÔNG có chữ trong ảnh.
-   - "stock_keywords": 2-3 từ khóa tiếng Anh đơn giản để tìm ảnh nền thật liên quan nếu cần dự phòng (ví dụ: "golden lotus temple", "courtroom gavel law", "modern workspace laptop").
+   - "stock_keywords": 2-4 từ khóa tiếng Anh CỤ THỂ, SÁT ĐÚNG NỘI DUNG CẢNH ĐÓ để tìm ảnh thật chính xác ngữ cảnh (ví dụ cho kênh VF3: "VinFast VF 3", "electric car charging station", "car interior dashboard"; cho ẩm thực: "braised pork belly", "fried tofu tomato"; cho Phật giáo: "buddhist temple lotus"; cho Luật: "courtroom gavel law"; cho Mẹo AI: "person working laptop").
    - "pace": nhịp đọc phù hợp cảnh này: "hook" (dứt khoát cuốn hút), "normal" (trôi chảy tự nhiên), "emphatic" (chậm nhấn trọng tâm), hoặc "calm" (trầm lắng sâu sắc).
    - "pause_after": số giây ngắt hơi cuối cảnh (từ 0.25 đến 0.65 để chuyển nhịp mượt mà).
    - "sfx": hiệu ứng âm thanh đầu cảnh khớp phong cách kênh: "whoosh" (lướt chuyển cảnh), "pop" (nhấn mẹo/số liệu), "ding" (kết luận/CTA), "gavel" (tranh luận/pháp luật), "zen-chime" (Phật giáo/tĩnh tâm), "ev-chime" (xe điện/VF3), hoặc "none".
@@ -334,6 +335,28 @@ async function generateSceneImage({
 }) {
   const baseName = `scene-${sceneIndex + 1}`;
 
+  // Tầng 0 (Kênh sản phẩm thực tế như VinFast VF3): Ưu tiên ảnh chụp THẬT của đúng chiếc xe VinFast VF 3
+  // thay vì để AI vẽ sai kiểu dáng xe hoặc ảnh ngẫu nhiên!
+  if (channelId === 'vf3') {
+    try {
+      const realVf3 = await resolveContextualImage({
+        channelId,
+        sceneIndex,
+        stockKeywords,
+        imagePrompt,
+        destBasePath: path.join(dayDir, baseName),
+        preferLandscape: false,
+        state,
+      });
+      if (realVf3) {
+        console.log(`  [Ảnh] OK ảnh thật VF3 từ ${realVf3.source} (${realVf3.fileName}, ${realVf3.kb} KB)`);
+        return realVf3.fileName;
+      }
+    } catch (err) {
+      console.warn(`  [Ảnh/VF3] Lỗi: ${err.message}`);
+    }
+  }
+
   // Tầng 1: Gemini native image (bỏ qua ngay nếu key free đã báo 429 hết quota)
   if (geminiKey && !state.geminiImageExhausted) {
     const imgModel = process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image';
@@ -432,45 +455,23 @@ async function generateSceneImage({
     }
   }
 
-  // Tầng 3: Ảnh thật HD từ Wikimedia Commons theo stock_keywords của cảnh
+  // Tầng 3: Lõi tìm ảnh ĐÚNG 100% NGỮ CẢNH (Openverse 800M ảnh CC + TheMealDB + Wikimedia — XÓA SỔ Picsum ngẫu nhiên!)
   try {
-    const wiki = await fetchWikimediaPhoto(stockKeywords || imagePrompt.split(',')[0], sceneIndex);
-    if (wiki) {
-      const fileName = `${baseName}.${wiki.ext}`;
-      fs.writeFileSync(path.join(dayDir, fileName), wiki.buf);
-      console.log(`  [Ảnh] OK từ Wikimedia HD (${fileName}, ${Math.round(wiki.buf.length / 1024)} KB)`);
-      return fileName;
+    const res = await resolveContextualImage({
+      channelId,
+      sceneIndex,
+      stockKeywords,
+      imagePrompt,
+      destBasePath: path.join(dayDir, baseName),
+      preferLandscape: false,
+      state,
+    });
+    if (res) {
+      console.log(`  [Ảnh] OK đúng ngữ cảnh từ ${res.source} (${res.fileName}, ${res.kb} KB)`);
+      return res.fileName;
     }
   } catch (err) {
-    console.warn(`  [Ảnh/Wikimedia] Lỗi: ${err.message}`);
-  }
-
-  // Tầng 3b (riêng kênh Ẩm Thực): Ảnh món ăn thật HD từ TheMealDB (đảm bảo 100% là đồ ăn ngon mắt, không lạc sang Picsum phong cảnh)
-  if (channelId === 'am-thuc') {
-    try {
-      const food = await fetchFoodPhoto(stockKeywords || imagePrompt, sceneIndex, state);
-      if (food) {
-        const fileName = `${baseName}.${food.ext}`;
-        fs.writeFileSync(path.join(dayDir, fileName), food.buf);
-        console.log(`  [Ảnh] OK từ TheMealDB Ẩm Thực (${fileName}, ${Math.round(food.buf.length / 1024)} KB)`);
-        return fileName;
-      }
-    } catch (err) {
-      console.warn(`  [Ảnh/TheMealDB] Lỗi: ${err.message}`);
-    }
-  }
-
-  // Tầng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo tuyệt đối không bao giờ ra nền đen trơn)
-  try {
-    const picsum = await fetchPicsumPhoto(`${stockKeywords || 'reel'}${sceneIndex}${Date.now()}`);
-    if (picsum) {
-      const fileName = `${baseName}.${picsum.ext}`;
-      fs.writeFileSync(path.join(dayDir, fileName), picsum.buf);
-      console.log(`  [Ảnh] OK từ Picsum HD (${fileName}, ${Math.round(picsum.buf.length / 1024)} KB)`);
-      return fileName;
-    }
-  } catch (err) {
-    console.warn(`  [Ảnh/Picsum] Lỗi: ${err.message}`);
+    console.warn(`  [Ảnh/VisualEngine] Lỗi: ${err.message}`);
   }
 
   return null;

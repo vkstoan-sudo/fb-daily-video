@@ -270,9 +270,27 @@ export async function downloadAsset(url, destPath) {
   }
 }
 
-// Tìm ảnh thật của Sân vận động hoặc CLB trên Wikimedia Commons làm nền mờ chân thực
+// Tìm ảnh thật của Sân vận động hoặc CLB trên Openverse + Wikimedia Commons làm nền chân thực
 export async function fetchStadiumPhoto(venueName, homeTeamName, destPath) {
+  const ua = 'Mozilla/5.0 (compatible; FootballBroadcastBot/1.0; +https://github.com/vkstoan-sudo)';
   const queries = [venueName, `${homeTeamName} stadium`, 'football stadium night lights'].filter(Boolean);
+
+  // Tầng 1: Openverse API (nhanh, không bị 403, ảnh sân vận động thật chất lượng cao)
+  for (const q of queries) {
+    try {
+      const ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=8`;
+      const res = await fetch(ovUrl, { headers: { 'User-Agent': ua }, signal: AbortSignal.timeout(14000) });
+      if (!res.ok) continue;
+      const data = await res.json();
+      for (const it of data.results || []) {
+        if ((it.width || 0) < 800 || (it.height || 0) < 450) continue;
+        const saved = await downloadAsset(it.thumbnail || it.url, destPath);
+        if (saved) return saved;
+      }
+    } catch {}
+  }
+
+  // Tầng 2: Wikimedia Commons
   for (const q of queries) {
     try {
       const apiUrl =
@@ -280,7 +298,7 @@ export async function fetchStadiumPhoto(venueName, homeTeamName, destPath) {
         `&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch=${encodeURIComponent(q)}` +
         `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1280`;
       const res = await fetch(apiUrl, {
-        headers: { 'User-Agent': 'FootballBroadcastBot/1.0 (https://github.com/vkstoan-sudo)' },
+        headers: { 'User-Agent': ua },
         signal: AbortSignal.timeout(18000),
       });
       if (!res.ok) continue;

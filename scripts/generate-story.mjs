@@ -16,6 +16,7 @@ import {
   loadChannelConfig,
   resolveHistoryPath,
 } from './channel-utils.mjs';
+import { resolveContextualImage } from './visual-engine.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -305,7 +306,7 @@ async function fetchPicsumWidePhoto(seedText) {
   return ext ? { buf, ext } : null;
 }
 
-async function fetchChapterImage({ idx, imagePrompt, stockKeywords, dayDir, state }) {
+async function fetchChapterImage({ channelId, idx, imagePrompt, stockKeywords, dayDir, state }) {
   const baseName = `chapter-${idx}`;
 
   // Tầng 1: Pollinations AI 1280x720 (tự bỏ qua nếu 402/403)
@@ -313,7 +314,7 @@ async function fetchChapterImage({ idx, imagePrompt, stockKeywords, dayDir, stat
     try {
       if (idx > 1) await sleep(3500);
       const seed = Math.floor(Math.random() * 900_000) + 100_000;
-      const cleanPrompt = `${imagePrompt}, dark eerie Vietnamese night horror illustration, 16:9 widescreen, cinematic fog, no text`.slice(0, 320);
+      const cleanPrompt = `${imagePrompt}, 16:9 widescreen cinematic atmospheric scene, strictly no text`.slice(0, 320);
       const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1280&height=720&nologo=true&seed=${seed}`;
       const res = await fetch(url, { signal: AbortSignal.timeout(45000) });
       if (res.ok) {
@@ -334,30 +335,23 @@ async function fetchChapterImage({ idx, imagePrompt, stockKeywords, dayDir, stat
     }
   }
 
-  // Tầng 2: Ảnh thật HD từ Wikimedia Commons
+  // Tầng 2: Lõi tìm ảnh ngang 16:9 ĐÚNG NGỮ CẢNH (Openverse + Wikimedia — bỏ hoàn toàn Picsum ngẫu nhiên!)
   try {
-    const wiki = await fetchWikimediaWidePhoto(stockKeywords, idx);
-    if (wiki) {
-      const fileName = `${baseName}.${wiki.ext}`;
-      fs.writeFileSync(path.join(dayDir, fileName), wiki.buf);
-      console.log(`  [Ảnh hồi ${idx}] OK từ Wikimedia HD (${fileName})`);
-      return fileName;
+    const res = await resolveContextualImage({
+      channelId,
+      sceneIndex: idx - 1,
+      stockKeywords,
+      imagePrompt,
+      destBasePath: path.join(dayDir, baseName),
+      preferLandscape: true,
+      state,
+    });
+    if (res) {
+      console.log(`  [Ảnh hồi ${idx}] OK đúng ngữ cảnh từ ${res.source} (${res.fileName}, ${res.kb} KB)`);
+      return res.fileName;
     }
-  } catch {
-    // Chuyển tầng dự phòng
-  }
-
-  // Tầng 3: Picsum HD 1280x720 (grayscale ma mị)
-  try {
-    const picsum = await fetchPicsumWidePhoto(`horror${idx}${stockKeywords || ''}${Date.now()}`);
-    if (picsum) {
-      const fileName = `${baseName}.${picsum.ext}`;
-      fs.writeFileSync(path.join(dayDir, fileName), picsum.buf);
-      console.log(`  [Ảnh hồi ${idx}] OK từ Picsum HD (${fileName})`);
-      return fileName;
-    }
-  } catch {
-    // Bỏ qua
+  } catch (err) {
+    console.warn(`  [Ảnh hồi ${idx}] Lỗi VisualEngine: ${err.message}`);
   }
 
   return null;
@@ -468,6 +462,7 @@ async function main() {
     console.log(`     → ${words} từ, ${beats.length} nhịp đọc, ${sfxCount} hiệu ứng SFX (${usedModel})`);
 
     const imagePath = await fetchChapterImage({
+      channelId: opts.channel,
       idx: chIndex,
       imagePrompt: ch.image_prompt || contentConfig.visual_style,
       stockKeywords: ch.stock_keywords || outline.thumbnail_keywords || 'dark night forest house',
