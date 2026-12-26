@@ -100,11 +100,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Cài đặt font tiếng Việt (Noto Sans) & FFmpeg đầy đủ bộ lọc trên Linux
+      - name: Cài đặt font tiếng Việt (Noto Sans), FFmpeg & Python edge-tts trên Linux
         if: steps.check_channel.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-core ffmpeg
+          sudo apt-get install -y -qq fonts-noto-core ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
 
       - name: Cài đặt dependencies & FFmpeg binary
         if: steps.check_channel.outputs.ready == 'true'
@@ -149,8 +150,10 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: node scripts/generate-daily.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
-      - name: 2. Tạo giọng đọc, trộn nhạc nền riêng & thanh tiến độ (MP4 1080x1920)
+      - name: 2. Tạo giọng đọc Gemini 3.8 AI, trộn nhạc nền thật CC0 & thanh tiến độ (MP4 1080x1920)
         if: steps.check_channel.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/render-video.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: Lưu file video mẫu lên GitHub Actions Artifact (7 ngày)

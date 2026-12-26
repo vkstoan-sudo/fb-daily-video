@@ -12,9 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import dotenv from 'dotenv';
 import ffmpegPath from 'ffmpeg-static';
 import ffprobeStatic from 'ffprobe-static';
-import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import {
   ROOT_DIR,
   getTodayVN,
@@ -23,6 +23,9 @@ import {
   resolveDedicatedVietnameseFont,
   sanitizeDisplayText,
 } from './channel-utils.mjs';
+import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+
+dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
 const FFMPEG_PATH =
   process.env.FFMPEG_BIN ||
@@ -426,12 +429,12 @@ function renderSceneClip({
     );
   }
 
-  // Chuẩn hóa giọng đọc chuẩn studio (EQ ấm + nén đều âm lượng + vang nhẹ cho kênh Phật giáo) & lồng SFX đầu cảnh
+  // Chuẩn hóa nhẹ nhàng giữ trọn độ tự nhiên của giọng Gemini 3.8 (không bóp méo hay tạo vang nhựa)
   const padSec = Math.max(0.25, Math.min(0.8, Number(pauseAfterSec) || 0.35)).toFixed(2);
   const voiceEq =
     channelId === 'phat-giao' || channelId === 'ky-uc-8x'
-      ? 'highpass=f=75,lowpass=f=7800,equalizer=f=145:t=q:w=1.2:g=2.8,compand=attacks=0.04:decays=0.25:points=-80/-80|-30/-24|-12/-9|0/-2,aecho=0.8:0.86:48:0.10'
-      : 'highpass=f=80,lowpass=f=8500,equalizer=f=150:t=q:w=1.2:g=2.4,equalizer=f=3200:t=q:w=1.2:g=1.8,compand=attacks=0.03:decays=0.2:points=-80/-80|-30/-24|-12/-9|0/-2';
+      ? 'highpass=f=65,lowpass=f=11500,equalizer=f=150:t=q:w=1.2:g=1.6,alimiter=limit=0.94'
+      : 'highpass=f=70,lowpass=f=12000,equalizer=f=160:t=q:w=1.2:g=1.2,equalizer=f=3000:t=q:w=1.2:g=1.0,alimiter=limit=0.94';
 
   const sfxFile = sfxName ? path.join(SFX_DIR, `${sfxName}.wav`) : '';
   const hasSfx = Boolean(sfxFile && fs.existsSync(sfxFile));
@@ -600,10 +603,18 @@ async function main() {
       Math.min(0.75, Number(scene.pause_after) || (opts.channel === 'phat-giao' || opts.channel === 'ky-uc-8x' ? 0.55 : 0.35))
     );
 
+    const ttsResult = await synthesizeNaturalSpeech({
+      text: scene.narration,
+      channelId: opts.channel,
+      pace: scenePace,
+      voice,
+      rate: prosody.rate,
+      pitch: prosody.pitch,
+      outPath: audioPath,
+    });
     console.log(
-      `  [${idx}/${scenes.length}] Tạo giọng đọc TTS (nhịp: ${scenePace}, ${prosody.rate}, SFX: ${sceneSfx || 'none'})...`
+      `  [${idx}/${scenes.length}] Đã thu giọng đọc (${ttsResult.engine} / ${ttsResult.voice}, nhịp: ${scenePace}, SFX: ${sceneSfx || 'none'})`
     );
-    await synthesizeTTS(scene.narration, audioPath, voice, prosody.rate, prosody.pitch);
 
     const audioDur = getMediaDuration(audioPath);
     const clipDur = audioDur + pauseAfterSec + 0.12;
@@ -637,7 +648,9 @@ async function main() {
             ? 'CHỦ XE VF3 THÍCH & LƯU NGAY!'
             : opts.channel === 'ky-uc-8x'
               ? 'NGƯỜI 8X THẢ TIM & TÂM SỰ BÊN DƯỚI!'
-              : 'THÍCH & LƯU MẸO HAY | 08H & 19H';
+              : opts.channel === 'am-thuc'
+                ? 'THÍCH LƯU CÔNG THỨC | 11H & 17H30'
+                : 'THÍCH & LƯU MẸO HAY | 08H & 19H';
 
     let ctaFilePath = null;
     if (i === scenes.length - 1) {

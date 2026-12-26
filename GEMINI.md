@@ -4,7 +4,7 @@
 - Luôn phản hồi, lập kế hoạch và viết chú thích bằng **tiếng Việt**; giữ nguyên thuật ngữ kỹ thuật chuẩn tiếng Anh khi cần.
 
 ## Tổng quan hệ thống đang chạy trên Cloud 24/7
-Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Việt (AI viết kịch bản Series 5 cảnh + ảnh nền 9:16 + giọng đọc Edge TTS / dự phòng Google TTS + nhạc nền riêng không bản quyền + thanh tiến độ) và tự động đăng lên **Facebook Reels + YouTube Shorts + Telegram** qua **GitHub Actions** (`.github/workflows/daily-fb-reels.yml`) lúc **08:00 sáng & 19:00 tối giờ Việt Nam** (`cron: '0 1,12 * * *'`).
+Dự án tự động tạo video bằng tiếng Việt với **lõi giọng đọc phòng thu tự nhiên Gemini 3.8 Native Audio TTS** (`scripts/tts-engine.mjs`, dự phòng Microsoft Neural `edge-tts` trên Python, diễn xuất riêng theo từng kênh) kết hợp **7 bản nhạc nền nhạc cụ thu âm thật 100% CC0 Public Domain** (`assets/bgm-*.mp3`) + font chuyên dụng `Be Vietnam Pro` (0% lỗi ô vuông), tự động xuất bản lên **Facebook + YouTube (2 Google Cloud Projects, 20.000 đơn vị/ngày) + Telegram** đúng từng phút giờ Việt Nam qua **Cloudflare Worker (`fb-daily-video-vn-scheduler`)** và **GitHub Actions**.
 
 ### 4 Kênh đang hoạt động
 1. **`meo-ai`** — `config/channels/meo-ai.json`

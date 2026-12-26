@@ -15,8 +15,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import dotenv from 'dotenv';
 import ffmpegPath from 'ffmpeg-static';
-import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import {
   ROOT_DIR,
   getTodayVN,
@@ -24,6 +24,9 @@ import {
   resolveDedicatedVietnameseFont,
   sanitizeDisplayText,
 } from './channel-utils.mjs';
+import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+
+dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
 const FFMPEG_BIN =
   process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg')
@@ -160,71 +163,18 @@ async function synthesizeGoogleFallback(text, outWav) {
   fs.unlinkSync(tmpMp3);
 }
 
-// Thu âm 1 câu với retry giãn nhịp (5 lần) đảm bảo giữ gần như 100% giọng nam trầm Edge TTS đồng nhất
-async function synthesizeSentence({ text, voice, rate, pitch, outWav }) {
-  const cleanText = sanitizeTtsText(text);
-  const tmpMp3 = `${outWav}.edge.mp3`;
-
-  for (let attempt = 1; attempt <= 5; attempt++) {
-    if (attempt > 1) {
-      await sleep(attempt * 1000);
-    }
-    try {
-      const tts = new MsEdgeTTS();
-      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(cleanText, { rate, pitch });
-      await new Promise((resolve, reject) => {
-        let settled = false;
-        const chunks = [];
-        const cleanup = () => {
-          try { audioStream.destroy(); } catch {}
-          try { tts.close(); } catch {}
-        };
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Edge TTS timeout'));
-        }, 20000);
-        audioStream.on('data', (d) => {
-          if (!settled) chunks.push(d);
-        });
-        audioStream.on('end', () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          const buf = Buffer.concat(chunks);
-          if (buf.length < 500) {
-            cleanup();
-            return reject(new Error('Edge TTS audio quá ngắn'));
-          }
-          fs.writeFileSync(tmpMp3, buf);
-          cleanup();
-          resolve();
-        });
-        audioStream.on('error', (err) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          reject(err);
-        });
-      });
-
-      runFfmpeg(['-y', '-i', tmpMp3, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav], 'edge-to-wav');
-      if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3);
-      // Giãn nhịp nhẹ giữa các kết nối WebSocket để Edge TTS không bị rate-limit
-      await sleep(420);
-      return 'edge';
-    } catch {
-      if (fs.existsSync(tmpMp3)) {
-        try { fs.unlinkSync(tmpMp3); } catch {}
-      }
-    }
-  }
-
-  await synthesizeGoogleFallback(cleanText, outWav);
-  return 'google';
+// Thu âm 1 đoạn truyện bằng lõi giọng đọc tự nhiên (Gemini 3.8 Native Audio TTS -> Python edge-tts -> fallback)
+async function synthesizeSentence({ text, channelId, pace, voice, rate, pitch, outWav }) {
+  const res = await synthesizeNaturalSpeech({
+    text,
+    channelId,
+    pace: pace || 'normal',
+    voice,
+    rate,
+    pitch,
+    outPath: outWav,
+  });
+  return res.engine;
 }
 
 function makeSilenceWav(durationSec, outWav) {
@@ -246,11 +196,9 @@ function masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav }) {
     }))
     .filter((ev) => fs.existsSync(ev.file));
 
-  // Chuỗi hậu kỳ giọng kể radio đêm khuya: lọc ù + tăng trầm ấm 135Hz + nén đều âm lượng + vang nhẹ ma mị
+  // Chuỗi hậu kỳ nhẹ chuẩn phòng thu radio (giữ nguyên độ ấm tự nhiên của giọng Gemini 3.8, không tạo tiếng vang giả)
   const voiceFilter =
-    '[0:a]highpass=f=75,lowpass=f=7400,equalizer=f=135:t=q:w=1.2:g=3.2,' +
-    'compand=attacks=0.04:decays=0.25:points=-80/-80|-30/-24|-12/-9|0/-2,' +
-    'aecho=0.8:0.86:42:0.09,volume=1.18[voice]';
+    '[0:a]highpass=f=65,lowpass=f=11500,equalizer=f=145:t=q:w=1.2:g=1.8,alimiter=limit=0.94,volume=1.08[voice]';
 
   if (validEvents.length === 0) {
     runFfmpeg(
@@ -389,7 +337,8 @@ async function buildStoryVideo() {
     for (let bIdx = 0; bIdx < beats.length; bIdx++) {
       const beat = beats[bIdx];
       const profile = PACE_PROFILES[beat.pace] || PACE_PROFILES.normal;
-      const sentences = splitBeatIntoSentences(beat.text, 230);
+      // Gom đoạn dài đến 620 ký tự để Gemini 3.8 TTS giữ trọn mạch cảm xúc & tiết kiệm quota
+      const sentences = splitBeatIntoSentences(beat.text, 620);
 
       // Ghi nhận thời điểm đặt SFX ngay đầu beat (hoặc sau 0.3s để hòa vào lời kể tự nhiên)
       if (beat.sfx && beat.sfx !== 'none' && !(bIdx === 0 && (beat.sfx === 'bell' || beat.sfx === 'stinger'))) {
@@ -401,12 +350,14 @@ async function buildStoryVideo() {
         const sentWav = path.join(workDir, `ch${chIdx}-p${partCounter}.wav`);
         const engine = await synthesizeSentence({
           text: sentences[sIdx],
+          channelId: opts.channel,
+          pace: beat.pace || 'normal',
           voice,
           rate: profile.rate,
           pitch: profile.pitch,
           outWav: sentWav,
         });
-        if (engine === 'google') {
+        if (engine === 'google-emergency') {
           chGoogleCount++;
           totalGoogleFallbacks++;
         }
@@ -451,7 +402,7 @@ async function buildStoryVideo() {
     totalSec += chDur;
     totalSfxPlaced += sfxEvents.length;
     console.log(
-      `  ✅ Hồi ${chIdx}/${story.chapters.length} ("${ch.chapter_title}"): ${chDur.toFixed(1)}s (${beats.length} nhịp, ${sfxEvents.length} SFX${chGoogleCount ? `, ${chGoogleCount} fallback` : ', 100% giọng nam Edge'})`
+      `  ✅ Hồi ${chIdx}/${story.chapters.length} ("${ch.chapter_title}"): ${chDur.toFixed(1)}s (${beats.length} nhịp, ${sfxEvents.length} SFX${chGoogleCount ? `, ${chGoogleCount} cứu hộ` : ', giọng AI tự nhiên'})`
     );
 
     // Dựng clip hình 16:9 HD (1280x720) kèm tên truyện + tên hồi

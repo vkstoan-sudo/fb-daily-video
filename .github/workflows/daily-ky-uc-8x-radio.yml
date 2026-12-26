@@ -48,11 +48,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Cài đặt FFmpeg & dependencies
+      - name: Cài đặt FFmpeg, Python edge-tts & dependencies
         if: steps.check_ready.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
           else
@@ -76,8 +77,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
 
-      - name: 2. Thu âm giọng trầm ấm, trộn nhạc hoài niệm 8X & dựng Video 16:9 HD
+      - name: 2. Thu âm giọng Radio 8X Gemini 3.8 trầm ấm, trộn nhạc piano thật & dựng Video 16:9 HD
         if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/render-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
 
       - name: 2b. Cắt Clip Teaser 35s (9:16) kéo người nghe về bản Radio Full

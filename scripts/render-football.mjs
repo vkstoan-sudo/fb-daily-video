@@ -13,8 +13,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import dotenv from 'dotenv';
 import ffmpegPath from 'ffmpeg-static';
-import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import {
   ROOT_DIR,
   getTodayVN,
@@ -22,6 +22,9 @@ import {
   resolveDedicatedVietnameseFont,
   sanitizeDisplayText,
 } from './channel-utils.mjs';
+import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+
+dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
 const FFMPEG_BIN =
   process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg')
@@ -109,86 +112,25 @@ function splitSentences(text, maxChars = 230) {
   return out.filter(Boolean);
 }
 
-async function synthSentence({ text, voice, rate, outWav }) {
-  const clean = sanitizeTts(text);
-  const tmpMp3 = `${outWav}.edge.mp3`;
-
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    if (attempt > 1) await sleep(attempt * 700);
-    try {
-      const tts = new MsEdgeTTS();
-      await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(clean, { rate, pitch: '+0Hz' });
-      await new Promise((resolve, reject) => {
-        let settled = false;
-        const chunks = [];
-        const cleanup = () => {
-          try { audioStream.destroy(); } catch {}
-          try { tts.close(); } catch {}
-        };
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Edge TTS timeout'));
-        }, 12000);
-        audioStream.on('data', (d) => { if (!settled) chunks.push(d); });
-        audioStream.on('end', () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          const buf = Buffer.concat(chunks);
-          if (buf.length < 400) {
-            cleanup();
-            return reject(new Error('Audio quá ngắn'));
-          }
-          fs.writeFileSync(tmpMp3, buf);
-          cleanup();
-          resolve();
-        });
-        audioStream.on('error', (err) => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          cleanup();
-          reject(err);
-        });
-      });
-      runFfmpeg(['-y', '-i', tmpMp3, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav], 'edge-wav');
-      if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3);
-      await sleep(350);
-      return;
-    } catch {
-      if (fs.existsSync(tmpMp3)) { try { fs.unlinkSync(tmpMp3); } catch {} }
-    }
-  }
-
-  // Fallback Google TTS hạ trầm khớp giọng bình luận viên nam
-  const parts = splitSentences(clean, 180);
-  const bufs = [];
-  for (const p of parts) {
-    const res = await fetch(
-      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(p)}`,
-      { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(18000) }
-    );
-    if (!res.ok) throw new Error(`Google TTS HTTP ${res.status}`);
-    bufs.push(Buffer.from(await res.arrayBuffer()));
-  }
-  const gMp3 = `${outWav}.g.mp3`;
-  fs.writeFileSync(gMp3, Buffer.concat(bufs));
-  runFfmpeg(
-    ['-y', '-i', gMp3, '-af', 'asetrate=24000*0.80,aresample=44100,atempo=1.24', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav],
-    'google-fallback-sports'
-  );
-  fs.unlinkSync(gMp3);
+async function synthSentence({ text, voice, rate, pace = 'normal', outWav }) {
+  await synthesizeNaturalSpeech({
+    text,
+    channelId: 'bong-da',
+    pace,
+    voice,
+    rate,
+    pitch: '+0Hz',
+    outPath: outWav,
+  });
 }
 
-async function synthesizeNarratedTrack({ text, voice, rate, sfxName, pauseAfter = 0.45, workDir, prefix, outWav }) {
-  const sents = splitSentences(text, 230);
+async function synthesizeNarratedTrack({ text, voice, rate, pace = 'normal', sfxName, pauseAfter = 0.45, workDir, prefix, outWav }) {
+  // Gom đoạn tối đa 620 ký tự để giọng bình luận viên Gemini 3.8 TTS trôi chảy liên mạch & cực nhanh
+  const sents = splitSentences(text, 620);
   const parts = [];
   for (let i = 0; i < sents.length; i++) {
     const w = path.join(workDir, `${prefix}-s${i}.wav`);
-    await synthSentence({ text: sents[i], voice, rate, outWav: w });
+    await synthSentence({ text: sents[i], voice, rate, pace, outWav: w });
     parts.push(w);
     if (i < sents.length - 1) {
       const br = path.join(workDir, `${prefix}-br${i}.wav`);
@@ -206,8 +148,7 @@ async function synthesizeNarratedTrack({ text, voice, rate, sfxName, pauseAfter 
   runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', listFile, '-c', 'copy', rawWav], `cat-${prefix}`);
 
   const voiceEq =
-    'highpass=f=80,lowpass=f=8800,equalizer=f=150:t=q:w=1.2:g=2.8,equalizer=f=3200:t=q:w=1.2:g=2.2,' +
-    'compand=attacks=0.03:decays=0.2:points=-80/-80|-30/-24|-12/-9|0/-2,volume=1.15';
+    'highpass=f=70,lowpass=f=12000,equalizer=f=160:t=q:w=1.2:g=1.4,equalizer=f=3000:t=q:w=1.2:g=1.0,alimiter=limit=0.94,volume=1.08';
   const sfxFile = sfxName ? path.join(SFX_DIR, `${sfxName}.wav`) : '';
 
   if (sfxFile && fs.existsSync(sfxFile)) {

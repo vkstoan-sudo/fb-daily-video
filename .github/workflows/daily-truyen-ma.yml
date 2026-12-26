@@ -48,11 +48,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Cài đặt font tiếng Việt & FFmpeg đầy đủ bộ lọc
+      - name: Cài đặt font tiếng Việt, FFmpeg & Python edge-tts
         if: steps.check_ready.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-core ffmpeg
+          sudo apt-get install -y -qq fonts-noto-core ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
 
       - name: Cài đặt dependencies
         if: steps.check_ready.outputs.ready == 'true'
@@ -80,8 +81,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
 
-      - name: 2. Thu âm giọng nam trầm ma mị, trộn nhạc mưa đêm & dựng Video 16:9 HD
+      - name: 2. Thu âm giọng kể Gemini 3.8 trầm ma mị, trộn nhạc kinh dị thật & dựng Video 16:9 HD
         if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/render-story.mjs --channel truyen-ma --date "${{ steps.vn_date.outputs.date }}"
 
       - name: 2b. Cắt Clip Teaser 35s (9:16) kéo view từ Reels & Shorts về bản Full

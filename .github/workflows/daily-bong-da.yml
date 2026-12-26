@@ -48,11 +48,12 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Cài đặt FFmpeg & dependencies
+      - name: Cài đặt FFmpeg, Python edge-tts & dependencies
         if: steps.check_ready.outputs.ready == 'true'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
           else
@@ -76,8 +77,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/generate-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}"
 
-      - name: 2. Dựng Poster 1080x1080 + Reels 9:16 + Bản Tin Dài 16:9 đúng logo CLB
+      - name: 2. Dựng Poster 1080x1080 + Reels 9:16 + Bản Tin Dài 16:9 (giọng BLV Gemini 3.8 + nhạc thật)
         if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: node scripts/render-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}"
 
       - name: 3. Đăng trọn bộ 3 món lên Facebook + YouTube (Project #2) + Telegram
