@@ -44,6 +44,23 @@
       "youtube_video_id": "mRCSqJqa50Q",
       "youtube_url": "https://youtube.com/shorts/mRCSqJqa50Q",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-26-evening",
+      "date": "2026-12-26",
+      "slot": "evening",
+      "episode": 4,
+      "topic": "Sống trong hiện tại và buông bỏ những tiếc nuối về quá khứ",
+      "title": "LỜI PHẬT DẠY #04: Sống trọn hiện tại, buông bỏ tiếc nuối",
+      "mode": "reels",
+      "video_id": "1699494241852505",
+      "post_id": "122097512925601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-26T07:03:03.061Z",
+      "youtube_video_id": "5qVxbQEg_ko",
+      "youtube_url": "https://youtube.com/shorts/5qVxbQEg_ko",
+      "youtube_privacy": "public"
     }
   ]
 }
