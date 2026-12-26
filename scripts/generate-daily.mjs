@@ -92,6 +92,9 @@ QUY TẮC BẮT BUỘC:
 4. Mỗi cảnh phải có:
    - "image_prompt": mô tả hình ảnh sinh động bằng tiếng Anh khớp phong cách kênh, KHÔNG có chữ trong ảnh.
    - "stock_keywords": 2-3 từ khóa tiếng Anh đơn giản để tìm ảnh nền thật liên quan nếu cần dự phòng (ví dụ: "golden lotus temple", "courtroom gavel law", "modern workspace laptop").
+   - "pace": nhịp đọc phù hợp cảnh này: "hook" (dứt khoát cuốn hút), "normal" (trôi chảy tự nhiên), "emphatic" (chậm nhấn trọng tâm), hoặc "calm" (trầm lắng sâu sắc).
+   - "pause_after": số giây ngắt hơi cuối cảnh (từ 0.25 đến 0.65 để chuyển nhịp mượt mà).
+   - "sfx": hiệu ứng âm thanh đầu cảnh khớp phong cách kênh: "whoosh" (lướt chuyển cảnh), "pop" (nhấn mẹo/số liệu), "ding" (kết luận/CTA), "gavel" (tranh luận/pháp luật), "zen-chime" (Phật giáo/tĩnh tâm), "ev-chime" (xe điện/VF3), hoặc "none".
 
 Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
 {
@@ -103,10 +106,13 @@ Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
   "threads_post": "1 bài đăng thảo luận tự nhiên chuẩn Threads (tối đa 360 ký tự tiếng Việt): 1 câu mở đầu gây chú ý/tranh luận + 2 ý ngắn gọn + 1 câu hỏi mở kêu gọi mọi người trả lời (không gắn link, script sẽ tự gắn link video)",
   "scenes": [
     {
-      "narration": "Lời đọc tiếng Việt dứt khoát, tự nhiên cho cảnh này",
+      "narration": "Lời đọc tiếng Việt dứt khoát, có dấu phẩy/dấu chấm ngắt hơi tự nhiên cho cảnh này",
       "subtitle": "Phụ đề nổi bật trên màn hình (tối đa 10 từ tiếng Việt)",
       "image_prompt": "Vivid English visual scene description, vertical 9:16 portrait, cinematic lighting, strictly no text",
-      "stock_keywords": "2-3 simple English photo keywords"
+      "stock_keywords": "2-3 simple English photo keywords",
+      "pace": "hook",
+      "pause_after": 0.35,
+      "sfx": "whoosh"
     }
   ]
 }

@@ -108,8 +108,78 @@ function sanitizeForTTS(text) {
     .trim();
 }
 
+const SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
+const REEL_SFX_VOLUMES = {
+  whoosh: 0.45,
+  pop: 0.48,
+  ding: 0.42,
+  gavel: 0.55,
+  'zen-chime': 0.46,
+  'ev-chime': 0.48,
+};
+
+// Chọn hiệu ứng SFX mặc định phù hợp từng kênh nếu kịch bản không chỉ định
+function resolveSceneSfx(channelId, sceneIndex, totalScenes, requestedSfx) {
+  const req = String(requestedSfx || '').trim().toLowerCase();
+  if (req === 'none') return '';
+  if (req && REEL_SFX_VOLUMES[req]) return req;
+
+  if (channelId === 'phat-giao') {
+    if (sceneIndex === 0 || sceneIndex === totalScenes - 1) return 'zen-chime';
+    return '';
+  }
+  if (channelId === 'luat-doi-song') {
+    if (sceneIndex === 0) return 'gavel';
+    if (sceneIndex === totalScenes - 1) return 'ding';
+    return 'whoosh';
+  }
+  if (channelId === 'vf3') {
+    if (sceneIndex === 0) return 'ev-chime';
+    if (sceneIndex === totalScenes - 1) return 'ding';
+    return sceneIndex % 2 === 1 ? 'pop' : 'whoosh';
+  }
+  // meo-ai & mặc định
+  if (sceneIndex === 0) return 'pop';
+  if (sceneIndex === totalScenes - 1) return 'ding';
+  return sceneIndex % 2 === 1 ? 'whoosh' : 'pop';
+}
+
+// Tính tốc độ & cao độ nhịp đọc tự nhiên theo từng cảnh và từng kênh
+function resolveSceneProsody(baseRate, pace, channelId) {
+  const basePct = parseFloat(String(baseRate || '+8%').replace('%', '')) || 0;
+  let delta = 0;
+  let pitch = '+0Hz';
+
+  if (channelId === 'phat-giao') {
+    if (pace === 'hook' || pace === 'calm') {
+      delta = -4;
+      pitch = '-4Hz';
+    } else if (pace === 'emphatic') {
+      delta = -6;
+      pitch = '-5Hz';
+    } else {
+      pitch = '-3Hz';
+    }
+  } else {
+    if (pace === 'hook') {
+      delta = 2;
+      pitch = '+1Hz';
+    } else if (pace === 'emphatic') {
+      delta = -6;
+      pitch = '-2Hz';
+    } else if (pace === 'calm') {
+      delta = -8;
+      pitch = '-4Hz';
+    }
+  }
+
+  const finalPct = Math.max(-22, Math.min(18, Math.round(basePct + delta)));
+  const rateStr = `${finalPct >= 0 ? '+' : ''}${finalPct}%`;
+  return { rate: rateStr, pitch };
+}
+
 // Dự phòng giọng đọc tiếng Việt ổn định 100% từ Google TTS khi Edge TTS bị nghẽn WebSocket trên Cloud
-async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%') {
+async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%', isMaleVoice = false) {
   // Chia nhỏ câu dưới 170 ký tự theo dấu câu để Google TTS đọc trôi chảy
   const chunks = [];
   const sentences = text.split(/(?<=[.,!?;:])\s+/);
@@ -141,14 +211,17 @@ async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%') {
       partFiles.push(partPath);
     }
 
-    // Chuyển rate (+10% / -4%) sang hệ số atempo của FFmpeg
+    // Chuyển rate (+10% / -4%) sang hệ số atempo của FFmpeg (+ hạ cao độ trầm nếu kênh dùng giọng nam)
     const pct = parseFloat(String(rate).replace('%', '')) || 0;
     const tempo = Math.max(0.85, Math.min(1.25, 1 + pct / 100));
+    const afChain = isMaleVoice
+      ? `asetrate=24000*0.80,aresample=44100,atempo=${Math.min(1.4, tempo * 1.16).toFixed(2)}`
+      : `atempo=${tempo.toFixed(2)}`;
 
     if (partFiles.length === 1) {
       execFileSync(
         FFMPEG_PATH,
-        ['-y', '-i', partFiles[0], '-af', `atempo=${tempo.toFixed(2)}`, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
+        ['-y', '-i', partFiles[0], '-af', afChain, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
         { stdio: 'pipe' }
       );
     } else {
@@ -160,7 +233,7 @@ async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%') {
       );
       execFileSync(
         FFMPEG_PATH,
-        ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-af', `atempo=${tempo.toFixed(2)}`, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
+        ['-y', '-f', 'concat', '-safe', '0', '-i', listPath, '-af', afChain, '-c:a', 'libmp3lame', '-b:a', '96k', outputMp3Path],
         { stdio: 'pipe' }
       );
       fs.unlinkSync(listPath);
@@ -173,27 +246,56 @@ async function synthesizeGoogleTTS(text, outputMp3Path, rate = '+10%') {
   }
 }
 
-// Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (tự chuyển sang Google TTS nếu Edge WebSocket bị rớt)
-async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries = 3) {
+// Chuyển văn bản tiếng Việt sang MP3 bằng Edge TTS (retry giãn nhịp 5 lần giữ đồng nhất giọng đọc + chống rớt socket)
+async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', pitch = '+0Hz', retries = 5) {
   const safeText = sanitizeForTTS(text);
+  const isMaleVoice = /NamMinh/i.test(String(voice || ''));
+
   for (let attempt = 1; attempt <= retries; attempt++) {
-    const tts = new MsEdgeTTS({ connectionTimeoutMs: 12000, synthesisTimeoutMs: 30000 });
+    const tts = new MsEdgeTTS({ connectionTimeoutMs: 12000, synthesisTimeoutMs: 25000 });
     try {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(safeText, { rate });
+      const { audioStream } = tts.toStream(safeText, { rate, pitch });
       await new Promise((resolve, reject) => {
-        const writeStream = fs.createWriteStream(outputMp3Path);
-        audioStream.on('error', reject);
-        writeStream.on('error', reject);
-        writeStream.on('finish', resolve);
-        audioStream.pipe(writeStream);
+        let settled = false;
+        const chunks = [];
+        const cleanup = () => {
+          try { audioStream.destroy(); } catch {}
+          try { tts.close(); } catch {}
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Edge TTS timeout'));
+        }, 20000);
+        audioStream.on('data', (d) => {
+          if (!settled) chunks.push(d);
+        });
+        audioStream.on('end', () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          const buf = Buffer.concat(chunks);
+          if (buf.length < 500) {
+            cleanup();
+            return reject(new Error('File âm thanh TTS trả về quá nhỏ hoặc rỗng.'));
+          }
+          fs.writeFileSync(outputMp3Path, buf);
+          cleanup();
+          resolve();
+        });
+        audioStream.on('error', (err) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          reject(err);
+        });
       });
-      tts.close();
 
-      const stat = fs.statSync(outputMp3Path);
-      if (stat.size < 500) {
-        throw new Error('File âm thanh TTS trả về quá nhỏ hoặc rỗng.');
-      }
+      // Giãn nhịp nhẹ giữa các cảnh để Edge TTS ổn định 100%
+      await new Promise((r) => setTimeout(r, 380));
       return outputMp3Path;
     } catch (err) {
       try {
@@ -203,10 +305,10 @@ async function synthesizeTTS(text, outputMp3Path, voice, rate = '+10%', retries 
       }
       if (attempt < retries) {
         console.warn(`  [TTS] Thử lại Edge TTS lần ${attempt + 1}/${retries} do lỗi: ${err.message}`);
-        await new Promise((r) => setTimeout(r, 1500 * attempt));
+        await new Promise((r) => setTimeout(r, 1000 * attempt));
       } else {
         console.warn(`  [TTS] Edge TTS gián đoạn, chuyển sang giọng đọc dự phòng Google TTS (vi)...`);
-        return await synthesizeGoogleTTS(safeText, outputMp3Path, rate);
+        return await synthesizeGoogleTTS(safeText, outputMp3Path, rate, isMaleVoice);
       }
     }
   }
@@ -234,8 +336,11 @@ function getMediaDuration(mediaPath) {
 // Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + phụ đề tiếng Việt + giọng đọc
 function renderSceneClip({
   sceneIndex,
+  channelId,
   imagePath,
   audioPath,
+  sfxName,
+  pauseAfterSec = 0.35,
   subtitleFilePath,
   headerFilePath,
   durationSec,
@@ -300,8 +405,28 @@ function renderSceneClip({
       `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`
   );
 
-  // Chuẩn hóa âm thanh giọng đọc stereo 44.1kHz + khoảng nghỉ ngắn dứt khoát giữa các cảnh
-  filters.push(`[1:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur=0.25[aout]`);
+  // Chuẩn hóa giọng đọc chuẩn studio (EQ ấm + nén đều âm lượng + vang nhẹ cho kênh Phật giáo) & lồng SFX đầu cảnh
+  const padSec = Math.max(0.25, Math.min(0.8, Number(pauseAfterSec) || 0.35)).toFixed(2);
+  const voiceEq =
+    channelId === 'phat-giao'
+      ? 'highpass=f=75,lowpass=f=7800,equalizer=f=145:t=q:w=1.2:g=2.8,compand=attacks=0.04:decays=0.25:points=-80/-80|-30/-24|-12/-9|0/-2,aecho=0.8:0.86:48:0.10'
+      : 'highpass=f=80,lowpass=f=8500,equalizer=f=150:t=q:w=1.2:g=2.4,equalizer=f=3200:t=q:w=1.2:g=1.8,compand=attacks=0.03:decays=0.2:points=-80/-80|-30/-24|-12/-9|0/-2';
+
+  const sfxFile = sfxName ? path.join(SFX_DIR, `${sfxName}.wav`) : '';
+  const hasSfx = Boolean(sfxFile && fs.existsSync(sfxFile));
+  if (hasSfx) {
+    const sfxVol = REEL_SFX_VOLUMES[sfxName] || 0.45;
+    inputs.push('-i', sfxFile);
+    filters.push(
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=120|120,apad=pad_dur=${padSec}[v_aud]`,
+      `[2:a]aresample=44100,aformat=channel_layouts=stereo,volume=${sfxVol}[sfx_aud]`,
+      `[v_aud][sfx_aud]amix=inputs=2:duration=first:dropout_transition=1:normalize=0,alimiter=limit=0.94[aout]`
+    );
+  } else {
+    filters.push(
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=80|80,apad=pad_dur=${padSec}[aout]`
+    );
+  }
 
   const ffmpegArgs = [
     '-y',
@@ -338,11 +463,13 @@ function masterFinalReel({ rawConcatPath, finalVideoPath, bgmPath, bgmVolume = 0
     `drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=${progressColor}@0.98:t=fill[vfinal]`;
 
   if (hasBgm) {
+    // Auto-ducking: nhạc nền tự hạ nhẹ khi có giọng nói và nổi mượt ở đoạn chuyển cảnh / khoảng lặng
     const audioFilter =
-      `[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=${bgmVolume},` +
-      `afade=t=in:st=0:d=0.8,afade=t=out:st=${fadeOutStart}:d=1.2[bgm];` +
-      `[0:a]volume=1.05[voice];` +
-      `[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[afinal]`;
+      `[0:a]volume=1.08,asplit=2[voice][voice_sc];` +
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,volume=${(bgmVolume * 1.25).toFixed(3)},` +
+      `afade=t=in:st=0:d=0.8,afade=t=out:st=${fadeOutStart}:d=1.2[bgm_raw];` +
+      `[bgm_raw][voice_sc]sidechaincompress=threshold=0.03:ratio=3.5:attack=25:release=380[bgm];` +
+      `[voice][bgm]amix=inputs=2:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[afinal]`;
 
     execFileSync(
       FFMPEG_PATH,
@@ -444,11 +571,21 @@ async function main() {
     const subFilePath = path.join(textDir, `scene-${idx}.txt`);
     const clipPath = path.join(clipsDir, `scene-${idx}.mp4`);
 
-    console.log(`  [${idx}/${scenes.length}] Tạo giọng đọc TTS...`);
-    await synthesizeTTS(scene.narration, audioPath, voice, speechRate);
+    const scenePace = scene.pace || (i === 0 ? 'hook' : i === scenes.length - 1 ? 'emphatic' : 'normal');
+    const prosody = resolveSceneProsody(speechRate, scenePace, opts.channel);
+    const sceneSfx = resolveSceneSfx(opts.channel, i, scenes.length, scene.sfx);
+    const pauseAfterSec = Math.max(
+      0.25,
+      Math.min(0.75, Number(scene.pause_after) || (opts.channel === 'phat-giao' ? 0.55 : 0.35))
+    );
+
+    console.log(
+      `  [${idx}/${scenes.length}] Tạo giọng đọc TTS (nhịp: ${scenePace}, ${prosody.rate}, SFX: ${sceneSfx || 'none'})...`
+    );
+    await synthesizeTTS(scene.narration, audioPath, voice, prosody.rate, prosody.pitch);
 
     const audioDur = getMediaDuration(audioPath);
-    const clipDur = audioDur + 0.25;
+    const clipDur = audioDur + pauseAfterSec + 0.12;
 
     const wrappedSub = wrapVietnameseText(scene.subtitle || scene.narration, 22);
     fs.writeFileSync(subFilePath, wrappedSub, 'utf8');
@@ -475,8 +612,11 @@ async function main() {
     );
     renderSceneClip({
       sceneIndex: i,
+      channelId: opts.channel,
       imagePath: resolvedImage,
       audioPath,
+      sfxName: sceneSfx,
+      pauseAfterSec,
       subtitleFilePath: subFilePath,
       headerFilePath,
       durationSec: clipDur,
