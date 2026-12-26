@@ -97,16 +97,16 @@ function sanitizeForTTS(text) {
 
 const SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
 const REEL_SFX_VOLUMES = {
-  whoosh: 0.45,
-  pop: 0.48,
-  ding: 0.42,
-  gavel: 0.55,
-  'zen-chime': 0.46,
-  'ev-chime': 0.48,
-  cassette: 0.52,
-  'piano-chime': 0.46,
-  sizzle: 0.48,
-  chop: 0.5,
+  whoosh: 0.28,
+  pop: 0.3,
+  ding: 0.3,
+  gavel: 0.4,
+  'zen-chime': 0.35,
+  'ev-chime': 0.32,
+  cassette: 0.36,
+  'piano-chime': 0.34,
+  sizzle: 0.24,
+  chop: 0.28,
 };
 
 // Chọn hiệu ứng SFX mặc định phù hợp từng kênh nếu kịch bản không chỉ định

@@ -145,6 +145,73 @@ function convertAudioOutput(inFile, outPath, { isPcm24k = false, postFilter = ''
   runFfmpeg(args, isPcm24k ? 'pcm-to-audio' : 'audio-normalize');
 }
 
+// Cắt sạch xung nhiễu/tiếng rẹt cố định (~175-200ms cuối) của Gemini 3.8 TTS raw PCM 24kHz mono s16le
+// đồng thời áp dụng fade-in 12ms và fade-out 50ms để đầu/cuối mỗi câu trong veo, tuyệt đối không có tiếng rẹt/tách!
+function cleanGeminiPcmBuffer(pcmBuf) {
+  const sampleRate = 24000;
+  const totalSamples = Math.floor(pcmBuf.length / 2);
+  if (totalSamples < sampleRate * 0.4) return pcmBuf;
+
+  const getRms = (startIdx, count) => {
+    const s = Math.max(0, startIdx);
+    const e = Math.min(totalSamples, s + count);
+    if (e <= s) return 0;
+    let sum = 0;
+    for (let i = s; i < e; i++) {
+      const v = pcmBuf.readInt16LE(i * 2);
+      sum += v * v;
+    }
+    return Math.sqrt(sum / (e - s));
+  };
+
+  let cutSample = totalSamples;
+  const tail75Rms = getRms(totalSamples - Math.floor(sampleRate * 0.075), Math.floor(sampleRate * 0.075));
+  const tail160Rms = getRms(totalSamples - Math.floor(sampleRate * 0.16), Math.floor(sampleRate * 0.16));
+
+  // Phát hiện chữ ký xung rẹt cuối buffer của Gemini 3.8 (RMS cuối nhảy vọt > 3200)
+  if (tail75Rms > 3200 || tail160Rms > 3200) {
+    // Quét ngược tìm đáy lặng (valley) trong khoảng -160ms..-320ms ngay trước khi xung rẹt bùng lên
+    const win = Math.floor(sampleRate * 0.02); // 20ms
+    const scanStart = Math.max(0, totalSamples - Math.floor(sampleRate * 0.34));
+    const scanEnd = Math.max(scanStart, totalSamples - Math.floor(sampleRate * 0.16));
+    let minRms = Infinity;
+    let bestPos = totalSamples - Math.floor(sampleRate * 0.2);
+
+    for (let pos = scanStart; pos <= scanEnd; pos += Math.floor(sampleRate * 0.01)) {
+      const r = getRms(pos, win);
+      if (r < minRms) {
+        minRms = r;
+        bestPos = pos + Math.floor(win / 2);
+      }
+    }
+    cutSample = Math.max(Math.floor(sampleRate * 0.25), bestPos);
+  } else {
+    // Nếu không có xung lớn, vẫn cắt bỏ nhẹ 25ms rìa cuối để tránh click kết luồng
+    cutSample = Math.max(Math.floor(sampleRate * 0.25), totalSamples - Math.floor(sampleRate * 0.025));
+  }
+
+  const out = Buffer.from(pcmBuf.subarray(0, cutSample * 2));
+  const outSamples = Math.floor(out.length / 2);
+
+  // Fade-in mượt 12ms & fade-out mượt 50ms (đường cong cosine chống click tuyệt đối)
+  const fadeInLen = Math.min(Math.floor(sampleRate * 0.012), Math.floor(outSamples / 4));
+  const fadeOutLen = Math.min(Math.floor(sampleRate * 0.05), Math.floor(outSamples / 3));
+
+  for (let i = 0; i < fadeInLen; i++) {
+    const gain = 0.5 * (1 - Math.cos((Math.PI * i) / fadeInLen));
+    const v = Math.round(out.readInt16LE(i * 2) * gain);
+    out.writeInt16LE(Math.max(-32768, Math.min(32767, v)), i * 2);
+  }
+  for (let i = 0; i < fadeOutLen; i++) {
+    const idx = outSamples - fadeOutLen + i;
+    const gain = 0.5 * (1 + Math.cos((Math.PI * i) / fadeOutLen));
+    const v = Math.round(out.readInt16LE(idx * 2) * gain);
+    out.writeInt16LE(Math.max(-32768, Math.min(32767, v)), idx * 2);
+  }
+
+  return out;
+}
+
 async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || runtimeState.geminiDisabled || process.env.DISABLE_GEMINI_TTS === '1') {
@@ -212,8 +279,10 @@ async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
         if (!part?.data || part.data.length < 1500) break;
 
         runtimeState.geminiConsecutive429 = 0;
+        const rawPcm = Buffer.from(part.data, 'base64');
+        const cleanedPcm = cleanGeminiPcmBuffer(rawPcm);
         const pcmPath = `${outPath}.gemini.pcm`;
-        fs.writeFileSync(pcmPath, Buffer.from(part.data, 'base64'));
+        fs.writeFileSync(pcmPath, cleanedPcm);
         try {
           // Giữ âm sắc tự nhiên nguyên bản của Gemini, chỉ cắt tạp âm cực thấp và tránh rè đỉnh
           convertAudioOutput(pcmPath, outPath, {
