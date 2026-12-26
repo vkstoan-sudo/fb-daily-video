@@ -148,7 +148,8 @@ function buildChapterPrompt({ outline, chapter, totalChapters, previousSummary, 
   const isFirst = chapter.index === 1;
   const isLast = chapter.index === totalChapters;
 
-  return `Bạn đang viết lời kể tiếng Việt chi tiết cho **${chapter.chapter_title}** (Hồi ${chapter.index}/${totalChapters}) của truyện ma "${outline.story_name}".
+  return `Bạn là đạo diễn radio kể chuyện ma đêm khuya chuyên nghiệp (phong cách trầm ấm, có nhịp ngắt hơi rùng rợn và lồng hiệu ứng âm thanh đúng lúc như chương trình phát thanh kinh dị).
+Hãy viết chi tiết **${chapter.chapter_title}** (Hồi ${chapter.index}/${totalChapters}) của truyện ma "${outline.story_name}".
 
 Thông tin nhất quán của cả câu chuyện:
 - Bối cảnh & nhân vật: ${outline.setting}
@@ -156,18 +157,34 @@ Thông tin nhất quán của cả câu chuyện:
 - Nhiệm vụ của hồi này: ${chapter.plot_summary}
 
 QUY TẮC BẮT BUỘC:
-1. Độ dài: viết ĐỦ SÂU, ĐỦ CHI TIẾT khoảng **300 đến 360 từ tiếng Việt** (tổng cả 6 hồi ~2.000 từ tương đương 11–13 phút nghe trọn vẹn, chia thành 4–6 đoạn văn ngắn mượt mà, có miêu tả âm thanh, ánh sáng, cảm giác lạnh sống lưng và đối thoại tự nhiên).
+1. Chia hồi này thành ĐÚNG **6 đến 7 phân đoạn (beats)** liên tiếp. Mỗi beat dài **50–65 từ tiếng Việt** (tổng cả hồi **320–400 từ** — KHÔNG được viết quá ngắn dưới 280 từ).
 2. ${
     isFirst
-      ? `Mở đầu bằng 1 câu dẫn radio đêm khuya thật trầm ấm: "Chào mừng quý vị quay trở lại với Đêm Khuya Kể Chuyện Ma. Đêm nay, xin mời quý vị đeo tai nghe, tắt bớt ánh đèn, để cùng bước vào câu chuyện mang tên: ${outline.story_name}..." rồi đi thẳng vào truyện.`
-      : 'Nối tiếp mạch truyện thật tự nhiên từ hồi trước, KHÔNG lặp lại tiêu đề hồi hay lời chào.'
+      ? `Beat đầu tiên mở đầu bằng lời dẫn radio đêm khuya thật trầm chậm: "Chào mừng quý vị quay trở lại với Đêm Khuya Kể Chuyện Ma. Đêm nay, xin mời quý vị đeo tai nghe, tắt bớt ánh đèn, để cùng bước vào câu chuyện mang tên: ${outline.story_name}." (pace: "slow", sfx: "bell", pause_after: 1.5), rồi từ beat 2 đi thẳng vào truyện.`
+      : 'Beat đầu nối tiếp mạch truyện thật tự nhiên từ hồi trước, KHÔNG lặp lại tiêu đề hồi hay lời chào.'
   }
 3. ${
     isLast
-      ? `Khép lại trọn vẹn câu chuyện với cú ngoặt hoặc dư âm lạnh gáy, sau đó kết bằng 2 câu chào đêm khuya ngắn: "Câu chuyện ${outline.story_name} đến đây là khép lại. ${contentConfig.cta} Chúc quý vị một đêm an lành."`
-      : 'Cuối hồi tạo một điểm dừng hồi hộp dẫn tự nhiên sang hồi tiếp theo (KHÔNG ghi chữ "Hết hồi" hay số chương).'
+      ? `Beat áp chót khép lại trọn vẹn câu chuyện với cú ngoặt lạnh gáy, beat cuối là lời chào đêm khuya ngắn (pace: "slow", sfx: "bell"): "Câu chuyện ${outline.story_name} đến đây là khép lại. ${contentConfig.cta} Chúc quý vị một đêm an lành."`
+      : 'Beat cuối tạo điểm dừng hồi hộp (pause_after: 1.4, sfx: "stinger") dẫn sang hồi tiếp theo.'
   }
-4. Văn xuôi thuần túy để đọc thành tiếng (TTS): TUYỆT ĐỐI KHÔNG dùng ký tự markdown (dấu sao, dấu thăng, gạch đầu dòng), không dùng emoji, không chú thích trong ngoặc vuông. Chỉ trả về văn bản truyện thuần tiếng Việt.`;
+4. Văn xuôi thuần túy để đọc thành tiếng: KHÔNG dùng ký tự markdown, KHÔNG emoji, KHÔNG chú thích trong ngoặc vuông. Chèn dấu phẩy và dấu ba chấm hợp lý để giọng đọc có nhịp thở tự nhiên.
+5. Chọn đúng nhịp đọc ("pace") và hiệu ứng âm thanh ("sfx") khớp nội dung từng beat (mỗi hồi dùng 2–4 hiệu ứng SFX có chọn lọc, các beat còn lại để "none"):
+   - pace: "slow" (chậm rùng rợn), "normal" (kể trầm ấm), "tense" (dồn dập cao trào), "whisper" (thì thầm lạnh gáy).
+   - sfx: "none" | "thunder" (sấm sét) | "creak" (cửa kẽo kẹt/ván gỗ) | "wind" (gió rít đêm khuya) | "bell" (chuông chùa/chuông đồng/điềm báo) | "heartbeat" (tim đập hồi hộp) | "stinger" (rùng mình/bóng ma xuất hiện).
+   - pause_after: số giây lặng sau beat (từ 0.6 đến 1.8).
+
+Trả về DUY NHẤT một JSON object hợp lệ:
+{
+  "beats": [
+    {
+      "text": "Đoạn văn kể chuyện tiếng Việt 50-65 từ giàu hình ảnh và nhịp điệu...",
+      "pace": "slow",
+      "pause_after": 1.2,
+      "sfx": "wind"
+    }
+  ]
+}`;
 }
 
 async function fetchWikimediaWidePhoto(keywords, idx) {
@@ -315,35 +332,69 @@ async function main() {
   let totalWords = 0;
   let prevSummary = '';
 
-  console.log(`✍️ [2/3] Đang viết chi tiết ${outline.chapters.length} hồi trọn vẹn câu chuyện...`);
+  const VALID_PACES = new Set(['slow', 'normal', 'tense', 'whisper']);
+  const VALID_SFX = new Set(['none', 'thunder', 'creak', 'wind', 'bell', 'heartbeat', 'stinger']);
+
+  console.log(`✍️ [2/3] Đang viết chi tiết ${outline.chapters.length} hồi có nhịp đọc & hiệu ứng SFX...`);
   for (let i = 0; i < outline.chapters.length; i++) {
     const ch = outline.chapters[i];
     const chIndex = i + 1;
     ch.index = chIndex;
     console.log(`  📖 Viết Hồi ${chIndex}/${outline.chapters.length}: ${ch.chapter_title}...`);
 
-    const chRes = await callGemini({
-      prompt: buildChapterPrompt({
-        outline,
-        chapter: ch,
-        totalChapters: outline.chapters.length,
-        previousSummary: prevSummary,
-        contentConfig,
-      }),
-      apiKey: geminiKey,
-      expectJson: false,
-      temperature: 0.9,
-    });
+    let beats = [];
+    let words = 0;
+    let usedModel = '';
 
-    const cleanNarration = chRes.text
-      .replace(/```[\s\S]*?```/g, '')
-      .replace(/[*#_`~]/g, '')
-      .replace(/\s+\n/g, '\n')
-      .trim();
+    // Chống hồi bị viết quá ngắn (< 200 từ): tự động gọi lại 1 lần nếu thiếu độ dài
+    for (let chTry = 1; chTry <= 2; chTry++) {
+      const chRes = await callGemini({
+        prompt: buildChapterPrompt({
+          outline,
+          chapter: ch,
+          totalChapters: outline.chapters.length,
+          previousSummary: prevSummary,
+          contentConfig,
+        }),
+        apiKey: geminiKey,
+        expectJson: true,
+        temperature: 0.9,
+      });
+      usedModel = chRes.model;
+      const parsed = parseModelJson(chRes.text);
+      const rawBeats = Array.isArray(parsed?.beats) ? parsed.beats : [];
+      const cleanedBeats = rawBeats
+        .map((b) => {
+          const text = String(b?.text || '')
+            .replace(/[*#_`~]/g, '')
+            .replace(/\[[^\]]*\]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const pace = VALID_PACES.has(String(b?.pace || '').toLowerCase())
+            ? String(b.pace).toLowerCase()
+            : 'normal';
+          const sfx = VALID_SFX.has(String(b?.sfx || '').toLowerCase())
+            ? String(b.sfx).toLowerCase()
+            : 'none';
+          const pauseAfter = Math.max(0.5, Math.min(2.0, Number(b?.pause_after) || 0.9));
+          return { text, pace, pause_after: pauseAfter, sfx };
+        })
+        .filter((b) => b.text.length > 5);
 
-    const words = cleanNarration.split(/\s+/).filter(Boolean).length;
+      const candidateWords = cleanedBeats.reduce((sum, b) => sum + b.text.split(/\s+/).filter(Boolean).length, 0);
+      if (candidateWords >= words) {
+        beats = cleanedBeats;
+        words = candidateWords;
+      }
+      if (words >= 220) break;
+      console.warn(`     ⚠️ Hồi ${chIndex} hơi ngắn (${words} từ), đang viết lại đầy đủ hơn...`);
+      await sleep(1500);
+    }
+
+    const cleanNarration = beats.map((b) => b.text).join('\n\n');
+    const sfxCount = beats.filter((b) => b.sfx !== 'none').length;
     totalWords += words;
-    console.log(`     → ${words} từ (${chRes.model})`);
+    console.log(`     → ${words} từ, ${beats.length} nhịp đọc, ${sfxCount} hiệu ứng SFX (${usedModel})`);
 
     const imagePath = await fetchChapterImage({
       idx: chIndex,
@@ -358,6 +409,7 @@ async function main() {
       chapter_title: ch.chapter_title,
       plot_summary: ch.plot_summary,
       narration: cleanNarration,
+      beats,
       word_count: words,
       image_path: imagePath || '',
     });

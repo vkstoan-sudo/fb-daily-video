@@ -1,10 +1,12 @@
 /**
- * Dựng video Truyện Ma Dài 16:9 HD (1280x720, ~10-15 phút) từ output/<runKey>/story.json:
- *  - Đọc trọn vẹn từng hồi bằng Edge TTS giọng nam trầm chậm (vi-VN-NamMinhNeural, -12%, -8Hz),
- *    tự chia đoạn nhỏ chống đứt WebSocket + tự chuyển Google TTS tiếng Việt dự phòng nếu Edge lỗi
- *  - Trộn nhạc nền mưa đêm & drone kinh dị không bản quyền (assets/bgm-horror.mp3) lặp vô hạn
- *  - Dựng video ngang 16:9 HD sắc nét đổi ảnh u ám theo từng hồi + hiệu ứng tối viền + thanh tiêu đề
- *  - Tự tạo ảnh bìa Thumbnail 16:9 (1280x720) bắt mắt cho YouTube & Facebook (thumbnail.jpg)
+ * Dựng video Truyện Ma Dài 16:9 HD (1280x720, ~11-14 phút) phong cách Radio Đêm Khuya:
+ *  - Đọc theo nhịp cảm xúc từng beat (slow / normal / tense / whisper) với khoảng lặng kịch tính
+ *    giữa câu & giữa đoạn bằng giọng nam trầm đồng nhất 100% (vi-VN-NamMinhNeural, retry giãn nhịp)
+ *  - Xử lý hậu kỳ giọng đọc kiểu phòng thu radio đêm khuya (tăng âm trầm ấm + vang nhẹ ma mị)
+ *  - Lồng hiệu ứng âm thanh kinh dị (sấm sét, cửa kẽo kẹt, gió rít, chuông đêm, tim đập, chuyển hồi)
+ *    chính xác theo từng dấu mốc thời gian của câu chuyện
+ *  - Trộn nhạc nền mưa đêm stereo có auto-ducking (tự nhỏ lại khi người kể nói, nổi lên khi ngắt nghỉ)
+ *  - Tự tạo ảnh bìa Thumbnail 16:9 (thumbnail.jpg)
  *
  * Cách dùng:
  *  node scripts/render-story.mjs --channel truyen-ma --date 2026-12-26
@@ -21,6 +23,25 @@ const FFMPEG_BIN =
   process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg')
     ? '/usr/bin/ffmpeg'
     : ffmpegPath;
+
+const SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
+const SFX_VOLUMES = {
+  thunder: 0.65,
+  creak: 0.62,
+  wind: 0.55,
+  bell: 0.52,
+  heartbeat: 0.72,
+  stinger: 0.58,
+};
+
+const PACE_PROFILES = {
+  slow: { rate: '-18%', pitch: '-10Hz' },
+  normal: { rate: '-10%', pitch: '-6Hz' },
+  tense: { rate: '-3%', pitch: '-4Hz' },
+  whisper: { rate: '-20%', pitch: '-13Hz' },
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function parseArgs(argv) {
   const opts = {
@@ -48,7 +69,7 @@ function getAudioDurationSec(audioPath) {
   const res = spawnSync(FFMPEG_BIN, ['-i', audioPath], { encoding: 'utf8' });
   const stderr = res.stderr || '';
   const m = stderr.match(/Duration:\s*(\d+):(\d+):(\d+\.\d+)/);
-  if (!m) return 10;
+  if (!m) return 2;
   return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseFloat(m[3]);
 }
 
@@ -77,28 +98,27 @@ function sanitizeTtsText(text) {
     .trim();
 }
 
-// Chia đoạn văn dài thành các câu/mẩu <= 260 ký tự để TTS đọc mượt và không bao giờ timeout
-function splitIntoTtsChunks(text, maxChars = 260) {
+// Tách từng beat thành các câu ngắn <= 230 ký tự để ngắt hơi tự nhiên & chống Edge TTS timeout
+function splitBeatIntoSentences(text, maxChars = 230) {
   const clean = sanitizeTtsText(text);
   const sentences = clean.split(/(?<=[.!?…])\s+/).filter(Boolean);
-  const chunks = [];
+  const out = [];
   let cur = '';
   for (const s of sentences) {
     if ((cur + ' ' + s).trim().length <= maxChars) {
       cur = (cur + ' ' + s).trim();
     } else {
-      if (cur) chunks.push(cur);
+      if (cur) out.push(cur);
       if (s.length <= maxChars) {
         cur = s;
       } else {
-        // Cắt theo dấu phẩy hoặc khoảng trắng nếu câu quá dài
         const parts = s.split(/(?<=,)\s+/);
         let sub = '';
         for (const p of parts) {
           if ((sub + ' ' + p).trim().length <= maxChars) {
             sub = (sub + ' ' + p).trim();
           } else {
-            if (sub) chunks.push(sub);
+            if (sub) out.push(sub);
             sub = p.slice(0, maxChars);
           }
         }
@@ -106,28 +126,50 @@ function splitIntoTtsChunks(text, maxChars = 260) {
       }
     }
   }
-  if (cur) chunks.push(cur);
-  return chunks.filter((c) => c.length > 0);
+  if (cur) out.push(cur);
+  return out.filter((c) => c.length > 0);
 }
 
-async function synthesizeGoogleChunk(text, outMp3) {
-  const url =
-    `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=0.9&q=` +
-    encodeURIComponent(text.slice(0, 190));
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!res.ok) throw new Error(`Google TTS HTTP ${res.status}`);
-  const buf = Buffer.from(await res.arrayBuffer());
-  if (buf.length < 500) throw new Error('Google TTS trả về audio rỗng');
-  fs.writeFileSync(outMp3, buf);
+async function synthesizeGoogleFallback(text, outWav) {
+  const subParts = splitBeatIntoSentences(text, 180);
+  const mp3Bufs = [];
+  for (const part of subParts) {
+    const url =
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=0.85&q=` +
+      encodeURIComponent(part);
+    const res = await fetch(url, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!res.ok) throw new Error(`Google TTS HTTP ${res.status}`);
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 400) throw new Error('Google TTS trả về audio rỗng');
+    mp3Bufs.push(buf);
+  }
+  const tmpMp3 = `${outWav}.g.mp3`;
+  fs.writeFileSync(tmpMp3, Buffer.concat(mp3Bufs));
+  // Hạ cao độ giọng dự phòng xuống trầm ấm để đồng điệu với giọng nam chính (không bị chói giọng nữ)
+  runFfmpeg(
+    [
+      '-y', '-i', tmpMp3,
+      '-af', 'asetrate=24000*0.78,aresample=44100,atempo=1.18',
+      '-ac', '2', '-ar', '44100', '-c:a', 'pcm_s16le',
+      outWav,
+    ],
+    'google-pitch-match'
+  );
+  fs.unlinkSync(tmpMp3);
 }
 
-async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
+// Thu âm 1 câu với retry giãn nhịp (5 lần) đảm bảo giữ gần như 100% giọng nam trầm Edge TTS đồng nhất
+async function synthesizeSentence({ text, voice, rate, pitch, outWav }) {
   const cleanText = sanitizeTtsText(text);
-  // Ưu tiên Edge TTS (giọng nam trầm truyền cảm)
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  const tmpMp3 = `${outWav}.edge.mp3`;
+
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    if (attempt > 1) {
+      await sleep(attempt * 1000);
+    }
     try {
       const tts = new MsEdgeTTS();
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
@@ -136,23 +178,15 @@ async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
         let settled = false;
         const chunks = [];
         const cleanup = () => {
-          try {
-            audioStream.destroy();
-          } catch {
-            // Bỏ qua
-          }
-          try {
-            tts.close();
-          } catch {
-            // Bỏ qua
-          }
+          try { audioStream.destroy(); } catch {}
+          try { tts.close(); } catch {}
         };
         const timer = setTimeout(() => {
           if (settled) return;
           settled = true;
           cleanup();
           reject(new Error('Edge TTS timeout'));
-        }, 22000);
+        }, 20000);
         audioStream.on('data', (d) => {
           if (!settled) chunks.push(d);
         });
@@ -165,7 +199,7 @@ async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
             cleanup();
             return reject(new Error('Edge TTS audio quá ngắn'));
           }
-          fs.writeFileSync(outMp3, buf);
+          fs.writeFileSync(tmpMp3, buf);
           cleanup();
           resolve();
         });
@@ -177,26 +211,80 @@ async function synthesizeChunk({ text, voice, rate, pitch, outMp3 }) {
           reject(err);
         });
       });
+
+      runFfmpeg(['-y', '-i', tmpMp3, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav], 'edge-to-wav');
+      if (fs.existsSync(tmpMp3)) fs.unlinkSync(tmpMp3);
+      // Giãn nhịp nhẹ giữa các kết nối WebSocket để Edge TTS không bị rate-limit
+      await sleep(420);
       return 'edge';
     } catch {
-      if (attempt < 2) await new Promise((r) => setTimeout(r, 800));
+      if (fs.existsSync(tmpMp3)) {
+        try { fs.unlinkSync(tmpMp3); } catch {}
+      }
     }
   }
 
-  // Dự phòng: Google Translate TTS tiếng Việt (tách nhỏ <= 185 ký tự rồi ghép)
-  const subParts = splitIntoTtsChunks(cleanText, 185);
-  const bufs = [];
-  for (let i = 0; i < subParts.length; i++) {
-    const tmp = `${outMp3}.g${i}.mp3`;
-    await synthesizeGoogleChunk(subParts[i], tmp);
-    bufs.push(fs.readFileSync(tmp));
-    fs.unlinkSync(tmp);
-  }
-  fs.writeFileSync(outMp3, Buffer.concat(bufs));
+  await synthesizeGoogleFallback(cleanText, outWav);
   return 'google';
 }
 
-function wrapText(text, maxCharsPerLine = 38) {
+function makeSilenceWav(durationSec, outWav) {
+  const dur = Math.max(0.2, Number(durationSec) || 0.5).toFixed(2);
+  runFfmpeg(
+    ['-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', dur, '-c:a', 'pcm_s16le', outWav],
+    `silence-${dur}`
+  );
+}
+
+// Lồng các hiệu ứng SFX đúng thời điểm vào track giọng kể của hồi + hậu kỳ giọng radio đêm khuya
+function masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav }) {
+  // Lọc các SFX thực sự tồn tại trên đĩa
+  const validEvents = sfxEvents
+    .map((ev) => ({
+      ...ev,
+      file: path.join(SFX_DIR, `${ev.sfx}.wav`),
+      vol: SFX_VOLUMES[ev.sfx] || 0.55,
+    }))
+    .filter((ev) => fs.existsSync(ev.file));
+
+  // Chuỗi hậu kỳ giọng kể radio đêm khuya: lọc ù + tăng trầm ấm 135Hz + nén đều âm lượng + vang nhẹ ma mị
+  const voiceFilter =
+    '[0:a]highpass=f=75,lowpass=f=7400,equalizer=f=135:t=q:w=1.2:g=3.2,' +
+    'compand=attacks=0.04:decays=0.25:points=-80/-80|-30/-24|-12/-9|0/-2,' +
+    'aecho=0.8:0.86:42:0.09,volume=1.18[voice]';
+
+  if (validEvents.length === 0) {
+    runFfmpeg(
+      ['-y', '-i', rawVoiceWav, '-filter_complex', voiceFilter, '-map', '[voice]', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav],
+      'master-voice-only'
+    );
+    return;
+  }
+
+  const inputs = ['-i', rawVoiceWav];
+  const filters = [voiceFilter];
+  const mixLabels = ['[voice]'];
+
+  validEvents.forEach((ev, idx) => {
+    const inputIdx = idx + 1;
+    const delayMs = Math.max(0, Math.round(ev.offsetSec * 1000));
+    const label = `[sfx${idx}]`;
+    inputs.push('-i', ev.file);
+    filters.push(`[${inputIdx}:a]volume=${ev.vol},adelay=${delayMs}|${delayMs}${label}`);
+    mixLabels.push(label);
+  });
+
+  filters.push(
+    `${mixLabels.join('')}amix=inputs=${mixLabels.length}:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.92[aout]`
+  );
+
+  runFfmpeg(
+    ['-y', ...inputs, '-filter_complex', filters.join(';'), '-map', '[aout]', '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', outWav],
+    'master-voice-sfx'
+  );
+}
+
+function wrapText(text, maxCharsPerLine = 22) {
   const words = String(text || '').trim().split(/\s+/);
   const lines = [];
   let cur = '';
@@ -241,7 +329,6 @@ function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg }) {
   fs.unlinkSync(badgeFile);
 }
 
-// Khởi chạy dựng video Truyện Ma Dài hoàn chỉnh
 async function buildStoryVideo() {
   const opts = parseArgs(process.argv.slice(2));
   const contentConfig = loadChannelConfig(opts.channel);
@@ -259,58 +346,108 @@ async function buildStoryVideo() {
 
   const fontPath = findFontPath();
   const voice = story.voice || contentConfig.voice || 'vi-VN-NamMinhNeural';
-  const rate = story.speech_rate || contentConfig.speech_rate || '-12%';
-  const pitch = story.speech_pitch || contentConfig.speech_pitch || '-8Hz';
   const bgmFile = path.join(ROOT_DIR, contentConfig.bgm_file || 'assets/bgm-horror.mp3');
-  const bgmVol = Number(contentConfig.bgm_volume ?? 0.22);
+  const bgmVol = Number(contentConfig.bgm_volume ?? 0.30);
 
   const segmentFiles = [];
   let totalSec = 0;
+  let totalSfxPlaced = 0;
+  let totalGoogleFallbacks = 0;
 
-  console.log(`🎙️ [1/3] Đang thu âm giọng kể trầm ma mị (${voice}, ${rate}) cho ${story.chapters.length} hồi...`);
+  console.log(`🎙️ [1/3] Đang thu âm giọng radio có nhịp điệu & lồng SFX cho ${story.chapters.length} hồi...`);
+
   for (let i = 0; i < story.chapters.length; i++) {
     const ch = story.chapters[i];
     const chIdx = i + 1;
-    const chunks = splitIntoTtsChunks(ch.narration, 340);
-    const wavParts = [];
-    let googleCount = 0;
+    // Tương thích ngược nếu story.json cũ chỉ có narration mà chưa có beats
+    const beats =
+      Array.isArray(ch.beats) && ch.beats.length > 0
+        ? ch.beats
+        : [{ text: ch.narration, pace: 'normal', pause_after: 1.0, sfx: chIdx === 1 ? 'bell' : 'stinger' }];
 
-    for (let c = 0; c < chunks.length; c++) {
-      const mp3Path = path.join(workDir, `ch${chIdx}-c${c}.mp3`);
-      const wavPath = path.join(workDir, `ch${chIdx}-c${c}.wav`);
-      const engine = await synthesizeChunk({ text: chunks[c], voice, rate, pitch, outMp3: mp3Path });
-      if (engine === 'google') googleCount++;
-      runFfmpeg(['-y', '-i', mp3Path, '-ar', '44100', '-ac', '2', '-c:a', 'pcm_s16le', wavPath], `wav-ch${chIdx}-c${c}`);
-      wavParts.push(wavPath);
+    const wavParts = [];
+    const sfxEvents = [];
+    let cursorSec = 0;
+
+    // Mở đầu mỗi hồi có khoảng thở nhẹ 0.8s + hiệu ứng chuyển hồi (hồi 1 chuông đêm, hồi 2+ stinger)
+    const introPause = path.join(workDir, `ch${chIdx}-intro.wav`);
+    makeSilenceWav(chIdx === 1 ? 1.4 : 0.9, introPause);
+    wavParts.push(introPause);
+    sfxEvents.push({ sfx: chIdx === 1 ? 'bell' : 'stinger', offsetSec: 0.15 });
+    cursorSec += chIdx === 1 ? 1.4 : 0.9;
+
+    let partCounter = 0;
+    let chGoogleCount = 0;
+
+    for (let bIdx = 0; bIdx < beats.length; bIdx++) {
+      const beat = beats[bIdx];
+      const profile = PACE_PROFILES[beat.pace] || PACE_PROFILES.normal;
+      const sentences = splitBeatIntoSentences(beat.text, 230);
+
+      // Ghi nhận thời điểm đặt SFX ngay đầu beat (hoặc sau 0.3s để hòa vào lời kể tự nhiên)
+      if (beat.sfx && beat.sfx !== 'none' && !(bIdx === 0 && (beat.sfx === 'bell' || beat.sfx === 'stinger'))) {
+        sfxEvents.push({ sfx: beat.sfx, offsetSec: Math.max(0, cursorSec - 0.1) });
+      }
+
+      for (let sIdx = 0; sIdx < sentences.length; sIdx++) {
+        partCounter++;
+        const sentWav = path.join(workDir, `ch${chIdx}-p${partCounter}.wav`);
+        const engine = await synthesizeSentence({
+          text: sentences[sIdx],
+          voice,
+          rate: profile.rate,
+          pitch: profile.pitch,
+          outWav: sentWav,
+        });
+        if (engine === 'google') {
+          chGoogleCount++;
+          totalGoogleFallbacks++;
+        }
+        const dur = getAudioDurationSec(sentWav);
+        wavParts.push(sentWav);
+        cursorSec += dur;
+
+        // Nhịp ngắt hơi tự nhiên 0.32s giữa các câu trong cùng một beat
+        if (sIdx < sentences.length - 1) {
+          const breathWav = path.join(workDir, `ch${chIdx}-br${partCounter}.wav`);
+          makeSilenceWav(0.32, breathWav);
+          wavParts.push(breathWav);
+          cursorSec += 0.32;
+        }
+      }
+
+      // Khoảng lặng kịch tính sau mỗi beat theo đúng nhịp kể của AI
+      const pauseSec = Math.max(0.55, Math.min(2.0, Number(beat.pause_after) || 0.9));
+      const beatPauseWav = path.join(workDir, `ch${chIdx}-bp${bIdx}.wav`);
+      makeSilenceWav(pauseSec, beatPauseWav);
+      wavParts.push(beatPauseWav);
+      cursorSec += pauseSec;
     }
 
-    // Thêm khoảng lặng 1.4s cuối mỗi hồi
-    const pauseWav = path.join(workDir, `ch${chIdx}-pause.wav`);
-    runFfmpeg(
-      ['-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', '1.4', '-c:a', 'pcm_s16le', pauseWav],
-      `pause-ch${chIdx}`
-    );
-    wavParts.push(pauseWav);
+    // Khoảng lặng dư âm 1.6s cuối hồi
+    const outroPause = path.join(workDir, `ch${chIdx}-outro.wav`);
+    makeSilenceWav(1.6, outroPause);
+    wavParts.push(outroPause);
+    cursorSec += 1.6;
 
+    // Ghép toàn bộ giọng đọc thô của hồi
     const audioListPath = path.join(workDir, `ch${chIdx}-audio.txt`);
-    fs.writeFileSync(
-      audioListPath,
-      wavParts.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'),
-      'ascii'
-    );
-    const chAudioPath = path.join(workDir, `ch${chIdx}-audio.wav`);
-    runFfmpeg(
-      ['-y', '-f', 'concat', '-safe', '0', '-i', audioListPath, '-c', 'copy', chAudioPath],
-      `merge-audio-ch${chIdx}`
-    );
+    fs.writeFileSync(audioListPath, wavParts.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'), 'ascii');
+    const rawVoiceWav = path.join(workDir, `ch${chIdx}-raw.wav`);
+    runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', audioListPath, '-c', 'copy', rawVoiceWav], `concat-ch${chIdx}`);
 
-    const chDur = getAudioDurationSec(chAudioPath);
+    // Hậu kỳ giọng radio trầm ấm + lồng SFX đúng dấu mốc thời gian
+    const masteredAudioWav = path.join(workDir, `ch${chIdx}-master.wav`);
+    masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav: masteredAudioWav });
+
+    const chDur = getAudioDurationSec(masteredAudioWav);
     totalSec += chDur;
+    totalSfxPlaced += sfxEvents.length;
     console.log(
-      `  ✅ Hồi ${chIdx}/${story.chapters.length} ("${ch.chapter_title}"): ${chDur.toFixed(1)}s (${chunks.length} đoạn${googleCount ? `, ${googleCount} Google TTS` : ''})`
+      `  ✅ Hồi ${chIdx}/${story.chapters.length} ("${ch.chapter_title}"): ${chDur.toFixed(1)}s (${beats.length} nhịp, ${sfxEvents.length} SFX${chGoogleCount ? `, ${chGoogleCount} fallback` : ', 100% giọng nam Edge'})`
     );
 
-    // Dựng clip hình 16:9 HD (1280x720, 15fps siêu nhẹ & mượt cho ảnh tĩnh kể chuyện) kèm khung tên truyện + tên hồi
+    // Dựng clip hình 16:9 HD (1280x720) kèm tên truyện + tên hồi
     const imgFull = ch.image_path ? path.join(dayDir, ch.image_path) : '';
     const hasImg = Boolean(imgFull && fs.existsSync(imgFull));
     const badgeFile = path.join(workDir, `ch${chIdx}-badge.txt`);
@@ -346,26 +483,11 @@ async function buildStoryVideo() {
       [
         '-y',
         ...inputArgs,
-        '-i',
-        chAudioPath,
-        '-vf',
-        vfParts.join(','),
-        '-c:v',
-        'libx264',
-        '-tune',
-        'stillimage',
-        '-preset',
-        'veryfast',
-        '-crf',
-        '24',
-        '-pix_fmt',
-        'yuv420p',
-        '-r',
-        '15',
-        '-c:a',
-        'aac',
-        '-b:a',
-        '128k',
+        '-i', masteredAudioWav,
+        '-vf', vfParts.join(','),
+        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '24',
+        '-pix_fmt', 'yuv420p', '-r', '15',
+        '-c:a', 'aac', '-b:a', '160k',
         '-shortest',
         segMp4,
       ],
@@ -374,51 +496,44 @@ async function buildStoryVideo() {
     segmentFiles.push(segMp4);
   }
 
-  // Bước 2: Ghép trọn bộ các hồi thành video hoàn chỉnh + trộn nhạc nền kinh dị mưa đêm
-  console.log(`🎬 [2/3] Đang ghép ${segmentFiles.length} hồi (tổng ~${(totalSec / 60).toFixed(1)} phút) và trộn nhạc nền kinh dị...`);
-  const segListPath = path.join(workDir, 'segments.txt');
-  fs.writeFileSync(
-    segListPath,
-    segmentFiles.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'),
-    'ascii'
+  // Bước 2: Ghép trọn bộ các hồi + trộn nền mưa đêm stereo có auto-ducking theo giọng kể
+  console.log(
+    `🎬 [2/3] Đang ghép ${segmentFiles.length} hồi (~${(totalSec / 60).toFixed(1)} phút, ${totalSfxPlaced} hiệu ứng SFX) + nhạc nền mưa đêm auto-ducking...`
   );
+  const segListPath = path.join(workDir, 'segments.txt');
+  fs.writeFileSync(segListPath, segmentFiles.map((f) => `file '${f.replace(/\\/g, '/')}'`).join('\n'), 'ascii');
   const rawFullMp4 = path.join(workDir, 'story-no-bgm.mp4');
   runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', segListPath, '-c', 'copy', rawFullMp4], 'concat-segments');
 
   const finalMp4 = path.join(dayDir, 'story.mp4');
   if (fs.existsSync(bgmFile)) {
+    // Sidechain ducking: nhạc mưa đêm tự hạ nhẹ khi có giọng nói và nổi rõ hơn trong những khoảng lặng rùng rợn!
     runFfmpeg(
       [
         '-y',
-        '-i',
-        rawFullMp4,
-        '-stream_loop',
-        '-1',
-        '-i',
-        bgmFile,
+        '-i', rawFullMp4,
+        '-stream_loop', '-1', '-i', bgmFile,
         '-filter_complex',
-        `[1:a]volume=${bgmVol}[bgm];[0:a][bgm]amix=inputs=2:duration=first:dropout_transition=3[aout]`,
-        '-map',
-        '0:v',
-        '-map',
-        '[aout]',
-        '-c:v',
-        'copy',
-        '-c:a',
-        'aac',
-        '-b:a',
-        '160k',
-        '-movflags',
-        '+faststart',
+        [
+          '[0:a]asplit=2[voice_main][voice_sc]',
+          `[1:a]volume=${bgmVol}[bgm_raw]`,
+          '[bgm_raw][voice_sc]sidechaincompress=threshold=0.03:ratio=4:attack=25:release=450[bgm_ducked]',
+          '[voice_main][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=3:normalize=0,alimiter=limit=0.95[aout]',
+        ].join(';'),
+        '-map', '0:v',
+        '-map', '[aout]',
+        '-c:v', 'copy',
+        '-c:a', 'aac', '-b:a', '160k',
+        '-movflags', '+faststart',
         finalMp4,
       ],
-      'mix-horror-bgm'
+      'mix-horror-bgm-ducking'
     );
   } else {
     fs.copyFileSync(rawFullMp4, finalMp4);
   }
 
-  // Bước 3: Dựng ảnh bìa Thumbnail 16:9 (1280x720)
+  // Bước 3: Dựng ảnh bìa Thumbnail 16:9
   const firstImg = story.chapters[0]?.image_path ? path.join(dayDir, story.chapters[0].image_path) : '';
   const thumbPath = path.join(dayDir, 'thumbnail.jpg');
   renderThumbnail({
@@ -429,12 +544,11 @@ async function buildStoryVideo() {
     outJpg: thumbPath,
   });
 
-  // Dọn thư mục tạm work/ cho nhẹ dung lượng runner
   fs.rmSync(workDir, { recursive: true, force: true });
 
   const finalSizeMb = (fs.statSync(finalMp4).size / (1024 * 1024)).toFixed(2);
   console.log(
-    `✅ [3/3] Dựng xong video Truyện Ma Dài: ${finalMp4} (${finalSizeMb} MB, ${(totalSec / 60).toFixed(1)} phút) + thumbnail.jpg!`
+    `✅ [3/3] Dựng xong Truyện Ma Radio HD: ${finalMp4} (${finalSizeMb} MB, ${(totalSec / 60).toFixed(1)} phút, ${totalSfxPlaced} SFX, ${totalGoogleFallbacks} fallback) + thumbnail.jpg!`
   );
   process.exit(0);
 }
