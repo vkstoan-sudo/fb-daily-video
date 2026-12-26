@@ -27,7 +27,7 @@ const res = spawnSync(
   [
     '-y',
     '-f', 'lavfi', '-i', 'color=c=#0F172A:s=1280x420:d=1',
-    '-vf', `drawtext=fontfile='${esc(fontPath)}':textfile='${esc(txtFile)}':fontcolor=white:fontsize=30:line_spacing=24:x=48:y=70`,
+    '-vf', `drawtext=fontfile='${esc(fontPath)}':textfile='${esc(txtFile)}':expansion=none:fontcolor=white:fontsize=30:line_spacing=24:x=48:y=70`,
     '-frames:v', '1',
     outPng,
   ],

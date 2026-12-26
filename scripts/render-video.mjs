@@ -372,7 +372,7 @@ function renderSceneClip({
   // Nhãn Series nổi bật theo màu nhận diện của từng kênh
   if (escapedHeaderFile) {
     filters.push(
-      `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedHeaderFile}':` +
+      `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedHeaderFile}':expansion=none:` +
         `fontcolor=${badgeText}:fontsize=46:line_spacing=10:` +
         `x=(w-text_w)/2:y=165:` +
         `box=1:boxcolor=${badgeBg}@0.96:boxborderw=22[vhead]`
@@ -382,7 +382,7 @@ function renderSceneClip({
 
   // Phụ đề chính tiếng Việt to, sắc nét tại vùng an toàn Facebook Reels
   filters.push(
-    `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':` +
+    `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':expansion=none:` +
       `fontcolor=white:fontsize=58:line_spacing=18:` +
       `x=(w-text_w)/2:y=h*0.64:` +
       `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92,` +

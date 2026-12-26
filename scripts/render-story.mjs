@@ -316,8 +316,8 @@ function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg }) {
   if (fontPath) {
     const escFont = escapeFilterPath(fontPath);
     filters.push(
-      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':fontcolor=white:fontsize=30:x=84:y=78`,
-      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':fontcolor=#FEF08A:fontsize=70:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=220`
+      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=white:fontsize=30:x=84:y=78`,
+      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=70:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=220`
     );
   }
 
@@ -466,9 +466,9 @@ async function buildStoryVideo() {
     if (fontPath) {
       const escFont = escapeFilterPath(fontPath);
       vfParts.push(
-        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':fontcolor=#F87171:fontsize=22:x=42:y=28`,
-        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':fontcolor=#FEF08A:fontsize=30:x=64:y=630`,
-        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(chLabelFile)}':fontcolor=#E2E8F0:fontsize=22:x=64:y=672`
+        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=#F87171:fontsize=22:x=42:y=28`,
+        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=30:x=64:y=630`,
+        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(chLabelFile)}':expansion=none:fontcolor=#E2E8F0:fontsize=22:x=64:y=672`
       );
     }
 
