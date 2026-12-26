@@ -6,7 +6,7 @@
 ## Tổng quan hệ thống đang chạy trên Cloud 24/7
 Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Việt (AI viết kịch bản Series 5 cảnh + ảnh nền 9:16 + giọng đọc Edge TTS / dự phòng Google TTS + nhạc nền riêng không bản quyền + thanh tiến độ) và tự động đăng lên **Facebook Reels + YouTube Shorts + Telegram** qua **GitHub Actions** (`.github/workflows/daily-fb-reels.yml`) lúc **08:00 sáng & 19:00 tối giờ Việt Nam** (`cron: '0 1,12 * * *'`).
 
-### 3 Kênh đang hoạt động
+### 4 Kênh đang hoạt động
 1. **`meo-ai`** — `config/channels/meo-ai.json`
    - Facebook Page: **Mẹo AI Mỗi Ngày** (ID `1436910692848955`)
    - YouTube Channel: **Mẹo AI Mỗi Ngày** (`@MeoAIMoiNgay247`, `UCfnBfo7BDFgbjYH7gZlUl-Q`)
@@ -25,6 +25,7 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - Lịch sử chống trùng: `output/history-vf3.json`
 
 ### Thông báo & Đăng chéo mở rộng
+- **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
 - **Threads API**: `scripts/publish-threads.mjs` (đăng bài thảo luận + link video lên Threads khi cấu hình `THREADS_USER_ID` & `THREADS_ACCESS_TOKEN`).
 - **Telegram Bot**: `@Aiauto888_bot` (tự gửi video MP4 + link Facebook Reels & YouTube Shorts + cảnh báo lỗi qua `scripts/notify-telegram.mjs`).
 - **Zalo OA / Webhook**: `scripts/notify-zalo.mjs` (sẵn sàng kích hoạt khi thêm Secrets `ZALO_OA_ACCESS_TOKEN`/`ZALO_USER_ID` hoặc `ZALO_WEBHOOK_URL`).

@@ -191,6 +191,25 @@ jobs:
             node scripts/publish-youtube.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
+      - name: 3b1. Đăng chéo video lên kênh TikTok tương ứng (nếu đã cấu hình)
+        if: steps.check_channel.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN_MEO_AI: ${{ secrets.TIKTOK_REFRESH_TOKEN_MEO_AI }}
+          TIKTOK_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.TIKTOK_REFRESH_TOKEN_PHAT_GIAO }}
+          TIKTOK_REFRESH_TOKEN_LUAT: ${{ secrets.TIKTOK_REFRESH_TOKEN_LUAT }}
+          TIKTOK_REFRESH_TOKEN_VF3: ${{ secrets.TIKTOK_REFRESH_TOKEN_VF3 }}
+          TIKTOK_POST_MODE: ${{ secrets.TIKTOK_POST_MODE || 'direct' }}
+          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL || 'PUBLIC_TO_EVERYONE' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-tiktok.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
+          else
+            node scripts/publish-tiktok.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+          fi
+
       - name: 3b2. Đăng chéo bài thảo luận + link video lên Threads (nếu đã cấu hình)
         if: steps.check_channel.outputs.ready == 'true'
         continue-on-error: true
@@ -236,12 +255,12 @@ jobs:
           ZALO_WEBHOOK_URL: ${{ secrets.ZALO_WEBHOOK_URL }}
         run: node scripts/notify-zalo.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --status success
 
-      - name: 4. Lưu lịch sử Series & chủ đề đã đăng (output/history*.json)
-        if: ${{ steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+      - name: 4. Lưu lịch sử Series & trạng thái token xoay vòng (output/history*.json)
+        if: ${{ always() && steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f output/history*.json
+          git add -f output/history*.json output/tiktok-tokens.enc.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore: cập nhật lịch sử ${{ steps.vn_run.outputs.run_key }}"
             git pull --rebase origin main

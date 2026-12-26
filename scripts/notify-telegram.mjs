@@ -112,6 +112,7 @@ async function main() {
   const script = readJsonSafe(path.join(dayDir, 'script.json'));
   const fbRes = readJsonSafe(path.join(dayDir, 'publish-result.json'));
   const ytRes = readJsonSafe(path.join(dayDir, 'youtube-result.json'));
+  const ttRes = readJsonSafe(path.join(dayDir, 'tiktok-result.json'));
   const thRes = readJsonSafe(path.join(dayDir, 'threads-result.json'));
   const videoPath = path.join(dayDir, 'reel.mp4');
   const hasVideo = fs.existsSync(videoPath) && fs.statSync(videoPath).size <= 48 * 1024 * 1024;
@@ -119,6 +120,9 @@ async function main() {
   const pageName = channelConfig.page_name || opts.channel;
   const fbUrl = fbRes?.video_id ? `https://www.facebook.com/reel/${fbRes.video_id}` : '';
   const ytUrl = ytRes?.url || (ytRes?.video_id ? `https://youtube.com/shorts/${ytRes.video_id}` : '');
+  const ttInfo = ttRes?.publish_id
+    ? ttRes.profile_url || `${ttRes.mode || 'direct'} (${ttRes.privacy_level || ''} · ${ttRes.status || ''})`
+    : '';
   const thUrl = thRes?.permalink || '';
 
   // Trường hợp job bị lỗi: chỉ gửi cảnh báo ngắn cho adminChatId
@@ -146,6 +150,7 @@ async function main() {
     ];
     if (fbUrl) lines.push(`📘 Facebook Reels: ${fbUrl}`);
     if (ytUrl) lines.push(`▶️ YouTube Shorts: ${ytUrl}`);
+    if (ttInfo) lines.push(`🎵 TikTok: ${escapeHtml(ttInfo)}`);
     if (thUrl) lines.push(`🧵 Threads: ${thUrl}`);
     if (script?.caption) {
       const shortCap = script.caption.length > 520 ? `${script.caption.slice(0, 517)}...` : script.caption;
