@@ -98,12 +98,12 @@ jobs:
             node scripts/publish-fb-engagement.mjs --channel "${{ matrix.channel }}"
           fi
 
-      - name: Lưu lịch sử bài tương tác (output/history-engagement.json)
+      - name: Lưu lịch sử bài tương tác (output/history-engagement-*.json)
         if: ${{ steps.check_ch.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f output/history-engagement.json 2>/dev/null || true
+          git add -f "output/history-engagement-${{ matrix.channel }}.json" 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(engagement): cap nhat lich su bai tuong tac ${{ matrix.channel }}"
             git pull --rebase origin main

@@ -30,7 +30,9 @@ const FFMPEG_BIN =
     ? '/usr/bin/ffmpeg'
     : ffmpegPath;
 
-const HISTORY_PATH = path.join(ROOT_DIR, 'output', 'history-engagement.json');
+function resolveEngagementHistoryPath(channelId) {
+  return path.join(ROOT_DIR, 'output', `history-engagement-${channelId}.json`);
+}
 
 const CHANNEL_THEMES = {
   'meo-ai': {
@@ -238,9 +240,10 @@ async function main() {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) throw new Error('Thiếu GEMINI_API_KEY.');
 
-  const history = fs.existsSync(HISTORY_PATH) ? JSON.parse(fs.readFileSync(HISTORY_PATH, 'utf8')) : { posts: [] };
+  const historyPath = resolveEngagementHistoryPath(opts.channel);
+  const history = fs.existsSync(historyPath) ? JSON.parse(fs.readFileSync(historyPath, 'utf8')) : { posts: [] };
   const posts = Array.isArray(history.posts) ? history.posts : [];
-  const prevTopics = posts.filter((p) => p.channel === opts.channel).map((p) => p.topic).filter(Boolean);
+  const prevTopics = posts.map((p) => p.topic).filter(Boolean);
 
   console.log(`💬 [${opts.channel}] Đang tạo Bài Tương Tác 12:00 trưa (${contentConfig.page_name})...`);
   const generated = await generateEngagementPost({
@@ -296,7 +299,7 @@ async function main() {
     post_id: fbRes.post_id,
     published_at: new Date().toISOString(),
   });
-  fs.writeFileSync(HISTORY_PATH, JSON.stringify({ posts }, null, 2), 'utf8');
+  fs.writeFileSync(historyPath, JSON.stringify({ posts }, null, 2), 'utf8');
 
   console.log(`✅ Đã đăng Bài Tương Tác 12:00 trưa cho [${opts.channel}]! Post ID: ${fbRes.post_id}`);
 }
