@@ -150,6 +150,35 @@ async function publishStandardVideo({ graphVersion, pageId, accessToken, videoPa
   };
 }
 
+// Tự động thả bình luận mở đầu (Auto First Comment) ngay sau khi đăng Reels để kéo tương tác & dẫn chéo sang YouTube
+async function postFirstComment({ graphVersion, postId, videoId, accessToken, message }) {
+  if (!message) return null;
+  // Chờ 5 giây để Facebook khởi tạo xong đối tượng bài viết
+  await new Promise((r) => setTimeout(r, 5000));
+  const targets = [...new Set([postId, videoId].filter(Boolean))];
+  for (const targetId of targets) {
+    try {
+      const url = `https://graph.facebook.com/${graphVersion}/${targetId}/comments`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          access_token: accessToken,
+          message,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.id) {
+        return { comment_id: data.id, target_id: targetId };
+      }
+      console.warn(`  [First Comment] Thử trên ${targetId} chưa được:`, JSON.stringify(data.error || data));
+    } catch (err) {
+      console.warn(`  [First Comment] Lỗi trên ${targetId}: ${err.message}`);
+    }
+  }
+  return null;
+}
+
 // Ghi nhận lịch sử bài đã đăng vào file history riêng của từng kênh
 function recordHistory({ historyPath, channel, date, slot, runKey, script, publishResult }) {
   let history = { posts: [] };
@@ -251,6 +280,32 @@ async function main() {
       description,
       reelsState,
     });
+  }
+
+  // Tự động thả bình luận đầu tiên (kéo tranh luận + gắn link YouTube Shorts của kênh)
+  if (result.state !== 'DRAFT') {
+    const baseComment = (script.first_comment || channelConfig.first_comment_fallback || '').trim();
+    const ytLink = (channelConfig.youtube_channel_url || '').trim();
+    const fullComment = [
+      baseComment,
+      ytLink ? `▶️ Xem trọn bộ Series trên YouTube Shorts: ${ytLink}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    if (fullComment) {
+      const commentRes = await postFirstComment({
+        graphVersion,
+        postId: result.post_id,
+        videoId: result.video_id,
+        accessToken,
+        message: fullComment,
+      });
+      if (commentRes) {
+        result.first_comment_id = commentRes.comment_id;
+        console.log(`💬 Đã tự động thả bình luận mồi đầu tiên (Comment ID: ${commentRes.comment_id})`);
+      }
+    }
   }
 
   const historyPathSaved = recordHistory({

@@ -68,9 +68,12 @@ function buildShortsTitle(rawTitle) {
   return `${base}${suffix}`;
 }
 
-// Tạo mô tả chuẩn YouTube Shorts (giữ caption tiếng Việt + đảm bảo có #Shorts)
-function buildShortsDescription(caption, title) {
-  const base = (caption || title || '').trim();
+// Tạo mô tả chuẩn YouTube Shorts (giữ caption tiếng Việt + link kéo chéo sang Facebook Page + #Shorts)
+function buildShortsDescription(caption, title, fbPageUrl) {
+  let base = (caption || title || '').trim();
+  if (fbPageUrl && !base.includes(fbPageUrl)) {
+    base = `${base}\n\n📘 Theo dõi Facebook Page để thảo luận thêm mỗi ngày: ${fbPageUrl}`;
+  }
   return base.toLowerCase().includes('#shorts') ? base : `${base}\n\n#Shorts #YouTubeShorts`;
 }
 
@@ -176,7 +179,7 @@ async function main() {
 
   const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
   const title = buildShortsTitle(script.title || script.topic);
-  const description = buildShortsDescription(script.caption, script.title);
+  const description = buildShortsDescription(script.caption, script.title, channelConfig.facebook_page_url);
   const rawTags = [
     ...(channelConfig.yt_default_tags || []),
     ...(channelConfig.default_hashtags || []).map((h) => h.replace(/^#/, '')),

@@ -1,6 +1,9 @@
 {
   "channel_id": "luat-doi-song",
   "page_name": "Luật & Đời Sống - Hỏi Đáp Tranh Luận",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61552346714780",
+  "youtube_channel_url": "https://www.youtube.com/@LuatVaDoiSong247",
+  "first_comment_fallback": "⚖️ Quan điểm của bạn về tình huống này thế nào? Comment 1 (Đồng tình với quy định hiện hành) hoặc 2 (Cần điều chỉnh cho thực tế hơn) để cùng tranh luận văn minh nhé!",
   "fb_page_id_env": "FB_PAGE_ID_LUAT",
   "fb_token_env": "FB_PAGE_TOKEN_LUAT",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_LUAT",

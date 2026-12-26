@@ -99,6 +99,7 @@ Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
   "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn",
   "badge_title": "${seriesPrefix} ${epTag}",
   "caption": "Caption đăng Facebook Reels & YouTube Shorts cuốn hút bằng tiếng Việt, có câu hỏi kéo bình luận, CTA Follow tập ${nextEpTag} và hashtags mặc định",
+  "first_comment": "1 bình luận mở đầu ngắn (1-2 câu tiếng Việt) bám sát đúng nội dung video để tự động bình luận dưới bài Facebook Reels nhằm kích thích người xem trả lời tranh luận hoặc chia sẻ ý kiến (ví dụ: chọn 1 hay 2, hỏi trải nghiệm thực tế)",
   "scenes": [
     {
       "narration": "Lời đọc tiếng Việt dứt khoát, tự nhiên cho cảnh này",
@@ -414,6 +415,7 @@ async function main() {
     voice: contentConfig.voice || 'vi-VN-HoaiMyNeural',
     speech_rate: contentConfig.speech_rate || '+10%',
     caption: generated.caption,
+    first_comment: generated.first_comment || contentConfig.first_comment_fallback || '',
     scenes: generated.scenes,
   };
 

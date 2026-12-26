@@ -1,6 +1,9 @@
 {
   "channel_id": "meo-ai",
   "page_name": "Mẹo AI Mỗi Ngày",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61597621362205",
+  "youtube_channel_url": "https://www.youtube.com/@MeoAIMoiNgay247",
+  "first_comment_fallback": "💡 Bạn đang dùng công cụ AI nào nhiều nhất hằng ngày? Comment tên công cụ bên dưới để mình làm video hướng dẫn mẹo hay riêng nhé!",
   "fb_page_id_env": "FB_PAGE_ID",
   "fb_token_env": "FB_PAGE_ACCESS_TOKEN",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_MEO_AI",
