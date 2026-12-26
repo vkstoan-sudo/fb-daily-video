@@ -8,7 +8,7 @@
   "fb_token_env": "FB_PAGE_TOKEN_VF3",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_VF3",
   "tiktok_refresh_token_env": "TIKTOK_REFRESH_TOKEN_VF3",
-  "tiktok_profile_url": "",
+  "tiktok_profile_url": "https://www.tiktok.com/@toan1239999",
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_VF3",
   "threads_user_id_env": "THREADS_USER_ID_VF3",
   "threads_token_env": "THREADS_TOKEN_VF3",
