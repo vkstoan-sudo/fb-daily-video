@@ -16,6 +16,7 @@ import ffmpegPath from 'ffmpeg-static';
 import {
   ROOT_DIR,
   getTodayVN,
+  loadChannelConfig,
   resolveDedicatedVietnameseFont,
   sanitizeDisplayText,
 } from './channel-utils.mjs';
@@ -74,10 +75,12 @@ function main() {
   }
 
   const story = JSON.parse(fs.readFileSync(storyPath, 'utf8'));
+  const contentConfig = loadChannelConfig(opts.channel);
+  const is8x = contentConfig.story_mode === 'nostalgia_8x';
   const totalSec = getDurationSec(fullMp4);
   const teaserDur = 35;
-  // Cắt trích đoạn ở khoảng 58% thời lượng (ngay giữa cao trào Hồi 4-5)
-  const startSec = Math.max(20, Math.min(totalSec - teaserDur - 15, Math.round(totalSec * 0.58)));
+  // Cắt trích đoạn ở khoảng 52-58% thời lượng
+  const startSec = Math.max(20, Math.min(totalSec - teaserDur - 15, Math.round(totalSec * (is8x ? 0.50 : 0.58))));
 
   const boldFont = resolveDedicatedVietnameseFont('bold');
   const extraFont = resolveDedicatedVietnameseFont('extrabold');
@@ -86,9 +89,19 @@ function main() {
   const hookFile = path.join(dayDir, 'teaser-hook.txt');
   const ctaFile = path.join(dayDir, 'teaser-cta.txt');
 
-  fs.writeFileSync(badgeFile, sanitizeDisplayText(`${story.badge_title} | TRÍCH ĐOẠN RÙNG RỢN`), 'utf8');
+  const accentBar = is8x ? '#D97706' : '#DC2626';
+  const badgeBox = is8x ? '#B45309' : '#991B1B';
+  fs.writeFileSync(
+    badgeFile,
+    sanitizeDisplayText(`${story.badge_title} | ${is8x ? 'TRÍCH ĐOẠN TÂM SỰ 8X' : 'TRÍCH ĐOẠN RÙNG RỢN'}`),
+    'utf8'
+  );
   fs.writeFileSync(titleFile, wrapLines(story.story_name.toUpperCase(), 19, 3), 'utf8');
-  fs.writeFileSync(hookFile, sanitizeDisplayText('ĐEO TAI NGHE NGHE ĐOẠN CAO TRÀO NÀY...'), 'utf8');
+  fs.writeFileSync(
+    hookFile,
+    sanitizeDisplayText(is8x ? 'CHỈ THẾ HỆ 8X MỚI THẤM TỪNG LỜI NÀY...' : 'ĐEO TAI NGHE NGHE ĐOẠN CAO TRÀO NÀY...'),
+    'utf8'
+  );
   fs.writeFileSync(ctaFile, sanitizeDisplayText('THÍCH & XEM BẢN FULL Ở LINK BÌNH LUẬN!'), 'utf8');
 
   const outTeaser = path.join(dayDir, 'teaser.mp4');
@@ -96,13 +109,13 @@ function main() {
 
   const vf = [
     '[0:v]split=2[vbg][vfg]',
-    '[vbg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4,eq=brightness=-0.28:contrast=1.1[bg]',
+    '[vbg]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24:4,eq=brightness=-0.24:contrast=1.1[bg]',
     '[vfg]scale=1080:-2[fg]',
     '[bg][fg]overlay=0:(H-h)/2[base]',
     `[base]drawbox=x=0:y=0:w=1080:h=16:color=white@0.22:t=fill,` +
-      `drawbox=x=0:y=0:w='iw*min(1,t/${teaserDur})':h=16:color=#DC2626@0.98:t=fill,` +
-      `drawbox=x=60:y=170:w=960:h=82:color=#991B1B@0.95:t=fill,` +
-      `drawbox=x=60:y=1520:w=960:h=96:color=#DC2626@0.95:t=fill,` +
+      `drawbox=x=0:y=0:w='iw*min(1,t/${teaserDur})':h=16:color=${accentBar}@0.98:t=fill,` +
+      `drawbox=x=60:y=170:w=960:h=82:color=${badgeBox}@0.95:t=fill,` +
+      `drawbox=x=60:y=1520:w=960:h=96:color=${accentBar}@0.95:t=fill,` +
       `drawtext=fontfile='${escapeFilterPath(extraFont)}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=192,` +
       `drawtext=fontfile='${escapeFilterPath(extraFont)}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=56:line_spacing=16:borderw=3:bordercolor=black:x=(w-text_w)/2:y=310,` +
       `drawtext=fontfile='${escapeFilterPath(boldFont)}':textfile='${escapeFilterPath(hookFile)}':expansion=none:fontcolor=#F8FAFC:fontsize=34:x=(w-text_w)/2:y=1425,` +

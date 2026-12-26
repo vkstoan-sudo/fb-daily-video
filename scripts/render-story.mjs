@@ -34,10 +34,12 @@ const SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
 const SFX_VOLUMES = {
   thunder: 0.65,
   creak: 0.62,
-  wind: 0.55,
+  wind: 0.50,
   bell: 0.52,
   heartbeat: 0.72,
   stinger: 0.58,
+  cassette: 0.58,
+  'piano-chime': 0.52,
 };
 
 const PACE_PROFILES = {
@@ -297,7 +299,7 @@ function wrapText(text, maxCharsPerLine = 22) {
   return lines.slice(0, 3).join('\n');
 }
 
-function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg }) {
+function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg, badgeBg = '#991B1B', titleColor = '#FEF08A', bgHex = '#09090B' }) {
   const titleFile = `${outJpg}.title.txt`;
   const badgeFile = `${outJpg}.badge.txt`;
   fs.writeFileSync(titleFile, wrapText(sanitizeDisplayText(storyName).toUpperCase(), 22), 'utf8');
@@ -305,19 +307,19 @@ function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg }) {
 
   const inputArgs = bgImage && fs.existsSync(bgImage)
     ? ['-i', bgImage]
-    : ['-f', 'lavfi', '-i', 'color=c=#09090B:s=1280x720:d=1'];
+    : ['-f', 'lavfi', '-i', `color=c=${bgHex}:s=1280x720:d=1`];
 
   const filters = [
     'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
-    'eq=brightness=-0.12:contrast=1.22:saturation=0.72',
-    'drawbox=x=0:y=0:w=1280:h=720:color=black@0.42:t=fill',
-    'drawbox=x=60:y=60:w=520:h=68:color=#991B1B@0.92:t=fill',
+    'eq=brightness=-0.10:contrast=1.18:saturation=0.82',
+    'drawbox=x=0:y=0:w=1280:h=720:color=black@0.38:t=fill',
+    `drawbox=x=60:y=60:w=560:h=68:color=${badgeBg}@0.94:t=fill`,
   ];
   if (fontPath) {
     const escFont = escapeFilterPath(fontPath);
     filters.push(
       `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=white:fontsize=30:x=84:y=78`,
-      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=70:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=220`
+      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=${titleColor}:fontsize=68:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=220`
     );
   }
 
@@ -346,6 +348,13 @@ async function buildStoryVideo() {
   const voice = story.voice || contentConfig.voice || 'vi-VN-NamMinhNeural';
   const bgmFile = path.join(ROOT_DIR, contentConfig.bgm_file || 'assets/bgm-horror.mp3');
   const bgmVol = Number(contentConfig.bgm_volume ?? 0.30);
+  const themeBadgeBg = contentConfig.theme_badge_bg || '#991B1B';
+  const themeAccent = contentConfig.theme_accent || '#F87171';
+  const themeTitleColor = contentConfig.theme_title_color || '#FEF08A';
+  const themeBg = contentConfig.theme_bg || '#09090B';
+  const introSfx = contentConfig.theme_intro_sfx || 'bell';
+  const transSfx = contentConfig.theme_transition_sfx || 'stinger';
+  const channelUpper = sanitizeDisplayText(contentConfig.page_name || 'ĐÊM KHUYA KỂ CHUYỆN MA').toUpperCase();
 
   const segmentFiles = [];
   let totalSec = 0;
@@ -367,11 +376,11 @@ async function buildStoryVideo() {
     const sfxEvents = [];
     let cursorSec = 0;
 
-    // Mở đầu mỗi hồi có khoảng thở nhẹ 0.8s + hiệu ứng chuyển hồi (hồi 1 chuông đêm, hồi 2+ stinger)
+    // Mở đầu mỗi hồi có khoảng thở nhẹ + hiệu ứng chuyển hồi riêng theo kênh
     const introPause = path.join(workDir, `ch${chIdx}-intro.wav`);
     makeSilenceWav(chIdx === 1 ? 1.4 : 0.9, introPause);
     wavParts.push(introPause);
-    sfxEvents.push({ sfx: chIdx === 1 ? 'bell' : 'stinger', offsetSec: 0.15 });
+    sfxEvents.push({ sfx: chIdx === 1 ? introSfx : transSfx, offsetSec: 0.15 });
     cursorSec += chIdx === 1 ? 1.4 : 0.9;
 
     let partCounter = 0;
@@ -452,22 +461,22 @@ async function buildStoryVideo() {
     const titleFile = path.join(workDir, `ch${chIdx}-title.txt`);
     const chLabelFile = path.join(workDir, `ch${chIdx}-label.txt`);
 
-    fs.writeFileSync(badgeFile, sanitizeDisplayText(`${story.badge_title} | ĐÊM KHUYA KỂ CHUYỆN MA`), 'utf8');
+    fs.writeFileSync(badgeFile, sanitizeDisplayText(`${story.badge_title} | ${channelUpper}`), 'utf8');
     fs.writeFileSync(titleFile, sanitizeDisplayText(story.story_name), 'utf8');
     fs.writeFileSync(chLabelFile, sanitizeDisplayText(ch.chapter_title), 'utf8');
 
     const vfParts = [
       'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
-      'eq=brightness=-0.16:contrast=1.18:saturation=0.68',
+      'eq=brightness=-0.12:contrast=1.15:saturation=0.82',
       'drawbox=x=0:y=0:w=1280:h=86:color=black@0.68:t=fill',
       'drawbox=x=0:y=612:w=1280:h=108:color=black@0.76:t=fill',
-      'drawbox=x=42:y=628:w=6:h=72:color=#DC2626:t=fill',
+      `drawbox=x=42:y=628:w=6:h=72:color=${themeBadgeBg}:t=fill`,
     ];
     if (fontPath) {
       const escFont = escapeFilterPath(fontPath);
       vfParts.push(
-        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=#F87171:fontsize=22:x=42:y=28`,
-        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=30:x=64:y=630`,
+        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=${themeAccent}:fontsize=22:x=42:y=28`,
+        `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=${themeTitleColor}:fontsize=30:x=64:y=630`,
         `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(chLabelFile)}':expansion=none:fontcolor=#E2E8F0:fontsize=22:x=64:y=672`
       );
     }
@@ -540,6 +549,9 @@ async function buildStoryVideo() {
     badgeTitle: story.badge_title,
     fontPath: thumbFontPath,
     outJpg: thumbPath,
+    badgeBg: themeBadgeBg,
+    titleColor: themeTitleColor,
+    bgHex: themeBg,
   });
 
   fs.rmSync(workDir, { recursive: true, force: true });

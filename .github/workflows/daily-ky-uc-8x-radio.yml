@@ -1,0 +1,121 @@
+name: Tự động phát Radio Tâm Sự 8X (20:00 VN hằng ngày)
+
+on:
+  schedule:
+    # 13:00 UTC = 20:00 tối giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ tạo & dựng Radio MP4 dài 10 phút, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-ky-uc-8x-radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Kiểm tra cấu hình kênh Ký Ức 8X Radio
+        id: check_ready
+        env:
+          DRY: ${{ github.event.inputs.dry_run }}
+          FB_TOK: ${{ secrets.FB_PAGE_TOKEN_8X }}
+          YT_TOK: ${{ secrets.YT_REFRESH_TOKEN_8X }}
+        run: |
+          if [ "$DRY" = "true" ] || [ -n "$FB_TOK" ] || [ -n "$YT_TOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⏭️ Chưa cấu hình FB_PAGE_TOKEN_8X hoặc YT_REFRESH_TOKEN_8X."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt FFmpeg & dependencies
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Xác định ngày chạy theo giờ Việt Nam
+        if: steps.check_ready.outputs.ready == 'true'
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: 1. AI viết trọn bộ Radio Tâm Sự 8X (5 phần ~10 phút) & tải ảnh hoài niệm 16:9
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 2. Thu âm giọng trầm ấm, trộn nhạc hoài niệm 8X & dựng Video 16:9 HD
+        if: steps.check_ready.outputs.ready == 'true'
+        run: node scripts/render-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 2b. Cắt Clip Teaser 35s (9:16) kéo người nghe về bản Radio Full
+        if: steps.check_ready.outputs.ready == 'true'
+        continue-on-error: true
+        run: node scripts/render-story-teaser.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 3. Đăng Radio dài lên Facebook Page + YouTube + Teaser Reels + Telegram
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID_8X: ${{ secrets.FB_PAGE_ID_8X }}
+          FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_8X: ${{ secrets.YT_REFRESH_TOKEN_8X }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          SKIP_YT_TEASER: ${{ secrets.YT_CLIENT_ID_2 == '' && 'true' || 'false' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}" --dry-run
+          else
+            node scripts/publish-story.mjs --channel ky-uc-8x-radio --date "${{ steps.vn_date.outputs.date }}"
+          fi
+
+      - name: 4. Lưu lịch sử Radio 8X đã phát (output/history-ky-uc-8x-radio.json)
+        if: ${{ steps.check_ready.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history-ky-uc-8x-radio.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ky-uc-8x-radio): cap nhat lich su ky-uc-8x-radio-${{ steps.vn_date.outputs.date }}"
+            git pull --rebase origin main
+            git push
+          fi

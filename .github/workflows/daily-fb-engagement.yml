@@ -16,6 +16,7 @@ on:
           - luat-doi-song
           - vf3
           - truyen-ma
+          - ky-uc-8x
         default: all
       dry_run:
         description: 'Chạy thử (chỉ dựng ảnh 1080x1080, KHÔNG đăng thật)'
@@ -39,6 +40,7 @@ jobs:
           - luat-doi-song
           - vf3
           - truyen-ma
+          - ky-uc-8x
 
     steps:
       - name: Kiểm tra kênh cần chạy
@@ -91,6 +93,8 @@ jobs:
           FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
           FB_PAGE_ID_TRUYEN_MA: ${{ secrets.FB_PAGE_ID_TRUYEN_MA }}
           FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+          FB_PAGE_ID_8X: ${{ secrets.FB_PAGE_ID_8X }}
+          FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             node scripts/publish-fb-engagement.mjs --channel "${{ matrix.channel }}" --dry-run

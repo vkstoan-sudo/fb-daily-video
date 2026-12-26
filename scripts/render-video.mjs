@@ -100,6 +100,8 @@ const REEL_SFX_VOLUMES = {
   gavel: 0.55,
   'zen-chime': 0.46,
   'ev-chime': 0.48,
+  cassette: 0.52,
+  'piano-chime': 0.46,
 };
 
 // Chọn hiệu ứng SFX mặc định phù hợp từng kênh nếu kịch bản không chỉ định
@@ -110,6 +112,11 @@ function resolveSceneSfx(channelId, sceneIndex, totalScenes, requestedSfx) {
 
   if (channelId === 'phat-giao') {
     if (sceneIndex === 0 || sceneIndex === totalScenes - 1) return 'zen-chime';
+    return '';
+  }
+  if (channelId === 'ky-uc-8x') {
+    if (sceneIndex === 0) return 'cassette';
+    if (sceneIndex === totalScenes - 1) return 'piano-chime';
     return '';
   }
   if (channelId === 'luat-doi-song') {
@@ -134,7 +141,7 @@ function resolveSceneProsody(baseRate, pace, channelId) {
   let delta = 0;
   let pitch = '+0Hz';
 
-  if (channelId === 'phat-giao') {
+  if (channelId === 'phat-giao' || channelId === 'ky-uc-8x') {
     if (pace === 'hook' || pace === 'calm') {
       delta = -4;
       pitch = '-4Hz';
@@ -408,7 +415,7 @@ function renderSceneClip({
   // Chuẩn hóa giọng đọc chuẩn studio (EQ ấm + nén đều âm lượng + vang nhẹ cho kênh Phật giáo) & lồng SFX đầu cảnh
   const padSec = Math.max(0.25, Math.min(0.8, Number(pauseAfterSec) || 0.35)).toFixed(2);
   const voiceEq =
-    channelId === 'phat-giao'
+    channelId === 'phat-giao' || channelId === 'ky-uc-8x'
       ? 'highpass=f=75,lowpass=f=7800,equalizer=f=145:t=q:w=1.2:g=2.8,compand=attacks=0.04:decays=0.25:points=-80/-80|-30/-24|-12/-9|0/-2,aecho=0.8:0.86:48:0.10'
       : 'highpass=f=80,lowpass=f=8500,equalizer=f=150:t=q:w=1.2:g=2.4,equalizer=f=3200:t=q:w=1.2:g=1.8,compand=attacks=0.03:decays=0.2:points=-80/-80|-30/-24|-12/-9|0/-2';
 
@@ -576,7 +583,7 @@ async function main() {
     const sceneSfx = resolveSceneSfx(opts.channel, i, scenes.length, scene.sfx);
     const pauseAfterSec = Math.max(
       0.25,
-      Math.min(0.75, Number(scene.pause_after) || (opts.channel === 'phat-giao' ? 0.55 : 0.35))
+      Math.min(0.75, Number(scene.pause_after) || (opts.channel === 'phat-giao' || opts.channel === 'ky-uc-8x' ? 0.55 : 0.35))
     );
 
     console.log(
@@ -614,7 +621,9 @@ async function main() {
           ? 'CHỌN 1 HAY 2? THÍCH & BÌNH LUẬN NGAY'
           : opts.channel === 'vf3'
             ? 'CHỦ XE VF3 THÍCH & LƯU NGAY!'
-            : 'THÍCH & LƯU MẸO HAY | 08H & 19H';
+            : opts.channel === 'ky-uc-8x'
+              ? 'NGƯỜI 8X THẢ TIM & TÂM SỰ BÊN DƯỚI!'
+              : 'THÍCH & LƯU MẸO HAY | 08H & 19H';
 
     let ctaFilePath = null;
     if (i === scenes.length - 1) {

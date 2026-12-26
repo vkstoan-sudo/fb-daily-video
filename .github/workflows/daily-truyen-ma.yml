@@ -102,6 +102,7 @@ jobs:
           YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
           YT_REFRESH_TOKEN_TRUYEN_MA: ${{ secrets.YT_REFRESH_TOKEN_TRUYEN_MA }}
           YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          SKIP_YT_TEASER: ${{ secrets.YT_CLIENT_ID_2 == '' && 'true' || 'false' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |

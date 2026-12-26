@@ -226,7 +226,8 @@ async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, titl
 }
 
 // --- 2b. Đăng Teaser 35s (9:16) lên Facebook Reels kéo người xem sang bản Full ---
-async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, teaserPath, story, fullFbUrl, fullYtUrl }) {
+async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, teaserPath, story, contentConfig, fullFbUrl, fullYtUrl }) {
+  const is8x = contentConfig?.story_mode === 'nostalgia_8x';
   const startRes = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/video_reels`, {
     method: 'POST',
     body: new URLSearchParams({ upload_phase: 'start', access_token: accessToken }),
@@ -253,10 +254,9 @@ async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, te
     throw new Error(`FB Teaser Reel upload lỗi: ${JSON.stringify(upData)}`);
   }
 
-  const reelDesc =
-    `🕯️ [TRÍCH ĐOẠN RÙNG RỢN] ${story.story_name}\n` +
-    `Bấm THÍCH & xem bản FULL trọn bộ ngay dưới phần bình luận nhé!\n` +
-    `#DemKhuyaKeChuyenMa #TruyenMaDemKhuya #ReelsVietNam`;
+  const reelDesc = is8x
+    ? `📻 [RADIO TÂM SỰ 8X] ${story.story_name}\nBấm THÍCH điểm danh thế hệ 8X & nghe bản FULL trọn vẹn ở link bình luận nhé!\n#KyUc8X #RadioTamSuDemKhuya #TheHe8X #ReelsVietNam`
+    : `🕯️ [TRÍCH ĐOẠN RÙNG RỢN] ${story.story_name}\nBấm THÍCH & xem bản FULL trọn bộ ngay dưới phần bình luận nhé!\n#DemKhuyaKeChuyenMa #TruyenMaDemKhuya #ReelsVietNam`;
 
   const finRes = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/video_reels`, {
     method: 'POST',
@@ -275,10 +275,17 @@ async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, te
 
   const targetId = finData.post_id || startData.video_id;
   try {
-    const commentLines = ['🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):'];
+    const commentLines = [
+      is8x
+        ? '📻 Link nghe TRỌN BỘ FULL số Radio Tâm Sự 8X tối nay:'
+        : '🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):',
+    ];
     if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
     if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
-    commentLines.push('', 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!');
+    commentLines.push(
+      '',
+      is8x ? 'Bấm THÍCH điểm danh thế hệ 8X và để lại đôi dòng tâm sự nhé!' : 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!'
+    );
     await fetch(`https://graph.facebook.com/${graphVersion}/${targetId}/comments`, {
       method: 'POST',
       body: new URLSearchParams({ message: commentLines.join('\n'), access_token: accessToken }),
@@ -397,16 +404,18 @@ async function main() {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_TRUYEN_MA / FB_PAGE_TOKEN_TRUYEN_MA.');
   }
 
-  // Đăng thêm Clip Teaser 35s (9:16) lên YouTube Shorts & Facebook Reels để kéo lượt Thích & người nghe về bản Full!
+  // Đăng thêm Clip Teaser 35s (9:16) lên Facebook Reels (và YouTube Shorts nếu không tắt để giữ quota 6 video YT/ngày)
+  const skipYtTeaser = String(process.env.SKIP_YT_TEASER || '').trim().toLowerCase() === 'true';
+  const is8x = contentConfig.story_mode === 'nostalgia_8x';
   if (fs.existsSync(teaserPath)) {
-    if (ytAccessToken) {
+    if (ytAccessToken && !skipYtTeaser) {
       try {
-        const shortTitle = `${story.story_name} - Trích đoạn rùng rợn #Shorts`.slice(0, 100);
+        const shortTitle = `${story.story_name} - ${is8x ? 'Radio Tâm Sự 8X' : 'Trích đoạn rùng rợn'} #Shorts`.slice(0, 100);
         const shortDesc = [
-          `🕯️ Nghe TRỌN BỘ FULL câu chuyện "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
+          `${is8x ? '📻' : '🕯️'} Nghe TRỌN BỘ FULL "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
           '',
-          story.first_comment || 'Bấm Thích & Đăng ký kênh đón nghe truyện ma mới lúc 21:00 mỗi tối!',
-          '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
+          story.first_comment || contentConfig.cta || '',
+          is8x ? '#Shorts #KyUc8X #RadioTamSuDemKhuya' : '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
         ].join('\n');
         ytShortResult = await publishYouTubeLongVideo({
           accessToken: ytAccessToken,
@@ -414,7 +423,7 @@ async function main() {
           thumbPath: '',
           title: shortTitle,
           description: shortDesc,
-          tags: ['Truyện ma', 'Truyện ma đêm khuya', 'Shorts', 'Kể chuyện ma'],
+          tags: [...(contentConfig.yt_default_tags || []), 'Shorts'],
           categoryId: contentConfig.yt_category_id || '24',
           privacyStatus: ytPrivacy,
         });
@@ -423,6 +432,8 @@ async function main() {
       } catch (err) {
         console.warn(`⚠️ Đăng YouTube Shorts Teaser gặp lỗi (không ảnh hưởng bản Full): ${err.message}`);
       }
+    } else if (skipYtTeaser) {
+      console.log('⏭️ Giữ quota YouTube 6 video/ngày: chỉ đăng Teaser 35s lên Facebook Reels (bản Full đã đăng đủ YouTube & Facebook).');
     }
 
     if (fbPageId && fbToken) {
@@ -433,6 +444,7 @@ async function main() {
           graphVersion,
           teaserPath,
           story,
+          contentConfig,
           fullFbUrl: fbResult?.url || '',
           fullYtUrl: ytResult?.url || '',
         });

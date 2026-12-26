@@ -80,6 +80,15 @@ const CHANNEL_THEMES = {
     footer: 'BẤM THÍCH ĐIỂM DANH | HẸN 21H TỐI NAY NGHE TRUYỆN FULL!',
     styleHint: '1 câu hỏi gợi tò mò về chuyện tâm linh dân gian / thói quen nghe truyện ma đêm khuya (nhẹ nhàng, bí ẩn, không bạo lực)',
   },
+  'ky-uc-8x': {
+    bg: '#1C140D',
+    card: '#2B1F14',
+    accent: '#D97706',
+    badgeText: '#FFFFFF',
+    header: 'KÝ ỨC 8X | GÓC HOÀI NIỆM BUỔI TRƯA',
+    footer: 'THẾ HỆ 8X THẢ TIM ĐIỂM DANH & KỂ CHUYỆN XƯA BÊN DƯỚI!',
+    styleHint: '1 câu hỏi gợi ký ức tuổi thơ 8X (mùa hè mất điện, lưu bút, băng cassette, quán nét, món ăn vặt xưa) hoặc dòng tâm sự cực thấm của tuổi 35-45 khiến người 8X muốn bấm Thích và bình luận kể chuyện của mình ngay',
+  },
 };
 
 function parseArgs(argv) {

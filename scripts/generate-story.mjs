@@ -114,6 +114,37 @@ function buildOutlinePrompt({ episodeNumber, contentConfig, previousTopics }) {
       ? previousTopics.slice(-40).map((t, i) => `${i + 1}. ${t}`).join('\n')
       : '(Chưa có tập nào)';
 
+  if (contentConfig.story_mode === 'nostalgia_8x') {
+    return `Bạn là người dẫn chương trình radio tâm sự đêm khuya sâu lắng dành riêng cho thế hệ 8X Việt Nam (35-48 tuổi).
+Hãy lập dàn ý cho **Tập ${epTag}** của kênh **${contentConfig.page_name}** — một câu chuyện tâm sự / hồi ức thế hệ 8X ĐỘC BẢN, chân thật, xúc động, kể trọn vẹn từ mở đầu đến đoạn kết ấm áp lắng đọng (~10-12 phút nghe với đúng ${chapterCount} phần liền mạch).
+
+Chủ đề đa dạng: mùa hè mất điện năm 1998, chiếc băng cassette cũ, bức thư tay chưa kịp gửi, nỗi lòng tuổi 40 khi thấy tóc bố mẹ bạc trắng, cuộc gặp lại người bạn cùng bàn sau 20 năm, quán cà phê mưa nhớ mối tình đầu, bài học đi qua những năm tháng chênh vênh...
+
+Các số ĐÃ PHÁT trước đây (TUYỆT ĐỐI không lặp):
+${recentList}
+
+Trả về DUY NHẤT một JSON object hợp lệ (không markdown):
+{
+  "story_name": "Tên số radio tâm sự 8X ngắn gọn, chạm cảm xúc (6-11 từ tiếng Việt)",
+  "title": "RADIO TÂM SỰ 8X ${epTag}: Tên câu chuyện sâu lắng (Full Đêm Khuya)",
+  "topic": "Tóm tắt nội dung câu chuyện trong 1 câu tiếng Việt (15-25 từ)",
+  "setting": "Bối cảnh, nhân vật và mạch cảm xúc xuyên suốt để giữ nhất quán các phần",
+  "description": "Mô tả ấm áp đăng YouTube & Facebook (3-4 câu tiếng Việt gợi hoài niệm 8X, mời nghe buổi tối lúc 20:00 + hashtags ${(contentConfig.default_hashtags || []).join(' ')})",
+  "first_comment": "1 câu bình luận mở đầu dạng điểm danh thế hệ 8X / gợi chia sẻ kỷ niệm bằng tiếng Việt (ví dụ: 'Bạn sinh năm 8 mấy? Bấm Thích điểm danh và kể lại 1 kỷ niệm khiến bạn nhớ mãi bên dưới nhé!')",
+  "thumbnail_keywords": "3-4 English keywords for a warm nostalgic 1990s Vietnamese sunset or vintage desk scene",
+  "chapters": [
+    {
+      "index": 1,
+      "chapter_title": "Phần 1: Tiêu đề gợi hoài niệm",
+      "plot_summary": "Tóm tắt mạch tâm sự phần này (2-3 câu tiếng Việt)",
+      "image_prompt": "Warm nostalgic 1990s Vietnam 35mm vintage film scene matching this chapter, golden amber light, strictly no text",
+      "stock_keywords": "2-3 simple English vintage nostalgia sunset rain coffee keywords"
+    }
+  ]
+}
+Mảng "chapters" phải có ĐÚNG ${chapterCount} phần tử liền mạch (Phần 1: Gợi mở ký ức → Phần 2-3: Câu chuyện đời thực chi tiết → Phần 4: Khoảnh khắc lắng đọng/chiêm nghiệm tuổi trung niên → Phần 5: Lời nhắn nhủ ấm áp & chúc ngủ ngon).`;
+  }
+
   return `Bạn là nhà văn chuyên sáng tác truyện ma dân gian Việt Nam phát thanh đêm khuya (phong cách trầm ấm, rùng rợn, cuốn hút như radio kể chuyện đêm khuya).
 Hãy lập dàn ý cho **Tập ${epTag}** của kênh **${contentConfig.page_name}** — một câu chuyện ma ĐỘC BẢN, TRỌN VẸN từ mở đầu đến kết thúc bất ngờ (thời lượng đọc ~12 phút với đúng ${chapterCount} hồi liền mạch).
 
@@ -147,6 +178,46 @@ Mảng "chapters" phải có ĐÚNG ${chapterCount} phần tử liền mạch (H
 function buildChapterPrompt({ outline, chapter, totalChapters, previousSummary, contentConfig }) {
   const isFirst = chapter.index === 1;
   const isLast = chapter.index === totalChapters;
+
+  if (contentConfig.story_mode === 'nostalgia_8x') {
+    return `Bạn là biên tập viên radio tâm sự đêm khuya giàu cảm xúc cho thế hệ 8X Việt Nam (giọng thủ thỉ trầm ấm, có nhịp ngắt hơi tự nhiên).
+Hãy viết chi tiết **${chapter.chapter_title}** (Phần ${chapter.index}/${totalChapters}) của số radio "${outline.story_name}".
+
+Thông tin nhất quán:
+- Bối cảnh & mạch cảm xúc: ${outline.setting}
+- Phần trước: ${previousSummary || '(Đây là phần mở đầu)'}
+- Nhiệm vụ phần này: ${chapter.plot_summary}
+
+QUY TẮC BẮT BUỘC:
+1. Chia phần này thành ĐÚNG **6 phân đoạn (beats)** liên tiếp. Mỗi beat dài **55–70 từ tiếng Việt** (tổng cả phần **330–400 từ** — KHÔNG được dưới 280 từ).
+2. ${
+      isFirst
+        ? `Beat đầu tiên mở đầu bằng lời chào radio ấm áp: "Chào bạn, người bạn cùng thế hệ 8X. Tối nay, mời bạn pha một tách trà nóng, gác lại những bộn bề ngoài kia, để cùng Ký Ức 8X lắng nghe câu chuyện: ${outline.story_name}." (pace: "slow", sfx: "cassette", pause_after: 1.4), rồi từ beat 2 đi thẳng vào mạch tâm sự.`
+        : 'Beat đầu nối tiếp thật mềm mại từ phần trước, KHÔNG lặp lại lời chào hay tiêu đề phần.'
+    }
+3. ${
+      isLast
+        ? `Beat áp chót gửi gắm một lời chiêm nghiệm ấm lòng cho tuổi 35-45, beat cuối là lời chúc ngủ ngon (pace: "slow", sfx: "piano-chime"): "Số radio ${outline.story_name} xin khép lại tại đây. ${contentConfig.cta} Chúc bạn một đêm thật bình yên."`
+        : 'Beat cuối để lại một câu lắng đọng (pause_after: 1.3, sfx: "piano-chime") chuyển sang phần tiếp theo.'
+    }
+4. Văn xuôi thuần túy để đọc thành tiếng: KHÔNG markdown, KHÔNG emoji, KHÔNG chú thích ngoặc vuông. Chèn dấu phẩy và dấu ba chấm tự nhiên.
+5. Chọn nhịp đọc ("pace") và SFX phù hợp (dùng tiết chế 1-2 SFX/phần, còn lại để "none"):
+   - pace: "slow" (chậm lắng đọng), "normal" (thủ thỉ trầm ấm), "tense" (dạt dào cao trào cảm xúc), "whisper" (nhỏ nhẹ tâm tình).
+   - sfx: "none" | "cassette" (băng cassette xưa) | "piano-chime" (hợp âm piano ấm) | "wind" (gió đêm dịu).
+   - pause_after: số giây lặng sau beat (0.6 đến 1.6).
+
+Trả về DUY NHẤT một JSON object hợp lệ:
+{
+  "beats": [
+    {
+      "text": "Đoạn tâm sự tiếng Việt giàu hình ảnh ký ức 8X...",
+      "pace": "normal",
+      "pause_after": 1.0,
+      "sfx": "none"
+    }
+  ]
+}`;
+  }
 
   return `Bạn là đạo diễn radio kể chuyện ma đêm khuya chuyên nghiệp (phong cách trầm ấm, có nhịp ngắt hơi rùng rợn và lồng hiệu ứng âm thanh đúng lúc như chương trình phát thanh kinh dị).
 Hãy viết chi tiết **${chapter.chapter_title}** (Hồi ${chapter.index}/${totalChapters}) của truyện ma "${outline.story_name}".
@@ -333,7 +404,7 @@ async function main() {
   let prevSummary = '';
 
   const VALID_PACES = new Set(['slow', 'normal', 'tense', 'whisper']);
-  const VALID_SFX = new Set(['none', 'thunder', 'creak', 'wind', 'bell', 'heartbeat', 'stinger']);
+  const VALID_SFX = new Set(['none', 'thunder', 'creak', 'wind', 'bell', 'heartbeat', 'stinger', 'cassette', 'piano-chime']);
 
   console.log(`✍️ [2/3] Đang viết chi tiết ${outline.chapters.length} hồi có nhịp đọc & hiệu ứng SFX...`);
   for (let i = 0; i < outline.chapters.length; i++) {

@@ -15,6 +15,7 @@ on:
           - phat-giao
           - luat-doi-song
           - vf3
+          - ky-uc-8x
         default: all
       dry_run:
         description: 'Chạy thử (chỉ tạo & dựng video MP4, KHÔNG đăng thật lên Facebook)'
@@ -49,6 +50,7 @@ jobs:
           - phat-giao
           - luat-doi-song
           - vf3
+          - ky-uc-8x
 
     steps:
       - name: Kiểm tra kênh cần chạy & cấu hình Facebook Page
@@ -62,6 +64,7 @@ jobs:
           TOK_PG: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
           TOK_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
           TOK_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          TOK_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
         run: |
           READY="true"
           if [ "$EVT" != "schedule" ] && [ -n "$INPUT_CH" ] && [ "$INPUT_CH" != "all" ] && [ "$INPUT_CH" != "$CH" ]; then
@@ -72,6 +75,7 @@ jobs:
             if [ "$CH" = "phat-giao" ] && [ -z "$TOK_PG" ]; then READY="false"; fi
             if [ "$CH" = "luat-doi-song" ] && [ -z "$TOK_LUAT" ]; then READY="false"; fi
             if [ "$CH" = "vf3" ] && [ -z "$TOK_VF3" ]; then READY="false"; fi
+            if [ "$CH" = "ky-uc-8x" ] && [ -z "$TOK_8X" ]; then READY="false"; fi
             if [ "$READY" != "true" ]; then
               echo "⏭️ Bỏ qua kênh $CH vì chưa cấu hình Page Access Token trên GitHub Secrets."
             fi
@@ -165,6 +169,8 @@ jobs:
           FB_PAGE_TOKEN_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
           FB_PAGE_ID_VF3: ${{ secrets.FB_PAGE_ID_VF3 }}
           FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          FB_PAGE_ID_8X: ${{ secrets.FB_PAGE_ID_8X }}
+          FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
           FB_POST_MODE: ${{ secrets.FB_POST_MODE || 'reels' }}
           FB_REELS_STATE: ${{ secrets.FB_REELS_STATE || 'PUBLISHED' }}
         run: |
@@ -186,6 +192,7 @@ jobs:
           YT_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.YT_REFRESH_TOKEN_PHAT_GIAO }}
           YT_REFRESH_TOKEN_LUAT: ${{ secrets.YT_REFRESH_TOKEN_LUAT }}
           YT_REFRESH_TOKEN_VF3: ${{ secrets.YT_REFRESH_TOKEN_VF3 }}
+          YT_REFRESH_TOKEN_8X: ${{ secrets.YT_REFRESH_TOKEN_8X }}
           YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then

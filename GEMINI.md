@@ -31,6 +31,12 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - YouTube Channel: **Đêm Khuya Kể Chuyện Ma** (`@DemKhuyaKeChuyenMa247`, `UCXQdZXrGo_Aa_O_H5vMJdeA`)
    - Lịch sử chống trùng: `output/history-truyen-ma.json`
 
+### Kênh 6 (Hoài niệm 8X — Reels 45s + Bài ảnh 12:00 + Radio Tâm Sự 10 phút lúc 20:00 qua `.github/workflows/daily-ky-uc-8x-radio.yml`)
+6. **`ky-uc-8x` / `ky-uc-8x-radio`** — `config/channels/ky-uc-8x.json` & `config/channels/ky-uc-8x-radio.json`
+   - Facebook Page: **Ký Ức 8X - Radio Tâm Sự Đêm Khuya** (ID `1556619444208241`, URL `https://www.facebook.com/profile.php?id=61598009764161`)
+   - YouTube Channel: **Ký Ức 8X - Radio Tâm Sự Đêm Khuya** (`@KyUc8XRadio247`, `UCEGmJDXhEukbH32syR2hjvw`)
+   - Lịch sử chống trùng: `output/history-ky-uc-8x.json` & `output/history-ky-uc-8x-radio.json`
+
 ### Thông báo & Đăng chéo mở rộng
 - **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
 - **Threads API**: `scripts/publish-threads.mjs` (đăng bài thảo luận + link video lên Threads khi cấu hình `THREADS_USER_ID` & `THREADS_ACCESS_TOKEN`).
