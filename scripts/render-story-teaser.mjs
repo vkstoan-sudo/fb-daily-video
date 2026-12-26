@@ -120,7 +120,7 @@ function main() {
       `drawtext=fontfile='${escapeFilterPath(extraFont)}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=#FEF08A:fontsize=56:line_spacing=16:borderw=3:bordercolor=black:x=(w-text_w)/2:y=310,` +
       `drawtext=fontfile='${escapeFilterPath(boldFont)}':textfile='${escapeFilterPath(hookFile)}':expansion=none:fontcolor=#F8FAFC:fontsize=34:x=(w-text_w)/2:y=1425,` +
       `drawtext=fontfile='${escapeFilterPath(extraFont)}':textfile='${escapeFilterPath(ctaFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=1550,` +
-      `fade=t=in:st=0:d=0.4,fade=t=out:st=${teaserDur - 0.8}:d=0.8[vout]`,
+      `fade=t=out:st=${teaserDur - 0.8}:d=0.8[vout]`,
   ].join(';');
 
   const af = `[0:a]afade=t=in:st=0:d=0.5,afade=t=out:st=${teaserDur - 1.5}:d=1.5[aout]`;

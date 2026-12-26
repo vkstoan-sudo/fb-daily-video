@@ -390,15 +390,18 @@ function renderSceneClip({
   }
 
   // Phụ đề chính tiếng Việt to, sắc nét tại vùng an toàn Facebook Reels
+  // Cảnh 1 (sceneIndex === 0) không fade-in từ đen để frame 0 làm ảnh đại diện lưới Reels luôn sáng rõ!
+  const fadeFilter =
+    sceneIndex === 0
+      ? `fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18`
+      : `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18`;
   const subOutLabel = escapedCtaFile ? 'vsub' : 'vout';
   filters.push(
     `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':expansion=none:` +
       `fontcolor=white:fontsize=58:line_spacing=18:` +
       `x=(w-text_w)/2:y=h*0.64:` +
       `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92` +
-      (escapedCtaFile
-        ? `[${subOutLabel}]`
-        : `,fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`)
+      (escapedCtaFile ? `[${subOutLabel}]` : `,${fadeFilter}[vout]`)
   );
 
   // Thanh CTA Thích & Lưu nổi bật ở cảnh cuối để kích thích người xem bấm Thích/Follow tự nhiên
@@ -408,7 +411,7 @@ function renderSceneClip({
         `fontcolor=${badgeText}:fontsize=36:` +
         `x=(w-text_w)/2:y=h*0.82:` +
         `box=1:boxcolor=${badgeBg}@0.96:boxborderw=20,` +
-        `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18[vout]`
+        `${fadeFilter}[vout]`
     );
   }
 
