@@ -66,9 +66,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 	},
 ];
 
-function getVnClock(timestampMs: number) {
-	const roundedMs = Math.round(timestampMs / 60_000) * 60_000;
-	const vnDate = new Date(roundedMs + 7 * 3_600_000);
+function getVnClock(timestampMs: number, snapToFiveMin = false) {
+	// Cloudflare Cron `*/5 * * * *` có thể chạy ở giây :30-:59 của phút chẵn 5 (ví dụ 20:40:38),
+	// nên khi kiểm tra lịch cron phải làm tròn XUỐNG về khối 5 phút (300_000ms) để không bao giờ bị nhảy sang phút :41.
+	const baseMs = snapToFiveMin
+		? Math.floor(timestampMs / 300_000) * 300_000
+		: timestampMs;
+	const vnDate = new Date(baseMs + 7 * 3_600_000);
 	const year = vnDate.getUTCFullYear();
 	const month = String(vnDate.getUTCMonth() + 1).padStart(2, "0");
 	const day = String(vnDate.getUTCDate()).padStart(2, "0");
@@ -195,7 +199,7 @@ export default {
 		_env: unknown,
 		ctx: ExecutionContext,
 	): void {
-		const clock = getVnClock(controller.scheduledTime);
+		const clock = getVnClock(controller.scheduledTime, true);
 		const dueJobs = VN_SCHEDULES.filter(
 			(s) => s.hourVN === clock.hour && s.minuteVN === clock.minute,
 		);
