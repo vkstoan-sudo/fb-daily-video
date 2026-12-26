@@ -1,3 +1,18 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-26-morning",
+      "date": "2026-12-26",
+      "slot": "morning",
+      "episode": 1,
+      "topic": "Mẹo sạc pin VF3 bền và tiết kiệm điện hiệu quả nhất cho chủ xe",
+      "title": "VF3 THỰC TẾ #01: Mẹo sạc pin VF3 không sợ chai",
+      "mode": "reels",
+      "video_id": "1768901968137646",
+      "post_id": "122142963741397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-26T01:00:12.154Z"
+    }
+  ]
 }
