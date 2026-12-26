@@ -1,0 +1,41 @@
+{
+  "channel_id": "bong-da",
+  "page_name": "Nhận Định Bóng Đá 24/7",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61598236794453",
+  "youtube_channel_url": "https://www.youtube.com/@NhanDinhBongDa247VN",
+  "first_comment_fallback": "⚽ Anh em nghiêng về đội nào đêm nay? Bấm Thích và bình luận dự đoán tỷ số chính xác bên dưới để xem ai đoán chuẩn nhất nhé!",
+  "fb_page_id_env": "FB_PAGE_ID_BONG_DA",
+  "fb_token_env": "FB_PAGE_TOKEN_BONG_DA",
+  "yt_refresh_token_env": "YT_REFRESH_TOKEN_BONG_DA",
+  "yt_client_id_env": "YT_CLIENT_ID_2",
+  "yt_client_secret_env": "YT_CLIENT_SECRET_2",
+  "tg_chat_id_env": "TELEGRAM_CHAT_ID_BONG_DA",
+  "yt_category_id": "17",
+  "yt_default_tags": [
+    "Lịch bóng đá hôm nay",
+    "Nhận định bóng đá",
+    "Phân tích bóng đá chuyên sâu",
+    "Ngoại Hạng Anh",
+    "Champions League",
+    "Soi trận bóng đá",
+    "Nhận Định Bóng Đá 24/7"
+  ],
+  "history_file": "output/history-bong-da.json",
+  "language": "vi",
+  "series_prefix": "NHẬN ĐỊNH BÓNG ĐÁ",
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "+6%",
+  "bgm_file": "assets/bgm-sports.mp3",
+  "bgm_volume": 0.16,
+  "badge_bg": "0x10B981",
+  "badge_text": "0x022C22",
+  "progress_color": "0x10B981",
+  "cta": "Anh em dự đoán tỷ số bao nhiêu? Bấm Thích, Đăng ký kênh và bình luận ngay bên dưới — hẹn gặp lại lúc 17:00 mỗi chiều!",
+  "default_hashtags": [
+    "#NhanDinhBongDa",
+    "#LichBongDaHomNay",
+    "#BongDa247",
+    "#PhanTichChienThuat",
+    "#NgoaiHangAnh"
+  ]
+}

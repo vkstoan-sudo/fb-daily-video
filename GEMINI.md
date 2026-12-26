@@ -37,6 +37,14 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - YouTube Channel: **Ký Ức 8X - Radio Tâm Sự Đêm Khuya** (`@KyUc8XRadio247`, `UCEGmJDXhEukbH32syR2hjvw`)
    - Lịch sử chống trùng: `output/history-ky-uc-8x.json` & `output/history-ky-uc-8x-radio.json`
 
+### Kênh 7 (Lịch Bóng Đá & Nhận Định Chuyên Sâu — 17:00 chiều mỗi ngày qua `.github/workflows/daily-bong-da.yml`)
+7. **`bong-da`** — `config/channels/bong-da.json`
+   - Dữ liệu lịch thi đấu, BXH, phong độ 5 trận, cầu thủ và **logo CLB chính chủ 500×500 PNG** lấy thời gian thực từ **ESPN Public Soccer API** (`scripts/football-data.mjs`).
+   - Tự động sản xuất & đăng đồng thời **3 định dạng**: Poster Lịch Thi Đấu `1080×1080` + Reels/Shorts `9:16` (60–75s) Trận Cầu Tâm Điểm + Bản Tin Dài `16:9` (3–5 phút kèm Thumbnail `16:9` đúng 2 logo CLB).
+   - Facebook Page: **Nhận Định Bóng Đá 24/7** (ID `1471797009360169`, URL `https://www.facebook.com/profile.php?id=61598236794453`)
+   - YouTube Channel: **Nhận Định Bóng Đá 247** (`@NhanDinhBongDa247VN`, `UCcvSSu591e7uAaMbN5bG4lw` — chạy trên **Google Cloud Project #2** `YT_CLIENT_ID_2` / `YT_CLIENT_SECRET_2` để nâng tổng hạn mức YouTube API lên 20.000 đơn vị/ngày)
+   - Lịch sử chống trùng: `output/history-bong-da.json`
+
 ### Thông báo & Đăng chéo mở rộng
 - **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
 - **Threads API**: `scripts/publish-threads.mjs` (đăng bài thảo luận + link video lên Threads khi cấu hình `THREADS_USER_ID` & `THREADS_ACCESS_TOKEN`).

@@ -1,0 +1,115 @@
+name: Tự động Lịch Bóng Đá & Nhận Định Chuyên Sâu (17:00 VN hằng ngày)
+
+on:
+  schedule:
+    # 10:00 UTC = 17:00 chiều giờ Việt Nam (Asia/Ho_Chi_Minh, UTC+7) mỗi ngày — trước giờ bóng lăn châu Âu
+    - cron: '0 10 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ tạo Poster + Reels + Video dài, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-bong-da:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Kiểm tra cấu hình kênh Bóng Đá
+        id: check_ready
+        env:
+          DRY: ${{ github.event.inputs.dry_run }}
+          FB_TOK: ${{ secrets.FB_PAGE_TOKEN_BONG_DA }}
+          YT_TOK: ${{ secrets.YT_REFRESH_TOKEN_BONG_DA }}
+        run: |
+          if [ "$DRY" = "true" ] || [ -n "$FB_TOK" ] || [ -n "$YT_TOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⏭️ Chưa cấu hình FB_PAGE_TOKEN_BONG_DA hoặc YT_REFRESH_TOKEN_BONG_DA."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt FFmpeg & dependencies
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Xác định ngày chạy theo giờ Việt Nam
+        if: steps.check_ready.outputs.ready == 'true'
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: 1. Quét lịch thật ESPN, tải logo CLB chính chủ & AI phân tích chuyên sâu
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 2. Dựng Poster 1080x1080 + Reels 9:16 + Bản Tin Dài 16:9 đúng logo CLB
+        if: steps.check_ready.outputs.ready == 'true'
+        run: node scripts/render-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 3. Đăng trọn bộ 3 món lên Facebook + YouTube (Project #2) + Telegram
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID_BONG_DA: ${{ secrets.FB_PAGE_ID_BONG_DA }}
+          FB_PAGE_TOKEN_BONG_DA: ${{ secrets.FB_PAGE_TOKEN_BONG_DA }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_REFRESH_TOKEN_BONG_DA: ${{ secrets.YT_REFRESH_TOKEN_BONG_DA }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}" --dry-run
+          else
+            node scripts/publish-football.mjs --channel bong-da --date "${{ steps.vn_date.outputs.date }}"
+          fi
+
+      - name: 4. Lưu lịch sử Bóng Đá (output/history-bong-da.json)
+        if: ${{ steps.check_ready.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history-bong-da.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(bong-da): cap nhat lich su bong-da-${{ steps.vn_date.outputs.date }}"
+            git pull --rebase origin main
+            git push
+          fi
