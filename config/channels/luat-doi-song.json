@@ -8,6 +8,8 @@
   "fb_token_env": "FB_PAGE_TOKEN_LUAT",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_LUAT",
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_LUAT",
+  "threads_user_id_env": "THREADS_USER_ID_LUAT",
+  "threads_token_env": "THREADS_TOKEN_LUAT",
   "yt_category_id": "27",
   "yt_default_tags": ["Luật và Đời Sống", "Pháp luật Việt Nam", "Hỏi đáp pháp luật", "Tranh luận"],
   "history_file": "output/history-luat-doi-song.json",

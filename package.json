@@ -9,6 +9,7 @@
     "render": "node scripts/render-video.mjs",
     "publish": "node scripts/publish-fb.mjs",
     "publish-youtube": "node scripts/publish-youtube.mjs",
+    "publish-threads": "node scripts/publish-threads.mjs",
     "auth-youtube": "node scripts/auth-youtube.mjs",
     "notify-telegram": "node scripts/notify-telegram.mjs",
     "setup-telegram": "node scripts/setup-telegram.mjs",

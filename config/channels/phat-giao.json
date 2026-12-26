@@ -8,6 +8,8 @@
   "fb_token_env": "FB_PAGE_TOKEN_PHAT_GIAO",
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_PHAT_GIAO",
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_PHAT_GIAO",
+  "threads_user_id_env": "THREADS_USER_ID_PHAT_GIAO",
+  "threads_token_env": "THREADS_TOKEN_PHAT_GIAO",
   "yt_category_id": "27",
   "yt_default_tags": ["Lời Phật Dạy", "Phật giáo", "Tĩnh tâm", "An nhiên", "Nhân quả"],
   "history_file": "output/history-phat-giao.json",
