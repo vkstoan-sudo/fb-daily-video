@@ -22,7 +22,14 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
 4. **`vf3`** — `config/channels/vf3.json`
    - Facebook Page: **VF3 VietNam** (ID `1231730913356715`, URL `https://www.facebook.com/profile.php?id=61591926483158`)
    - YouTube Channel: **VF3 VietNam** (`@VF3VietNam247`, `UCFIRdgSSog9SEIcHuIVUwoQ`)
+   - TikTok: `@toan1239999` (Direct Post Sandbox, Production Audit đang `In review`)
    - Lịch sử chống trùng: `output/history-vf3.json`
+
+### Kênh 5 (Video dài 16:9 — 10–15 phút, 21:00 tối mỗi ngày qua `.github/workflows/daily-truyen-ma.yml`)
+5. **`truyen-ma`** — `config/channels/truyen-ma.json`
+   - Facebook Page: **Đêm Khuya Kể Chuyện Ma** (ID `1512910858575844`, URL `https://www.facebook.com/profile.php?id=61597772113744`)
+   - YouTube Channel: **Đêm Khuya Kể Chuyện Ma** (`@DemKhuyaKeChuyenMa247`, `UCXQdZXrGo_Aa_O_H5vMJdeA`)
+   - Lịch sử chống trùng: `output/history-truyen-ma.json`
 
 ### Thông báo & Đăng chéo mở rộng
 - **TikTok Content Posting API v2**: `scripts/publish-tiktok.mjs` & `scripts/auth-tiktok.mjs` (đăng chéo video 9:16 Direct Post / Inbox Draft + tự xoay vòng Refresh Token mã hóa AES-256-GCM trong `output/tiktok-tokens.enc.json` khi cấu hình `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN_*`).
