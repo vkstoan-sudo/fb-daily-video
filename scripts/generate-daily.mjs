@@ -113,36 +113,59 @@ Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
 Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
 }
 
+function parseModelJson(rawText) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
 async function generateScriptWithGemini(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
     'gemini-flash-latest',
     'gemini-flash-lite-latest',
+    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastError = null;
-  for (const model of candidates) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.95 },
-      }),
-    });
-    const data = await res.json();
-    if (res.ok && !data.error) {
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (rawText) {
-        console.log(`  [Gemini Text] Dùng model: ${model}`);
-        return JSON.parse(rawText);
+  for (let round = 1; round <= 2; round++) {
+    if (round > 1) {
+      console.warn(`  [Gemini Text] Đang thử lại vòng ${round}/2 sau 4 giây...`);
+      await sleep(4000);
+    }
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.95 },
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && !data.error) {
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) {
+            const parsed = parseModelJson(rawText);
+            console.log(`  [Gemini Text] Dùng model: ${model}`);
+            return parsed;
+          }
+        }
+        lastError = `Model ${model}: HTTP ${res.status} - ${JSON.stringify(data.error || data).slice(0, 300)}`;
+        console.warn(`  [Gemini Text] Model ${model} không khả dụng (${res.status}), thử model kế tiếp...`);
+      } catch (err) {
+        lastError = `Model ${model}: ${err.name || 'Error'} - ${err.message}`;
+        console.warn(`  [Gemini Text] Model ${model} lỗi mạng/timeout (${err.message}), thử model kế tiếp...`);
       }
     }
-    lastError = `Model ${model}: ${JSON.stringify(data.error || data)}`;
-    console.warn(`  [Gemini Text] Model ${model} không khả dụng (${res.status}), thử model kế tiếp...`);
   }
   throw new Error(`Lỗi Gemini Text API: ${lastError}`);
 }
@@ -174,7 +197,10 @@ async function fetchWikimediaPhoto(keywords, sceneIndex) {
     `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
     `&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${encodeURIComponent(query)}` +
     `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1080`;
-  const res = await fetch(apiUrl, { headers: { 'User-Agent': 'AutoReelsBot/1.0 (https://github.com/vkstoan-sudo)' } });
+  const res = await fetch(apiUrl, {
+    headers: { 'User-Agent': 'AutoReelsBot/1.0 (https://github.com/vkstoan-sudo)' },
+    signal: AbortSignal.timeout(25000),
+  });
   if (!res.ok) return null;
   const data = await res.json();
   const pages = Object.values(data.query?.pages || {});
@@ -190,7 +216,10 @@ async function fetchWikimediaPhoto(keywords, sceneIndex) {
   if (validUrls.length === 0) return null;
 
   const chosenUrl = validUrls[sceneIndex % validUrls.length];
-  const imgRes = await fetch(chosenUrl, { headers: { 'User-Agent': 'AutoReelsBot/1.0' } });
+  const imgRes = await fetch(chosenUrl, {
+    headers: { 'User-Agent': 'AutoReelsBot/1.0' },
+    signal: AbortSignal.timeout(25000),
+  });
   if (!imgRes.ok) return null;
   const buf = Buffer.from(await imgRes.arrayBuffer());
   const ext = detectImageExt(buf);
@@ -200,7 +229,10 @@ async function fetchWikimediaPhoto(keywords, sceneIndex) {
 // Nguồn dự phòng 4: Ảnh HD 1080x1920 từ Picsum (đảm bảo 100% luôn có ảnh thật, không bao giờ đen trơn)
 async function fetchPicsumPhoto(seedText) {
   const seed = encodeURIComponent(seedText.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24) || String(Date.now()));
-  const res = await fetch(`https://picsum.photos/seed/${seed}/1080/1920`, { redirect: 'follow' });
+  const res = await fetch(`https://picsum.photos/seed/${seed}/1080/1920`, {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(25000),
+  });
   if (!res.ok) return null;
   const buf = Buffer.from(await res.arrayBuffer());
   const ext = detectImageExt(buf);
@@ -283,32 +315,37 @@ async function generateSceneImage({
   }
 
   // Tầng 2: Pollinations AI (768x1344 chuẩn 9:16, giãn nhịp 4.5s + retry 3 lần chống rate-limit)
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    if (sceneIndex > 0 || attempt > 1) {
-      await sleep(attempt === 1 ? 4500 : 6000 * attempt);
-    }
-    try {
-      const seed = Math.floor(Math.random() * 900_000) + 100_000;
-      const cleanPrompt = `${imagePrompt}, vertical 9:16 cinematic vibrant illustration, no text`.slice(0, 320);
-      const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=1344&nologo=true&seed=${seed}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 50000);
-      const res = await fetch(pollUrl, { signal: controller.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        const buf = Buffer.from(await res.arrayBuffer());
-        const ext = detectImageExt(buf);
-        if (ext) {
-          const fileName = `${baseName}.${ext}`;
-          fs.writeFileSync(path.join(dayDir, fileName), buf);
-          console.log(`  [Ảnh] OK từ Pollinations AI (${fileName}, ${Math.round(buf.length / 1024)} KB)`);
-          return fileName;
-        }
+  if (!state.pollinationsDisabled) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (sceneIndex > 0 || attempt > 1) {
+        await sleep(attempt === 1 ? 4500 : 6000 * attempt);
       }
-      console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 chưa thành công (HTTP ${res.status})`);
-      if (res.status === 402 || res.status === 403) break;
-    } catch (err) {
-      console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 lỗi: ${err.message}`);
+      try {
+        const seed = Math.floor(Math.random() * 900_000) + 100_000;
+        const cleanPrompt = `${imagePrompt}, vertical 9:16 cinematic vibrant illustration, no text`.slice(0, 320);
+        const pollUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=768&height=1344&nologo=true&seed=${seed}`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
+        const res = await fetch(pollUrl, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.ok) {
+          const buf = Buffer.from(await res.arrayBuffer());
+          const ext = detectImageExt(buf);
+          if (ext) {
+            const fileName = `${baseName}.${ext}`;
+            fs.writeFileSync(path.join(dayDir, fileName), buf);
+            console.log(`  [Ảnh] OK từ Pollinations AI (${fileName}, ${Math.round(buf.length / 1024)} KB)`);
+            return fileName;
+          }
+        }
+        console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 chưa thành công (HTTP ${res.status})`);
+        if (res.status === 402 || res.status === 403) {
+          state.pollinationsDisabled = true;
+          break;
+        }
+      } catch (err) {
+        console.warn(`  [Ảnh/Pollinations] Thử lần ${attempt}/3 lỗi: ${err.message}`);
+      }
     }
   }
 
