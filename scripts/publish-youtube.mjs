@@ -17,6 +17,7 @@ import {
   resolveRunKey,
   resolveHistoryPath,
 } from './channel-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToYouTubeDesc } from './shopee-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -181,7 +182,16 @@ async function main() {
 
   const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
   const title = buildShortsTitle(script.title || script.topic);
-  const description = buildShortsDescription(script.caption, script.title, channelConfig.facebook_page_url);
+  const shopeeOffer = resolveShopeeOffer({
+    channelId: opts.channel,
+    title: script.title,
+    topic: script.topic,
+    text: script.caption,
+  });
+  const description = appendShopeeToYouTubeDesc(
+    buildShortsDescription(script.caption, script.title, channelConfig.facebook_page_url),
+    shopeeOffer
+  );
   const rawTags = [
     ...(channelConfig.yt_default_tags || []),
     ...(channelConfig.default_hashtags || []).map((h) => h.replace(/^#/, '')),

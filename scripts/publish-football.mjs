@@ -10,6 +10,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import {
+  resolveShopeeOffer,
+  appendShopeeToFirstComment,
+  appendShopeeToYouTubeDesc,
+} from './shopee-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -245,6 +250,13 @@ async function main() {
   let ytShort = null;
   let ytFull = null;
 
+  const shopeeOffer = resolveShopeeOffer({
+    channelId: opts.channel,
+    title: football.full_broadcast?.title || '',
+    topic: football.reel_headline?.title || '',
+    text: football.full_broadcast?.description || '',
+  });
+
   // 1. Đăng YouTube (Bản Tin Dài 16:9 + Shorts Trận Tâm Điểm bằng Project #2)
   if (ytClientId && ytClientSecret && ytRefresh) {
     try {
@@ -255,7 +267,7 @@ async function main() {
           videoPath: broadcastPath,
           thumbPath,
           title: football.full_broadcast?.title || `Lịch Bóng Đá & Nhận Định ${football.date_display}`,
-          description: football.full_broadcast?.description || '',
+          description: appendShopeeToYouTubeDesc(football.full_broadcast?.description || '', shopeeOffer),
           tags: cfg.yt_default_tags || [],
           categoryId: cfg.yt_category_id || '17',
           privacyStatus: ytPrivacy,
@@ -265,7 +277,10 @@ async function main() {
       }
       if (fs.existsSync(reelPath)) {
         const sTitle = `${football.reel_headline?.title || 'Nhận Định Bóng Đá'} #Shorts`.slice(0, 100);
-        const sDesc = `${football.reel_headline?.caption || ''}\n\n📺 Xem bản tin phân tích đầy đủ: ${ytFull?.url || cfg.youtube_channel_url}\n#Shorts`;
+        const sDesc = appendShopeeToYouTubeDesc(
+          `${football.reel_headline?.caption || ''}\n\n📺 Xem bản tin phân tích đầy đủ: ${ytFull?.url || cfg.youtube_channel_url}\n#Shorts`,
+          shopeeOffer
+        );
         ytShort = await uploadYouTubeVideo({
           accessToken,
           videoPath: reelPath,
@@ -305,14 +320,18 @@ async function main() {
         graphVersion,
         videoPath: reelPath,
         description: football.reel_headline?.caption || football.reel_headline?.title || '',
-        firstComment: football.reel_headline?.first_comment || cfg.first_comment_fallback,
+        firstComment: appendShopeeToFirstComment(
+          football.reel_headline?.first_comment || cfg.first_comment_fallback,
+          shopeeOffer
+        ),
       });
       console.log(`✅ Facebook Reels Trận Tâm Điểm: ${fbReel.url}`);
     }
     if (fs.existsSync(broadcastPath)) {
-      const fullComment = ytFull?.url
+      const baseFullComment = ytFull?.url
         ? `${football.full_broadcast?.first_comment || cfg.first_comment_fallback}\n\n▶️ Xem bản HD trên YouTube: ${ytFull.url}`
         : football.full_broadcast?.first_comment || cfg.first_comment_fallback;
+      const fullComment = appendShopeeToFirstComment(baseFullComment, shopeeOffer);
       fbFull = await postFbLongVideo({
         pageId: fbPageId,
         token: fbToken,

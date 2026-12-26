@@ -19,6 +19,7 @@ import {
   resolveRunKey,
   resolveHistoryPath,
 } from './channel-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToFirstComment } from './shopee-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -282,16 +283,23 @@ async function main() {
     });
   }
 
-  // Tự động thả bình luận đầu tiên (kéo tranh luận + gắn link YouTube Shorts của kênh)
+  // Tự động thả bình luận đầu tiên (kéo tranh luận + gắn link YouTube Shorts + link Shopee Affiliate khớp chủ đề)
   if (result.state !== 'DRAFT') {
     const baseComment = (script.first_comment || channelConfig.first_comment_fallback || '').trim();
     const ytLink = (channelConfig.youtube_channel_url || '').trim();
-    const fullComment = [
+    const shopeeOffer = resolveShopeeOffer({
+      channelId: opts.channel,
+      title: script.title,
+      topic: script.topic,
+      text: script.caption,
+    });
+    const commentWithYt = [
       baseComment,
       ytLink ? `▶️ Xem trọn bộ Series trên YouTube Shorts: ${ytLink}` : '',
     ]
       .filter(Boolean)
       .join('\n\n');
+    const fullComment = appendShopeeToFirstComment(commentWithYt, shopeeOffer);
 
     if (fullComment) {
       const commentRes = await postFirstComment({
@@ -303,7 +311,11 @@ async function main() {
       });
       if (commentRes) {
         result.first_comment_id = commentRes.comment_id;
-        console.log(`💬 Đã tự động thả bình luận mồi đầu tiên (Comment ID: ${commentRes.comment_id})`);
+        console.log(
+          `💬 Đã tự động thả bình luận mồi đầu tiên (Comment ID: ${commentRes.comment_id}${
+            shopeeOffer ? ` | 🛒 Shopee: ${shopeeOffer.matchedKeyword}` : ''
+          })`
+        );
       }
     }
   }

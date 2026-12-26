@@ -1,0 +1,179 @@
+{
+  "_huong_dan": "Dán link rút gọn Shopee Affiliate (https://s.shopee.vn/... hoặc https://collshp.com/...) của anh vào trường 'url' cho từng sản phẩm hoặc default_item của mỗi kênh. Hệ thống sẽ TỰ ĐỘNG khớp chủ đề video để chọn đúng sản phẩm phù hợp nhất, gắn vào Bình luận đầu tiên Facebook (giữ nguyên Reach, không dính spam) và Mô tả YouTube. Các mục để url rỗng '' sẽ tự động bỏ qua sạch sẽ.",
+  "channels": {
+    "vf3": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_VF3",
+      "default_item": {
+        "label": "Bộ sưu tập phụ kiện chuẩn form VinFast VF3 (giá tốt trên Shopee)",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Bộ sạc di động tại nhà & phụ kiện sạc an toàn cho VinFast VF3",
+          "keywords": ["sạc", "pin", "điện", "ổ cắm", "trạm sạc", "tiền điện", "chi phí nuôi", "hết pin", "dây sạc"],
+          "url": ""
+        },
+        {
+          "label": "Thảm sàn đúc, bọc vô lăng & phụ kiện nội thất chuẩn form VF3",
+          "keywords": ["nội thất", "thảm", "sàn", "ghế", "vô lăng", "màn hình", "bọc ghế", "cốp", "tựa lưng", "gương"],
+          "url": ""
+        },
+        {
+          "label": "Bơm lốp mini, cảm biến áp suất lốp & tấm che nắng cho VF3",
+          "keywords": ["lốp", "bơm", "nắng", "cách nhiệt", "bảo dưỡng", "rửa xe", "mưa", "gạt mưa", "đường xa", "phụ tùng"],
+          "url": ""
+        }
+      ]
+    },
+    "am-thuc": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_AM_THUC",
+      "default_item": {
+        "label": "Bộ gia vị nấu ăn ngon & dụng cụ nhà bếp bán chạy trên Shopee",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Chảo chống dính đáy từ siêu bền & nồi chiên không dầu",
+          "keywords": ["chiên", "rán", "giòn", "chảo", "đậu phụ", "nem", "cánh gà", "cháy cạnh", "rang"],
+          "url": ""
+        },
+        {
+          "label": "Nồi đất kho tộ & bộ gia vị nước mắm truyền thống đậm vị",
+          "keywords": ["kho", "rim", "tộ", "sốt", "nước mắm", "thịt kho", "cá kho", "nước màu", "ướp"],
+          "url": ""
+        },
+        {
+          "label": "Bộ dao thớt gỗ nghiến & dụng cụ sơ chế nhà bếp tiện lợi",
+          "keywords": ["thái", "sơ chế", "băm", "gọt", "rau", "thớt", "dao", "canh", "bún", "phở"],
+          "url": ""
+        }
+      ]
+    },
+    "meo-ai": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_MEO_AI",
+      "default_item": {
+        "label": "Phụ kiện làm việc laptop, chuột không dây & sách AI thực chiến",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Giá đỡ laptop nhôm & bàn phím chuột không dây tăng hiệu suất",
+          "keywords": ["laptop", "văn phòng", "excel", "word", "làm việc", "năng suất", "tự động", "máy tính"],
+          "url": ""
+        },
+        {
+          "label": "Giá đỡ điện thoại, micro thu âm & đèn livestream làm nội dung",
+          "keywords": ["video", "ảnh", "điện thoại", "tiktok", "reels", "content", "kiếm tiền", "bán hàng"],
+          "url": ""
+        }
+      ]
+    },
+    "phat-giao": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_PHAT_GIAO",
+      "default_item": {
+        "label": "Trầm hương tự nhiên, chuỗi hạt bình an & sách Phật pháp chữa lành",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Nụ trầm hương tự nhiên thư giãn & xông nhà tĩnh tâm",
+          "keywords": ["tĩnh tâm", "thiền", "buông bỏ", "bình an", "an yên", "ngủ ngon", "lo âu", "phiền não"],
+          "url": ""
+        },
+        {
+          "label": "Bộ sách Lời Phật Dạy & Hiểu Về Trái Tim chính hãng",
+          "keywords": ["nhân quả", "nghiệp", "tu tâm", "phúc đức", "gia đình", "cha mẹ", "làm người", "đời người"],
+          "url": ""
+        }
+      ]
+    },
+    "luat-doi-song": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_LUAT",
+      "default_item": {
+        "label": "Camera hành trình bảo vệ quyền lợi & sách Pháp luật đời sống",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Camera hành trình ô tô/xe máy ghi hình sắc nét làm bằng chứng",
+          "keywords": ["giao thông", "phạt nguội", "csgt", "nồng độ cồn", "tai nạn", "xe máy", "ô tô", "bằng lái", "đèn đỏ"],
+          "url": ""
+        },
+        {
+          "label": "Sổ tay Pháp luật Lao động, Đất đai & Dân sự mới nhất",
+          "keywords": ["đất đai", "sổ đỏ", "hợp đồng", "thừa kế", "lương", "bảo hiểm", "ly hôn", "nợ", "vay tiền", "hàng xóm"],
+          "url": ""
+        }
+      ]
+    },
+    "truyen-ma": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_TRUYEN_MA",
+      "default_item": {
+        "label": "Tai nghe êm tai nằm nghe truyện đêm khuya & đèn ngủ ánh vàng ấm",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Tai nghe Bluetooth siêu êm không đau tai khi nằm nghiêng nghe truyện",
+          "keywords": ["tai nghe", "đêm khuya", "thì thầm", "tiếng bước chân", "ngôi nhà", "nghĩa địa", "bóng đen", "ma"],
+          "url": ""
+        },
+        {
+          "label": "Đèn ngủ cảm biến ánh sáng vàng ấm & tinh dầu thư giãn dễ ngủ",
+          "keywords": ["mất ngủ", "căn phòng", "đèn dầu", "bóng tối", "giấc mơ", "lạnh gáy"],
+          "url": ""
+        }
+      ]
+    },
+    "ky-uc-8x": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_8X",
+      "default_item": {
+        "label": "Loa Bluetooth cổ điển, đèn ngủ ấm & trà thơm thư giãn đêm 8X",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Loa Bluetooth phong cách cổ điển nghe nhạc xưa & radio cực ấm",
+          "keywords": ["radio", "cassette", "nhạc xưa", "tâm sự", "đêm khuya", "mưa", "hoài niệm", "tuổi 40", "tuổi 35"],
+          "url": ""
+        },
+        {
+          "label": "Combo quà vặt tuổi thơ 8X & sách tản văn ký ức xưa",
+          "keywords": ["tuổi thơ", "lưu bút", "mất điện", "quạt nan", "trường cũ", "mối tình đầu", "cơm mẹ", "quê nhà"],
+          "url": ""
+        }
+      ]
+    },
+    "ky-uc-8x-radio": {
+      "enabled": true,
+      "alias_of": "ky-uc-8x"
+    },
+    "bong-da": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_BONG_DA",
+      "default_item": {
+        "label": "Áo đấu CLB mùa mới, giày đá bóng sân cỏ nhân tạo & phụ kiện thể thao",
+        "url": ""
+      },
+      "items": [
+        {
+          "label": "Áo đấu Ngoại Hạng Anh & Champions League vải mè mát đẹp",
+          "keywords": ["ngoại hạng anh", "champions league", "man city", "arsenal", "liverpool", "chelsea", "man united", "real madrid", "barcelona", "newcastle", "tottenham"],
+          "url": ""
+        },
+        {
+          "label": "Giày đá bóng sân cỏ nhân tạo & bóng thi đấu chuẩn lực sút",
+          "keywords": ["đá bóng", "sân cỏ", "bàn thắng", "tiền đạo", "thủ môn", "dự đoán", "tỷ số"],
+          "url": ""
+        }
+      ]
+    }
+  }
+}

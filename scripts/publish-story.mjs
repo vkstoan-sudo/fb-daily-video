@@ -14,6 +14,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
 import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import {
+  resolveShopeeOffer,
+  appendShopeeToFirstComment,
+  appendShopeeToYouTubeDesc,
+} from './shopee-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -358,15 +363,23 @@ async function main() {
   let fbTeaserResult = null;
   let ytAccessToken = '';
 
+  const shopeeOffer = resolveShopeeOffer({
+    channelId: opts.channel,
+    title: story.title || story.story_name,
+    topic: story.story_name,
+    text: story.description,
+  });
+
   // Đăng YouTube trước để có thể đính link YouTube vào First Comment của Facebook
   if (ytClientId && ytClientSecret && ytRefresh) {
-    const ytDesc = [
+    const baseYtDesc = [
       story.description,
       '',
       '📖 CÁC HỒI TRONG TRUYỆN:',
       ...(story.chapters || []).map((c) => `• ${c.chapter_title}`),
-      contentConfig.facebook_page_url ? `\n📘 Theo dõi Facebook Page Đêm Khuya Kể Chuyện Ma: ${contentConfig.facebook_page_url}` : '',
+      contentConfig.facebook_page_url ? `\n📘 Theo dõi Facebook Page ${contentConfig.page_name || ''}: ${contentConfig.facebook_page_url}` : '',
     ].filter(Boolean).join('\n');
+    const ytDesc = appendShopeeToYouTubeDesc(baseYtDesc, shopeeOffer);
 
     ytAccessToken = await refreshGoogleAccessToken({
       clientId: ytClientId,
@@ -396,7 +409,7 @@ async function main() {
       videoPath,
       title: story.title,
       description: story.description,
-      firstComment: story.first_comment,
+      firstComment: appendShopeeToFirstComment(story.first_comment, shopeeOffer),
       ytUrl: ytResult?.url || contentConfig.youtube_channel_url || '',
     });
     console.log(`✅ Facebook Video dài thành công: ${fbResult.url}`);
@@ -411,12 +424,15 @@ async function main() {
     if (ytAccessToken && !skipYtTeaser) {
       try {
         const shortTitle = `${story.story_name} - ${is8x ? 'Radio Tâm Sự 8X' : 'Trích đoạn rùng rợn'} #Shorts`.slice(0, 100);
-        const shortDesc = [
-          `${is8x ? '📻' : '🕯️'} Nghe TRỌN BỘ FULL "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
-          '',
-          story.first_comment || contentConfig.cta || '',
-          is8x ? '#Shorts #KyUc8X #RadioTamSuDemKhuya' : '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
-        ].join('\n');
+        const shortDesc = appendShopeeToYouTubeDesc(
+          [
+            `${is8x ? '📻' : '🕯️'} Nghe TRỌN BỘ FULL "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
+            '',
+            story.first_comment || contentConfig.cta || '',
+            is8x ? '#Shorts #KyUc8X #RadioTamSuDemKhuya' : '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
+          ].join('\n'),
+          shopeeOffer
+        );
         ytShortResult = await publishYouTubeLongVideo({
           accessToken: ytAccessToken,
           videoPath: teaserPath,
