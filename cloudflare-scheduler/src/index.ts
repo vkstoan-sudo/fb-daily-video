@@ -17,6 +17,13 @@ interface ScheduleEntry {
 const VN_SCHEDULES: readonly ScheduleEntry[] = [
 	{
 		hourVN: 7,
+		minuteVN: 0,
+		label: "Báo Cáo Quản Trị Chi Tiết 7 Kênh Hằng Ngày (07:00 sáng VN)",
+		workflow: "daily-report.yml",
+		inputs: {},
+	},
+	{
+		hourVN: 7,
 		minuteVN: 45,
 		label: "Reels Sáng 5 kênh (đăng ~08:00 VN)",
 		workflow: "daily-fb-reels.yml",
@@ -56,13 +63,6 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		label: "Truyện Ma Đêm Khuya (đăng ~21:00 VN)",
 		workflow: "daily-truyen-ma.yml",
 		inputs: { dry_run: "false" },
-	},
-	{
-		hourVN: 22,
-		minuteVN: 0,
-		label: "Báo Cáo Quản Trị Chi Tiết 7 Kênh Hằng Ngày (22:00 VN)",
-		workflow: "daily-report.yml",
-		inputs: {},
 	},
 ];
 

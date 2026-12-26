@@ -1,11 +1,11 @@
-name: Báo cáo Quản trị Chi tiết 7 Kênh Hằng Ngày (22:00 VN)
+name: Báo cáo Quản trị Chi tiết 7 Kênh Hằng Ngày (07:00 sáng VN)
 
 on:
-  # Được kích hoạt tự động đúng 22:00 tối giờ Việt Nam bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # Được kích hoạt tự động đúng 07:00 sáng giờ Việt Nam bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
   workflow_dispatch:
     inputs:
       date:
-        description: 'Ngày báo cáo (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        description: 'Ngày cần tổng kết bài đăng (YYYY-MM-DD, để trống sẽ tự lấy hôm qua nếu chạy sáng sớm trước 12:00 VN)'
         type: string
         default: ''
 
@@ -36,13 +36,19 @@ jobs:
             npm install --no-audit --no-fund
           fi
 
-      - name: Xác định ngày báo cáo theo giờ Việt Nam
+      - name: Xác định ngày tổng kết theo giờ Việt Nam
         id: vn_date
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
             RUN_DATE="${{ github.event.inputs.date }}"
           else
-            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+            HOUR_VN="$(TZ=Asia/Ho_Chi_Minh date +%H)"
+            # Chạy báo cáo sáng 07:00 VN -> tổng kết trọn vẹn ngày hôm qua (08:00-21:00) cùng số liệu follow/view mới nhất sáng nay
+            if [ "$((10#$HOUR_VN))" -lt 12 ]; then
+              RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date -d 'yesterday' +%Y-%m-%d)"
+            else
+              RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+            fi
           fi
           echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
 
