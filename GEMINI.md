@@ -17,7 +17,7 @@ Dự án tự động tạo video ngắn **9:16 (1080×1920)** bằng tiếng Vi
    - Lịch sử chống trùng: `output/history-phat-giao.json`
 3. **`luat-doi-song`** — `config/channels/luat-doi-song.json`
    - Facebook Page: **Luật & Đời Sống - Hỏi Đáp Tranh Luận** (ID `162510560270792`)
-   - YouTube Channel: **Luật & Đời Sống - Hỏi Đáp Tranh Luận** (`@LuatVaDoiSong247`)
+   - YouTube Channel: **Luật & Đời Sống - Hỏi Đáp Tranh Luận** (`@LuatVaDoiSong247`, `UCy0wI9nbgQICHZZqH8N8RmA`)
    - Lịch sử chống trùng: `output/history-luat-doi-song.json`
 
 ### Thông báo & Tiện ích
