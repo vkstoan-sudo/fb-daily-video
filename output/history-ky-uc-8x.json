@@ -27,6 +27,20 @@
       "post_id": "122099270103600325",
       "state": "PUBLISHED",
       "published_at": "2026-12-27T00:59:54.064Z"
+    },
+    {
+      "channel": "ky-uc-8x",
+      "run_key": "ky-uc-8x-2026-12-27-evening",
+      "date": "2026-12-27",
+      "slot": "evening",
+      "episode": 3,
+      "topic": "Những bức thư tình ép hoa phượng và chiếc băng cassette cũ của thế hệ 8X",
+      "title": "KÝ ỨC 8X #03: Bức thư tình ép hoa phượng và cuộn băng cassette cũ",
+      "mode": "reels",
+      "video_id": "1668543618362796",
+      "post_id": "122099664837600325",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-27T11:59:03.329Z"
     }
   ]
 }
