@@ -19,6 +19,7 @@ import {
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
 } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -106,19 +107,20 @@ async function publishFacebookLongVideo({ pageId, accessToken, graphVersion, vid
     throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
   }
 
-  // Tự động bình luận mở đầu kéo tương tác + link YouTube
+  // Tự động bình luận mở đầu kéo tương tác + link YouTube + Shopee
   if (firstComment) {
-    try {
-      const commentText = ytUrl
-        ? `${firstComment}\n\n▶️ Nghe bản HD trên YouTube để tắt màn hình nghe dễ ngủ: ${ytUrl}`
-        : firstComment;
-      await fetch(`https://graph.facebook.com/${graphVersion}/${videoId}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: commentText, access_token: accessToken }),
-      });
-    } catch {
-      // Không chặn luồng chính
-    }
+    const commentText = ytUrl
+      ? `${firstComment}\n\n▶️ Nghe bản HD trên YouTube để tắt màn hình nghe dễ ngủ: ${ytUrl}`
+      : firstComment;
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: finData.post_id || '',
+      videoId,
+      accessToken,
+      message: commentText,
+      label: 'FB Video Dài',
+    });
   }
 
   return {
@@ -231,7 +233,7 @@ async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, titl
 }
 
 // --- 2b. Đăng Teaser 35s (9:16) lên Facebook Reels kéo người xem sang bản Full ---
-async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, teaserPath, story, contentConfig, fullFbUrl, fullYtUrl }) {
+async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, teaserPath, story, contentConfig, fullFbUrl, fullYtUrl, shopeeOffer }) {
   const is8x = contentConfig?.story_mode === 'nostalgia_8x';
   const startRes = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/video_reels`, {
     method: 'POST',
@@ -278,26 +280,27 @@ async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, te
     throw new Error(`FB Teaser Reel finish lỗi: ${JSON.stringify(finData)}`);
   }
 
-  const targetId = finData.post_id || startData.video_id;
-  try {
-    const commentLines = [
-      is8x
-        ? '📻 Link nghe TRỌN BỘ FULL số Radio Tâm Sự 8X tối nay:'
-        : '🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):',
-    ];
-    if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
-    if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
-    commentLines.push(
-      '',
-      is8x ? 'Bấm THÍCH điểm danh thế hệ 8X và để lại đôi dòng tâm sự nhé!' : 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!'
-    );
-    await fetch(`https://graph.facebook.com/${graphVersion}/${targetId}/comments`, {
-      method: 'POST',
-      body: new URLSearchParams({ message: commentLines.join('\n'), access_token: accessToken }),
-    });
-  } catch {
-    // Không chặn luồng chính
-  }
+  const commentLines = [
+    is8x
+      ? '📻 Link nghe TRỌN BỘ FULL số Radio Tâm Sự 8X tối nay:'
+      : '🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):',
+  ];
+  if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
+  if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
+  commentLines.push(
+    '',
+    is8x ? 'Bấm THÍCH điểm danh thế hệ 8X và để lại đôi dòng tâm sự nhé!' : 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!'
+  );
+  const teaserComment = appendShopeeToFirstComment(commentLines.join('\n'), shopeeOffer);
+  await postFbFirstComment({
+    graphVersion,
+    pageId,
+    postId: finData.post_id || '',
+    videoId: startData.video_id,
+    accessToken,
+    message: teaserComment,
+    label: 'FB Teaser Reel',
+  });
 
   return { video_id: startData.video_id, url: `https://www.facebook.com/reel/${startData.video_id}` };
 }
@@ -463,6 +466,7 @@ async function main() {
           contentConfig,
           fullFbUrl: fbResult?.url || '',
           fullYtUrl: ytResult?.url || '',
+          shopeeOffer,
         });
         console.log(`✅ Facebook Reels Teaser 35s thành công: ${fbTeaserResult.url}`);
       } catch (err) {

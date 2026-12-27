@@ -20,6 +20,7 @@ import {
   resolveHistoryPath,
 } from './channel-utils.mjs';
 import { resolveShopeeOffer, appendShopeeToFirstComment } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -151,33 +152,17 @@ async function publishStandardVideo({ graphVersion, pageId, accessToken, videoPa
   };
 }
 
-// Tự động thả bình luận mở đầu (Auto First Comment) ngay sau khi đăng Reels để kéo tương tác & dẫn chéo sang YouTube
-async function postFirstComment({ graphVersion, postId, videoId, accessToken, message }) {
-  if (!message) return null;
-  // Chờ 5 giây để Facebook khởi tạo xong đối tượng bài viết
-  await new Promise((r) => setTimeout(r, 5000));
-  const targets = [...new Set([postId, videoId].filter(Boolean))];
-  for (const targetId of targets) {
-    try {
-      const url = `https://graph.facebook.com/${graphVersion}/${targetId}/comments`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          access_token: accessToken,
-          message,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.id) {
-        return { comment_id: data.id, target_id: targetId };
-      }
-      console.warn(`  [First Comment] Thử trên ${targetId} chưa được:`, JSON.stringify(data.error || data));
-    } catch (err) {
-      console.warn(`  [First Comment] Lỗi trên ${targetId}: ${err.message}`);
-    }
-  }
-  return null;
+// Tự động thả bình luận mở đầu (Auto First Comment) ngay sau khi đăng Reels để kéo tương tác & dẫn chéo sang YouTube + Shopee
+async function postFirstComment({ graphVersion, pageId, postId, videoId, accessToken, message }) {
+  return postFbFirstComment({
+    graphVersion,
+    pageId,
+    postId,
+    videoId,
+    accessToken,
+    message,
+    label: 'FB Reels/Video',
+  });
 }
 
 // Ghi nhận lịch sử bài đã đăng vào file history riêng của từng kênh
@@ -304,6 +289,7 @@ async function main() {
     if (fullComment) {
       const commentRes = await postFirstComment({
         graphVersion,
+        pageId,
         postId: result.post_id,
         videoId: result.video_id,
         accessToken,

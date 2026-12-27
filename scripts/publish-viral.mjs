@@ -22,6 +22,7 @@ import {
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
 } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -47,12 +48,15 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, fi
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
   const postId = data.post_id || data.id;
   if (firstComment) {
-    try {
-      await fetch(`https://graph.facebook.com/${graphVersion}/${postId}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: firstComment, access_token: token }),
-      });
-    } catch {}
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId,
+      accessToken: token,
+      message: firstComment,
+      isPhoto: true,
+      label: 'FB Thẻ Tin Viral',
+    });
   }
   return { post_id: postId, url: `https://www.facebook.com/${postId}` };
 }
@@ -94,12 +98,15 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Reel finish lỗi: ${JSON.stringify(finData)}`);
 
   if (firstComment) {
-    try {
-      await fetch(`https://graph.facebook.com/${graphVersion}/${finData.post_id || stData.video_id}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: firstComment, access_token: token }),
-      });
-    } catch {}
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: finData.post_id || '',
+      videoId: stData.video_id,
+      accessToken: token,
+      message: firstComment,
+      label: 'FB Reels Tin Viral',
+    });
   }
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }

@@ -15,6 +15,7 @@ import {
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
 } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -28,7 +29,7 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption }) {
+async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment }) {
   const form = new FormData();
   form.append('access_token', token);
   form.append('caption', caption);
@@ -37,7 +38,19 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption }) 
   const res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: form });
   const data = await res.json();
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
-  return { post_id: data.post_id || data.id, url: `https://www.facebook.com/${data.post_id || data.id}` };
+  const postId = data.post_id || data.id;
+  if (firstComment) {
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId,
+      accessToken: token,
+      message: firstComment,
+      isPhoto: true,
+      label: 'FB Poster Lừa Đảo',
+    });
+  }
+  return { post_id: postId, url: `https://www.facebook.com/${postId}` };
 }
 
 async function postFbReel({ pageId, token, graphVersion, videoPath, description, firstComment }) {
@@ -77,12 +90,15 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Reel finish lỗi: ${JSON.stringify(finData)}`);
 
   if (firstComment) {
-    try {
-      await fetch(`https://graph.facebook.com/${graphVersion}/${finData.post_id || stData.video_id}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: firstComment, access_token: token }),
-      });
-    } catch {}
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: finData.post_id || '',
+      videoId: stData.video_id,
+      accessToken: token,
+      message: firstComment,
+      label: 'FB Reels Lừa Đảo',
+    });
   }
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }
@@ -138,12 +154,15 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
 
   if (firstComment) {
-    try {
-      await fetch(`https://graph.facebook.com/${graphVersion}/${stData.video_id}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: firstComment, access_token: token }),
-      });
-    } catch {}
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: finData.post_id || '',
+      videoId: stData.video_id,
+      accessToken: token,
+      message: firstComment,
+      label: 'FB Video Dài Lừa Đảo',
+    });
   }
   return { video_id: stData.video_id, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
 }
@@ -321,6 +340,10 @@ async function main() {
         graphVersion,
         photoPath: posterPath,
         caption: caseData.warning_poster?.poster_caption || `Cảnh báo lừa đảo hôm nay ${caseData.date_display}`,
+        firstComment: appendShopeeToFirstComment(
+          caseData.reel_alert?.first_comment || cfg.first_comment_fallback,
+          shopeeOffer
+        ),
       });
       console.log(`✅ Facebook Poster Cảnh Báo: ${fbPoster.url}`);
     }

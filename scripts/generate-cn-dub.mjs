@@ -118,6 +118,57 @@ async function deleteGeminiFile(fileName, apiKey) {
   } catch {}
 }
 
+const VI_ACCENT_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/gi;
+
+function isProperVietnameseText(text) {
+  const s = String(text || '').trim();
+  const letters = (s.match(/[a-zàáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/gi) || []).length;
+  if (letters < 8) return true;
+  const accents = (s.match(VI_ACCENT_RE) || []).length;
+  return accents >= 2 && accents / letters >= 0.08;
+}
+
+function isDubPlanProperVietnamese(plan) {
+  if (!plan || !Array.isArray(plan.segments) || plan.segments.length === 0) return false;
+  if (!isProperVietnameseText(plan.top_banner)) return false;
+  if (!isProperVietnameseText(plan.vi_title)) return false;
+  const badSegs = plan.segments.filter(
+    (s) => !isProperVietnameseText(s.vi_sub || '') || !isProperVietnameseText(s.vi_dub || '')
+  );
+  return badSegs.length === 0;
+}
+
+async function restoreVietnameseDiacritics(plan, apiKey) {
+  const fixPrompt = `JSON dưới đây bị thiếu dấu tiếng Việt (hoặc sót chữ Trung Quốc). Hãy KHÔI PHỤC ĐẦY ĐỦ 100% DẤU TIẾNG VIỆT CHUẨN (ă, â, đ, ê, ô, ơ, ư, sắc, huyền, hỏi, ngã, nặng) cho toàn bộ các trường văn bản tiếng Việt (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`), giữ nguyên cấu trúc JSON, giữ nguyên start_sec, end_sec, pace, và KHÔNG để sót bất kỳ chữ Hán nào. Trả về DUY NHẤT JSON hợp lệ:\n${JSON.stringify(plan)}`;
+  const models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+  for (const model of models) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: fixPrompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+          }),
+        }
+      );
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (res.ok && !data.error && raw) {
+        const fixed = parseModelJson(raw);
+        if (isDubPlanProperVietnamese(fixed)) {
+          console.log(`  ✅ [Kiểm định dấu tiếng Việt] Đã tự khôi phục đầy đủ dấu tiếng Việt bằng ${model}!`);
+          return fixed;
+        }
+      }
+    } catch {}
+  }
+  return plan;
+}
+
 async function analyzeAndDubWithGemini({ fileUri, sourceMeta, effectiveDur, contentConfig, apiKey }) {
   const viewStr =
     sourceMeta.views >= 1_000_000
@@ -139,7 +190,11 @@ NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TI�
    - Nếu là đoạn hành động / biểu cảm không có lời nói -> viết lời bình luận lồng tiếng ngắn gọn, bắt trúng khoảnh khắc gây cười/bất ngờ trên hình!
    - **QUY TẮC VÀNG ĐỒNG BỘ TỐC ĐỘ**: Mỗi đoạn vi_dub dài tối đa khoảng **3.4 từ tiếng Việt cho mỗi giây** của đoạn đó (ví dụ đoạn dài 5 giây chỉ viết 12-17 từ tiếng Việt) để giọng lồng tiếng khớp mượt với hình ảnh, không bao giờ nói quá dài bị tràn sang cảnh sau!
    - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."), đoạn cuối kết tự nhiên mời người xem bình luận.
-3. **BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ — TUYỆT ĐỐI KHÔNG ĐỂ SÓT BẤT KỲ CHỮ HÁN / CHỮ TRUNG QUỐC NÀO** (như 红, 苕, 哈哈...) trong \`vi_title\`, \`top_banner\`, \`vi_dub\`, \`vi_sub\`, \`first_comment\`, \`cta_banner\`! Mọi tên món ăn/địa danh Trung Quốc PHẢI dịch hẳn sang tiếng Việt thuần hoặc phiên âm Latin (ví dụ: khoai lang, củ từ, Tứ Xuyên). KHÔNG dùng emoji trong \`top_banner\`, \`vi_sub\`, \`cta_banner\`.
+3. **QUY TẮC BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU THANH ĐIỆU ĐẦY ĐỦ**:
+   - MỌI trường (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`) PHẢI viết tiếng Việt có đầy đủ dấu thanh điệu (sắc, huyền, hỏi, ngã, nặng, ă, â, đ, ê, ô, ơ, ư).
+   - VÍ DỤ ĐÚNG: "Ăn vào là nghẹn ứ họng không thở nổi!"
+   - VÍ DỤ SAI (TUYỆT ĐỐI CẤM): "An vao la nghen u hong khong tho noi!"
+   - TUYỆT ĐỐI KHÔNG ĐỂ SÓT BẤT KỲ CHỮ HÁN / CHỮ TRUNG QUỐC NÀO (như 红, 苕, 哈哈...) trong \`vi_title\`, \`top_banner\`, \`vi_dub\`, \`vi_sub\`, \`first_comment\`, \`cta_banner\`! Mọi tên món ăn/địa danh Trung Quốc PHẢI dịch sang tiếng Việt có dấu (ví dụ: khoai lang, củ từ, Tứ Xuyên, Trùng Khánh). KHÔNG dùng emoji trong \`top_banner\`, \`vi_sub\`, \`cta_banner\`.
 
 Trả về DUY NHẤT 1 JSON object hợp lệ:
 {
@@ -196,8 +251,17 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm". 
         const data = await res.json();
         const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (res.ok && !data.error && raw) {
-          console.log(`  [Gemini Multimodal Video] Đã xem & dịch chuẩn bằng model: ${model}`);
-          return parseModelJson(raw);
+          let parsed = parseModelJson(raw);
+          if (!isDubPlanProperVietnamese(parsed)) {
+            console.warn(`  ⚠️ Model ${model} trả về tiếng Việt thiếu dấu — đang tự động khôi phục 100% dấu tiếng Việt...`);
+            parsed = await restoreVietnameseDiacritics(parsed, apiKey);
+          }
+          if (isDubPlanProperVietnamese(parsed)) {
+            console.log(`  [Gemini Multimodal Video] Đã xem & dịch chuẩn tiếng Việt có dấu bằng model: ${model}`);
+            return parsed;
+          }
+          lastErr = `Model ${model} trả về văn bản tiếng Việt thiếu dấu ngay cả sau khi khôi phục`;
+          continue;
         }
         lastErr = `Model ${model}: HTTP ${res.status} - ${JSON.stringify(data.error || '').slice(0, 200)}`;
       } catch (err) {

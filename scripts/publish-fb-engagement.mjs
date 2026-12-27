@@ -22,6 +22,8 @@ import {
   resolveDedicatedVietnameseFont,
   sanitizeDisplayText,
 } from './channel-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToFirstComment } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -317,6 +319,25 @@ async function main() {
     photoPath: outPng,
     caption: generated.caption,
   });
+
+  const shopeeOffer = resolveShopeeOffer({
+    channelId: opts.channel,
+    title: generated.card_headline || generated.topic || '',
+    topic: generated.topic || '',
+    text: generated.caption || '',
+  });
+  const engComment = appendShopeeToFirstComment(contentConfig.first_comment_fallback || '', shopeeOffer);
+  if (engComment) {
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: fbRes.post_id,
+      accessToken: token,
+      message: engComment,
+      isPhoto: true,
+      label: `FB Tương Tác ${opts.channel}`,
+    });
+  }
 
   posts.push({
     channel: opts.channel,

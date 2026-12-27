@@ -21,6 +21,7 @@ import {
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
 } from './shopee-utils.mjs';
+import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -72,12 +73,15 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Reel finish lỗi: ${JSON.stringify(finData)}`);
 
   if (firstComment) {
-    try {
-      await fetch(`https://graph.facebook.com/${graphVersion}/${finData.post_id || stData.video_id}/comments`, {
-        method: 'POST',
-        body: new URLSearchParams({ message: firstComment, access_token: token }),
-      });
-    } catch {}
+    await postFbFirstComment({
+      graphVersion,
+      pageId,
+      postId: finData.post_id || '',
+      videoId: stData.video_id,
+      accessToken: token,
+      message: firstComment,
+      label: 'FB Reels Trạm Vietsub',
+    });
   }
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }
