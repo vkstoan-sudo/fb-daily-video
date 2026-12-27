@@ -23,6 +23,7 @@ import {
   sanitizeDisplayText,
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -299,8 +300,27 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
   const accentBar = sceneIdx === totalScenes - 1 ? '#10B981' : '#DC2626';
   const fadeStr =
     sceneIdx === 0
-      ? `fade=t=out:st=${Math.max(0.3, dur - 0.18).toFixed(2)}:d=0.18`
-      : `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.3, dur - 0.18).toFixed(2)}:d=0.18`;
+      ? `fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`
+      : `fade=t=in:st=0:d=0.06,fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`;
+
+  // Phụ đề động nhảy từng cụm từ chuẩn CapCut ngay dưới hộp phân tích (vùng y=1358..1505 hoàn toàn thoáng!)
+  const capFilters = buildSyncedCaptionFilters({
+    narration: scene.narration,
+    fallbackSubtitle: scene.card_title,
+    speechStartSec: 0.14,
+    speechDurationSec: Math.max(0.8, dur - 0.24),
+    totalClipSec: dur,
+    fontPath: extraFont,
+    workDir,
+    prefix: `asc-r${sceneIdx}`,
+    yExpr: '1362',
+    fontSize: 46,
+    highlightColor: '#FACC15',
+    baseColor: '#FFFFFF',
+    boxColor: '#020617@0.86',
+    maxWordsPerChunk: 5,
+    maxCharsPerLine: 22,
+  });
 
   const vf = [
     bgPath
@@ -310,18 +330,19 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
     // Thanh cảnh báo trên cùng
     `drawbox=x=56:y=155:w=968:h=76:color=${accentBar}:t=fill`,
     `drawbox=x=56:y=246:w=968:h=50:color=#0F172A@0.88:t=fill`,
-    // Hộp phân tích chính ở vùng an toàn trung tâm-dưới
-    `drawbox=x=56:y=920:w=968:h=565:color=#0F172A@0.90:t=fill`,
-    `drawbox=x=56:y=920:w=968:h=565:color=${accentBar}@0.90:t=5`,
-    `drawbox=x=56:y=920:w=968:h=12:color=#F59E0B:t=fill`,
+    // Hộp phân tích chính gọn gàng ở vùng trung tâm (y=835..1315) nhường vùng vàng y=1362 cho phụ đề nhảy từng cụm!
+    `drawbox=x=56:y=835:w=968:h=480:color=#0F172A@0.90:t=fill`,
+    `drawbox=x=56:y=835:w=968:h=480:color=${accentBar}@0.90:t=5`,
+    `drawbox=x=56:y=835:w=968:h=12:color=#F59E0B:t=fill`,
     // Thanh nguồn/CTA dưới cùng (trên vùng caption Reels)
-    `drawbox=x=56:y=1530:w=968:h=76:color=#F59E0B:t=fill`,
+    `drawbox=x=56:y=1540:w=968:h=76:color=#F59E0B:t=fill`,
     `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(tagTxt)}':expansion=none:fontcolor=white:fontsize=30:x=(w-text_w)/2:y=176`,
     `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(tacticTxt)}':expansion=none:fontcolor=#FDE047:fontsize=23:x=(w-text_w)/2:y=258`,
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(titleTxt)}':expansion=none:fontcolor=#FACC15:fontsize=46:line_spacing=12:x=(w-text_w)/2:y=975`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b1Txt)}':expansion=none:fontcolor=white:fontsize=36:line_spacing=14:x=104:y=1140`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b2Txt)}':expansion=none:fontcolor=#CBD5E1:fontsize=36:line_spacing=14:x=104:y=1295`,
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(srcTxt)}':expansion=none:fontcolor=#0F172A:fontsize=24:x=(w-text_w)/2:y=1554`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(titleTxt)}':expansion=none:fontcolor=#FACC15:fontsize=44:line_spacing=10:x=(w-text_w)/2:y=882`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b1Txt)}':expansion=none:fontcolor=white:fontsize=34:line_spacing=12:x=104:y=1025`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b2Txt)}':expansion=none:fontcolor=#CBD5E1:fontsize=34:line_spacing=12:x=104:y=1162`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(srcTxt)}':expansion=none:fontcolor=#0F172A:fontsize=24:x=(w-text_w)/2:y=1564`,
+    ...capFilters,
     fadeStr,
   ].join(',');
 
@@ -478,11 +499,11 @@ function renderChapterFrame16x9({ caseData, chapter, idxNum, totalChapters, dayD
   runFfmpeg([...inputs, '-filter_complex', filters.join(';'), '-map', `[${finalNode}]`, '-frames:v', '1', '-y', outPng], `bc-chap-${idxNum}`);
 }
 
-function mixWithAutoDuckBgm({ rawMp4, bgmFile, bgmVol, progressColor, addProgressBar, outMp4 }) {
+function mixWithAutoDuckBgm({ rawMp4, bgmFile, bgmVol, progressColor, addProgressBar, barHeight = 16, outMp4 }) {
   const totalDur = getAudioDurationSec(rawMp4);
   const hasBgm = bgmFile && fs.existsSync(bgmFile);
   const vFilter = addProgressBar
-    ? `[0:v]drawbox=x=0:y=0:w=iw:h=16:color=white@0.25:t=fill,drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=${progressColor}@0.98:t=fill[vout]`
+    ? `[0:v]drawbox=x=0:y=0:w=iw:h=${barHeight}:color=white@0.25:t=fill,drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=${barHeight}:color=${progressColor}@0.98:t=fill[vout]`
     : '';
 
   if (hasBgm) {
@@ -546,7 +567,7 @@ async function main() {
       rate,
       pace: sc.pace || (i === 0 ? 'hook' : 'emphatic'),
       sfxName: sc.sfx || (i === 0 ? 'stinger' : i === reelScenes.length - 1 ? 'ding' : 'whoosh'),
-      pauseAfter: 0.42,
+      pauseAfter: 0.16,
       workDir,
       prefix: `reel${i}`,
       outWav: wavPath,
@@ -668,11 +689,29 @@ async function main() {
       outWav: chWav,
     });
     const chMp4 = path.join(workDir, `bc-ch${i}.mp4`);
+    // Đèn sáng dẫn ý (Card 1 -> Card 2 -> Card 3) + Sóng âm thanh phát thanh trực tiếp + Thanh tiến độ mượt!
+    const t1 = (chDur * 0.33).toFixed(2);
+    const t2 = (chDur * 0.66).toFixed(2);
+    const waveColor = i === chapters.length - 1 ? '#10B981|#FACC15' : '#FACC15|#EF4444';
+    const chFc = [
+      `[0:v]` +
+        `drawbox=x=602:y=254:w=10:h=120:color=#FACC15:t=fill:enable='between(t,0,${t1})',` +
+        `drawbox=x=602:y=254:w=616:h=120:color=#FACC15@0.90:t=4:enable='between(t,0,${t1})',` +
+        `drawbox=x=602:y=394:w=10:h=120:color=#FACC15:t=fill:enable='between(t,${t1},${t2})',` +
+        `drawbox=x=602:y=394:w=616:h=120:color=#FACC15@0.90:t=4:enable='between(t,${t1},${t2})',` +
+        `drawbox=x=602:y=534:w=10:h=120:color=#FACC15:t=fill:enable='gte(t,${t2})',` +
+        `drawbox=x=602:y=534:w=616:h=120:color=#FACC15@0.90:t=4:enable='gte(t,${t2})',` +
+        `drawbox=x=42:y=502:w=500:h=44:color=#020617@0.78:t=fill[vbase]`,
+      `[1:a]volume=2.4,showwaves=s=476x34:mode=cline:scale=sqrt:draw=full:rate=15:colors=${waveColor},format=rgba[wave]`,
+      `[vbase][wave]overlay=x=54:y=507[vout]`,
+    ].join(';');
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '15', '-t', chDur.toFixed(2), '-i', chPng,
         '-i', chWav,
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
+        '-filter_complex', chFc,
+        '-map', '[vout]', '-map', '1:a',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
         '-c:a', 'aac', '-b:a', '160k', '-shortest',
         chMp4,
       ],
@@ -728,7 +767,8 @@ async function main() {
     bgmFile,
     bgmVol,
     progressColor: contentConfig.progress_color || '0xF59E0B',
-    addProgressBar: false,
+    addProgressBar: true,
+    barHeight: 8,
     outMp4: finalBc,
   });
 

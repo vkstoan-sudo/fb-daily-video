@@ -23,6 +23,7 @@ import {
   sanitizeDisplayText,
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -302,40 +303,40 @@ function renderReelSceneImage({ match, scene, sceneIdx, totalScenes, predictedSc
     hasStadium
       ? '[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=6:2,eq=brightness=-0.16:contrast=1.14[bg]'
       : '[0:v]copy[bg]',
-    // Thanh màu 2 đội đối đầu phía trên + khung thông số chuyên sâu phía dưới
+    // Thanh màu 2 đội đối đầu phía trên + khung thông số chuyên sâu gọn gàng (y=835..1315) chừa vùng vàng y=1355 cho phụ đề nhảy từng cụm!
     `[bg]drawbox=x=0:y=0:w=1080:h=1920:color=#020617@0.46:t=fill,` +
-      `drawbox=x=0:y=320:w=540:h=460:color=${match.home.color}@0.38:t=fill,` +
-      `drawbox=x=540:y=320:w=540:h=460:color=${match.away.color}@0.38:t=fill,` +
-      `drawbox=x=60:y=160:w=960:h=76:color=#10B981:t=fill,` +
-      `drawbox=x=60:y=860:w=960:h=560:color=#0F172A@0.90:t=fill,` +
-      `drawbox=x=60:y=860:w=960:h=560:color=#10B981@0.85:t=5,` +
-      `drawbox=x=60:y=860:w=960:h=10:color=#10B981:t=fill[panel]`,
+      `drawbox=x=0:y=315:w=540:h=455:color=${match.home.color}@0.38:t=fill,` +
+      `drawbox=x=540:y=315:w=540:h=455:color=${match.away.color}@0.38:t=fill,` +
+      `drawbox=x=60:y=155:w=960:h=76:color=#10B981:t=fill,` +
+      `drawbox=x=60:y=835:w=960:h=480:color=#0F172A@0.90:t=fill,` +
+      `drawbox=x=60:y=835:w=960:h=480:color=#10B981@0.85:t=5,` +
+      `drawbox=x=60:y=835:w=960:h=10:color=#10B981:t=fill[panel]`,
   ];
 
   let cur = 'panel';
   let textOps = [
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(tagTxt)}':expansion=none:fontcolor=#022C22:fontsize=30:x=(w-text_w)/2:y=181`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(kickTxt)}':expansion=none:fontcolor=#E2E8F0:fontsize=26:x=(w-text_w)/2:y=260`,
-    `drawtext=fontfile='${esc(extraFont)}':text='VS':expansion=none:fontcolor=#FACC15:fontsize=76:x=(w-text_w)/2:y=465`,
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hNameTxt)}':expansion=none:fontcolor=white:fontsize=34:x=270-(text_w/2):y=635`,
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(aNameTxt)}':expansion=none:fontcolor=white:fontsize=34:x=810-(text_w/2):y=635`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(hFormTxt)}':expansion=none:fontcolor=#6EE7B7:fontsize=24:x=270-(text_w/2):y=692`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(aFormTxt)}':expansion=none:fontcolor=#6EE7B7:fontsize=24:x=810-(text_w/2):y=692`,
-    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(cardTitleTxt)}':expansion=none:fontcolor=#FACC15:fontsize=46:line_spacing=12:x=(w-text_w)/2:y=920`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b1Txt)}':expansion=none:fontcolor=white:fontsize=36:line_spacing=14:x=110:y=1075`,
-    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b2Txt)}':expansion=none:fontcolor=#CBD5E1:fontsize=36:line_spacing=14:x=110:y=1225`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(tagTxt)}':expansion=none:fontcolor=#022C22:fontsize=30:x=(w-text_w)/2:y=176`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(kickTxt)}':expansion=none:fontcolor=#E2E8F0:fontsize=26:x=(w-text_w)/2:y=255`,
+    `drawtext=fontfile='${esc(extraFont)}':text='VS':expansion=none:fontcolor=#FACC15:fontsize=76:x=(w-text_w)/2:y=460`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hNameTxt)}':expansion=none:fontcolor=white:fontsize=34:x=270-(text_w/2):y=630`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(aNameTxt)}':expansion=none:fontcolor=white:fontsize=34:x=810-(text_w/2):y=630`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(hFormTxt)}':expansion=none:fontcolor=#6EE7B7:fontsize=24:x=270-(text_w/2):y=688`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(aFormTxt)}':expansion=none:fontcolor=#6EE7B7:fontsize=24:x=810-(text_w/2):y=688`,
+    `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(cardTitleTxt)}':expansion=none:fontcolor=#FACC15:fontsize=44:line_spacing=10:x=(w-text_w)/2:y=882`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b1Txt)}':expansion=none:fontcolor=white:fontsize=34:line_spacing=12:x=110:y=1025`,
+    `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b2Txt)}':expansion=none:fontcolor=#CBD5E1:fontsize=34:line_spacing=12:x=110:y=1162`,
   ];
 
-  // Cảnh cuối hiển thị nổi bật hộp Dự đoán tỷ số + CTA Thích & Bình luận
+  // Cảnh cuối hiển thị nổi bật hộp Dự đoán tỷ số + CTA Thích & Bình luận dưới vùng phụ đề động
   if (sceneIdx === totalScenes - 1) {
     filters.push(
-      `[${cur}]drawbox=x=180:y=1470:w=720:h=105:color=#FACC15:t=fill,` +
-        `drawbox=x=60:y=1615:w=960:h=86:color=#10B981:t=fill[panel2]`
+      `[${cur}]drawbox=x=180:y=1515:w=720:h=92:color=#FACC15:t=fill,` +
+        `drawbox=x=60:y=1625:w=960:h=78:color=#10B981:t=fill[panel2]`
     );
     cur = 'panel2';
     textOps.push(
-      `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(scoreTxt)}':expansion=none:fontcolor=#0F172A:fontsize=52:x=(w-text_w)/2:y=1494`,
-      `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(ctaTxt)}':expansion=none:fontcolor=#022C22:fontsize=30:x=(w-text_w)/2:y=1642`
+      `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(scoreTxt)}':expansion=none:fontcolor=#0F172A:fontsize=48:x=(w-text_w)/2:y=1534`,
+      `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(ctaTxt)}':expansion=none:fontcolor=#022C22:fontsize=29:x=(w-text_w)/2:y=1648`
     );
   }
 
@@ -519,11 +520,11 @@ function renderBroadcastIntroBoard({ football, dayDir, workDir, outPng }) {
   );
 }
 
-function mixWithAutoDuckBgm({ rawMp4, bgmFile, bgmVol, progressColor, addProgressBar, outMp4 }) {
+function mixWithAutoDuckBgm({ rawMp4, bgmFile, bgmVol, progressColor, addProgressBar, barHeight = 16, outMp4 }) {
   const totalDur = getAudioDurationSec(rawMp4);
   const hasBgm = bgmFile && fs.existsSync(bgmFile);
   const vFilter = addProgressBar
-    ? `[0:v]drawbox=x=0:y=0:w=iw:h=16:color=white@0.25:t=fill,drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=16:color=${progressColor}@0.98:t=fill[vout]`
+    ? `[0:v]drawbox=x=0:y=0:w=iw:h=${barHeight}:color=white@0.25:t=fill,drawbox=x=0:y=0:w='iw*min(1,t/${totalDur.toFixed(3)})':h=${barHeight}:color=${progressColor}@0.98:t=fill[vout]`
     : '';
 
   if (hasBgm) {
@@ -588,7 +589,7 @@ async function main() {
       voice,
       rate,
       sfxName: sc.sfx || (i === 0 ? 'whistle' : i === reelScenes.length - 1 ? 'crowd-roar' : 'whoosh'),
-      pauseAfter: 0.42,
+      pauseAfter: 0.16,
       workDir,
       prefix: `reel${i}`,
       outWav: wavPath,
@@ -605,17 +606,36 @@ async function main() {
       outPng: framePng,
     });
     const clipMp4 = path.join(workDir, `reel-c${i}.mp4`);
-    // Cảnh 1 không fade-in từ đen để ảnh bìa lưới Reels sáng rực 2 logo CLB!
+    // Cảnh 1 không fade-in từ đen để ảnh bìa lưới Reels sáng rực 2 logo CLB + phụ đề nhảy từng cụm chuẩn CapCut!
+    const extraFont = resolveDedicatedVietnameseFont('extrabold');
+    const capFilters = buildSyncedCaptionFilters({
+      narration: sc.narration,
+      fallbackSubtitle: sc.card_title,
+      speechStartSec: 0.14,
+      speechDurationSec: Math.max(0.8, dur - 0.24),
+      totalClipSec: dur,
+      fontPath: extraFont,
+      workDir,
+      prefix: `fb-r${i}`,
+      yExpr: '1355',
+      fontSize: 46,
+      highlightColor: '#FACC15',
+      baseColor: '#FFFFFF',
+      boxColor: '#020617@0.86',
+      maxWordsPerChunk: 5,
+      maxCharsPerLine: 22,
+    });
     const fadeStr =
       i === 0
-        ? `fade=t=out:st=${Math.max(0.3, dur - 0.18).toFixed(2)}:d=0.18`
-        : `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.3, dur - 0.18).toFixed(2)}:d=0.18`;
+        ? `fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`
+        : `fade=t=in:st=0:d=0.06,fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`;
+    const reelVf = [...capFilters, fadeStr].join(',');
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '24', '-t', dur.toFixed(2), '-i', framePng,
         '-i', wavPath,
-        '-vf', fadeStr,
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', '24',
+        '-vf', reelVf,
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', '24',
         '-c:a', 'aac', '-b:a', '160k', '-shortest',
         clipMp4,
       ],
@@ -729,11 +749,25 @@ async function main() {
       outWav: mWav,
     });
     const mMp4 = path.join(workDir, `bc-m${i}.mp4`);
+    // Đèn sáng dẫn ý chiến thuật 1 -> 2 -> 3 + Sóng âm thanh BLV trực tiếp trong khung trái!
+    const t1 = (mDur * 0.33).toFixed(2);
+    const t2 = (mDur * 0.66).toFixed(2);
+    const mFc = [
+      `[0:v]` +
+        `drawbox=x=598:y=258:w=10:h=105:color=#FACC15:t=fill:enable='between(t,0,${t1})',` +
+        `drawbox=x=598:y=388:w=10:h=105:color=#FACC15:t=fill:enable='between(t,${t1},${t2})',` +
+        `drawbox=x=598:y=518:w=10:h=105:color=#FACC15:t=fill:enable='gte(t,${t2})',` +
+        `drawbox=x=56:y=504:w=480:h=46:color=#020617@0.72:t=fill[vbase]`,
+      `[1:a]volume=2.4,showwaves=s=456x36:mode=cline:scale=sqrt:draw=full:rate=15:colors=#10B981|#FACC15,format=rgba[wave]`,
+      `[vbase][wave]overlay=x=68:y=509[vout]`,
+    ].join(';');
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '15', '-t', mDur.toFixed(2), '-i', mPng,
         '-i', mWav,
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
+        '-filter_complex', mFc,
+        '-map', '[vout]', '-map', '1:a',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
         '-c:a', 'aac', '-b:a', '160k', '-shortest',
         mMp4,
       ],
@@ -781,7 +815,7 @@ async function main() {
     runFfmpeg(['-y', '-i', rawBc, '-t', String(MAX_UNVERIFIED_YT_SEC), '-c', 'copy', safeRawBc], 'bc-cap-14m');
   }
   const finalBc = path.join(dayDir, 'broadcast.mp4');
-  mixWithAutoDuckBgm({ rawMp4: safeRawBc, bgmFile, bgmVol, progressColor: '0x10B981', addProgressBar: false, outMp4: finalBc });
+  mixWithAutoDuckBgm({ rawMp4: safeRawBc, bgmFile, bgmVol, progressColor: '0x10B981', addProgressBar: true, barHeight: 8, outMp4: finalBc });
 
   console.log('🧹 [4/4] Đang dọn tệp tạm...');
 

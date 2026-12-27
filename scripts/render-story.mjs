@@ -437,13 +437,24 @@ async function buildStoryVideo() {
       ? ['-loop', '1', '-framerate', '15', '-t', chDur.toFixed(2), '-i', imgFull]
       : ['-f', 'lavfi', '-i', `color=c=#09090B:s=1280x720:r=15:d=${chDur.toFixed(2)}`];
 
+    // Sóng âm thanh phát thanh trực tiếp chuẩn Radio Đêm Khuya (cột phải bảng chân trang) + thanh tiến độ hồi
+    const segFc = [
+      `[0:v]${vfParts.join(',')},` +
+        `drawbox=x=0:y=0:w=iw:h=6:color=white@0.18:t=fill,` +
+        `drawbox=x=0:y=0:w='iw*min(1,t/${chDur.toFixed(3)})':h=6:color=${themeAccent}@0.95:t=fill[vbase]`,
+      `[1:a]volume=2.4,showwaves=s=380x44:mode=cline:scale=sqrt:draw=full:rate=15:colors=${themeAccent}|${themeTitleColor},format=rgba[wave]`,
+      `[vbase][wave]overlay=x=860:y=642[vout]`,
+    ].join(';');
+
     runFfmpeg(
       [
         '-y',
         ...inputArgs,
         '-i', masteredAudioWav,
-        '-vf', vfParts.join(','),
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '24',
+        '-filter_complex', segFc,
+        '-map', '[vout]',
+        '-map', '1:a',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24',
         '-pix_fmt', 'yuv420p', '-r', '15',
         '-c:a', 'aac', '-b:a', '160k',
         '-shortest',

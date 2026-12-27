@@ -124,8 +124,8 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
         "scene_tag": "CẢNH BÁO KHẨN",
         "card_title": "Tiêu đề cảnh 1 cực ngắn (tối đa 7 từ)",
         "card_bullets": ["Ý ngắn 1 (tối đa 8 từ)", "Ý ngắn 2 (tối đa 8 từ)"],
-        "narration": "Hook mở đầu cực mạnh từ vụ án thật khiến người xem dừng lướt ngay (24-34 từ)",
-        "stock_keywords": "cybercrime smartphone warning dark",
+        "narration": "TUYỆT ĐỐI CẤM mở đầu bằng 'Thưa quý vị' hay chào hỏi! Tung thẳng cú sốc có con số thiệt hại thật trong 3 giây đầu + gài 1 câu mở vòng lặp (ví dụ: '...nhưng cái bẫy ở bước 3 mới là thứ rút sạch tiền chỉ sau 30 giây!') (22-30 từ)",
+        "stock_keywords": "smartphone warning dark",
         "sfx": "stinger",
         "pace": "hook"
       },
@@ -171,7 +171,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
     "title": "BÓC TÁCH LỪA ĐẢO: Tiêu đề điều tra chuyên sâu giàu từ khóa YouTube (dưới 92 ký tự)",
     "description": "Mô tả chi tiết chuẩn SEO YouTube & Facebook Video dài (tóm tắt vụ án có thật + các phần phân tích + 3 KHÔNG 3 PHẢI + hướng dẫn báo án 113 & canhbao.ncsc.gov.vn + nguồn báo chí + hashtags)",
     "first_comment": "Câu hỏi kéo bình luận sâu dưới video dài: mời mọi người chia sẻ chiêu trò lừa đảo họ từng gặp để cộng đồng cùng cảnh giác",
-    "intro_narration": "Lời mở đầu bản tin điều tra 18:30 đanh thép, giới thiệu vụ án có thật hôm nay, mức độ nguy hiểm và những gì khán giả sẽ học được để bảo vệ cả gia đình (75-95 từ)",
+    "intro_narration": "TUYỆT ĐỐI KHÔNG mở đầu sáo rỗng bằng 'Kính chào quý vị...'. Vào thẳng khoảnh khắc kịch tính nhất của vụ án có thật (con số thiệt hại + tình huống bất ngờ) để giữ chân trong 15 giây đầu, rồi cài Open Loop hẹn bóc trần đòn tâm lý ở Phần 4 & quy tắc cứu tiền 15 phút vàng ở Phần 5 (75-95 từ)",
     "chapters": [
       {
         "chapter_index": 0,

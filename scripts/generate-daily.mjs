@@ -86,15 +86,15 @@ ${extraRulesBlock}
 Các chủ đề ĐÃ ĐĂNG trước đây (tuyệt đối KHÔNG lặp lại ý tưởng):
 ${recentList}
 
-QUY TẮC BẮT BUỘC:
-1. Cảnh 1 (Hook 3 giây đầu): TUYỆT ĐỐI KHÔNG chào hỏi dài dòng. Vào thẳng câu gây tò mò/tranh luận/chạm cảm xúc (10-14 từ tiếng Việt).
-2. Cảnh 2 đến Cảnh ${sceneCount - 1}: Giá trị cốt lõi cụ thể, thực chiến, ngắn gọn 14-19 từ/cảnh.
-3. Cảnh ${sceneCount}: Câu hỏi kéo bình luận + lời kêu gọi bấm Thích/Thả tim thật tự nhiên (ví dụ: "Nếu thấy hữu ích bấm Thích lưu lại ngay!" hoặc "Đồng quan điểm thì thả tim nhé!") + nhắc Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
+QUY TẮC BẮT BUỘC (HỌC TỪ KÊNH TRIỆU VIEW VIỆT NAM):
+1. Cảnh 1 (Hook 3 GIÂY VÀNG — SỐNG CÒN): TUYỆT ĐỐI CẤM chào hỏi ("Xin chào...", "Hôm nay mình sẽ...", "Các bạn ơi..."). Áp dụng kỹ thuật ĐẢO NGƯỢC KỊCH BẢN (đưa kết quả/sai lầm đắt giá/con số gây sốc lên ngay câu đầu tiên, 10-15 từ tiếng Việt cực gọn, sắc như dao cắt) + gài 1 VÒNG LẶP MỞ (Open Loop) khiến người xem phải xem tới cảnh cuối (ví dụ: "...và điều số 3 cuối video mới là thứ ai cũng bỏ sót!").
+2. Cảnh 2 đến Cảnh ${sceneCount - 1}: Giá trị cốt lõi thực chiến, câu ngắn gãy gọn dễ đọc thành tiếng (14-20 từ/cảnh), mỗi cảnh 1 ý đắt giá có con số/ví dụ cụ thể (tạo cảm giác đổi ý liên tục mỗi 3-5 giây).
+3. Cảnh ${sceneCount}: Giải đáp trọn vẹn vòng lặp mở + Câu hỏi kéo bình luận dạng Chọn 1 hay 2 cực dễ trả lời + kêu gọi bấm Thích/Lưu tự nhiên + nhắc Follow đón tập **${seriesPrefix} ${nextEpTag}** lúc **${nextSlotText}**.
 4. Mỗi cảnh phải có:
    - "image_prompt": mô tả hình ảnh sinh động bằng tiếng Anh khớp phong cách kênh, KHÔNG có chữ trong ảnh.
-   - "stock_keywords": 2-4 từ khóa tiếng Anh CỤ THỂ, SÁT ĐÚNG NỘI DUNG CẢNH ĐÓ để tìm ảnh thật chính xác ngữ cảnh (ví dụ cho kênh VF3: "VinFast VF 3", "electric car charging station", "car interior dashboard"; cho ẩm thực: "braised pork belly", "fried tofu tomato"; cho Phật giáo: "buddhist temple lotus"; cho Luật: "courtroom gavel law"; cho Mẹo AI: "person working laptop").
+   - "stock_keywords": 2-3 từ khóa tiếng Anh CỤ THỂ, SÁT ĐÚNG NỘI DUNG CẢNH ĐÓ để tìm ảnh thật chính xác ngữ cảnh (ví dụ cho kênh VF3: "VinFast VF 3", "electric car charging station", "car interior dashboard"; cho ẩm thực: "braised pork belly", "fried tofu tomato"; cho Phật giáo: "buddhist temple lotus"; cho Luật: "courtroom gavel law"; cho Mẹo AI: "person working laptop").
    - "pace": nhịp đọc phù hợp cảnh này: "hook" (dứt khoát cuốn hút), "normal" (trôi chảy tự nhiên), "emphatic" (chậm nhấn trọng tâm), hoặc "calm" (trầm lắng sâu sắc).
-   - "pause_after": số giây ngắt hơi cuối cảnh (từ 0.25 đến 0.65 để chuyển nhịp mượt mà).
+   - "pause_after": số giây ngắt hơi cuối cảnh gọn gàng (từ 0.16 đến 0.35 để nhịp video chặt chẽ, không bị khoảng lặng chết khiến người xem lướt qua).
    - "sfx": hiệu ứng âm thanh đầu cảnh khớp phong cách kênh: "whoosh" (lướt chuyển cảnh), "pop" (nhấn mẹo/số liệu), "ding" (kết luận/CTA), "gavel" (tranh luận/pháp luật), "zen-chime" (Phật giáo/tĩnh tâm), "ev-chime" (xe điện/VF3), hoặc "none".
 
 Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
@@ -104,7 +104,7 @@ Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
   "badge_title": "${seriesPrefix} ${epTag}",
   "caption": "Caption đăng Facebook Reels & YouTube Shorts cuốn hút bằng tiếng Việt, có câu hỏi kéo bình luận, CTA Follow tập ${nextEpTag} và hashtags mặc định",
   "first_comment": "1 bình luận mở đầu dạng Bình chọn 1 vs 2 hoặc Điểm danh thả tim cực dễ trả lời (1-2 câu tiếng Việt, ví dụ: 'Bạn chọn cách 1 hay cách 2? Bấm Thích nếu chọn 1, bình luận số 2 bên dưới để cùng trao đổi nhé!') để nhân đôi lượt thích & bình luận dưới bài Facebook Reels",
-  "cta_banner": "Dòng kêu gọi Thích & Lưu siêu ngắn trên thanh nổi ở cảnh cuối (tối đa 7 từ tiếng Việt, KHÔNG emoji, ví dụ: 'THÍCH & LƯU NGAY | BÌNH LUẬN BÊN DƯỚI')",
+  "cta_banner": "Dòng kêu gọi Thích & Lưu siêu ngắn trên thanh nổi ở cảnh cuối (tối đa 7 từ tiếng Việt CÓ DẤU ĐẦY ĐỦ 100%, KHÔNG viết không dấu, KHÔNG emoji, ví dụ: 'THÍCH & LƯU NGAY | BÌNH LUẬN BÊN DƯỚI')",
   "threads_post": "1 bài đăng thảo luận tự nhiên chuẩn Threads (tối đa 360 ký tự tiếng Việt): 1 câu mở đầu gây chú ý/tranh luận + 2 ý ngắn gọn + 1 câu hỏi mở kêu gọi mọi người trả lời (không gắn link, script sẽ tự gắn link video)",
   "scenes": [
     {

@@ -24,6 +24,7 @@ import {
   sanitizeDisplayText,
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -338,28 +339,33 @@ function getMediaDuration(mediaPath) {
   return duration;
 }
 
-// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + phụ đề tiếng Việt + giọng đọc
+// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
 function renderSceneClip({
   sceneIndex,
   channelId,
   imagePath,
   audioPath,
   sfxName,
-  pauseAfterSec = 0.35,
-  subtitleFilePath,
+  pauseAfterSec = 0.18,
+  narration = '',
+  fallbackSubtitle = '',
+  hookHeadlineFilePath = null,
+  workDir,
   headerFilePath,
   ctaFilePath,
+  speechDurationSec,
   durationSec,
   outputClipPath,
   fontPath,
+  extraBoldFontPath,
   badgeBg = '0xFACC15',
   badgeText = '0x0F172A',
 }) {
   const fps = 30;
   const totalFrames = Math.max(30, Math.ceil(durationSec * fps));
   const escapedFont = escapeFilterPath(fontPath);
-  const escapedSubFile = escapeFilterPath(subtitleFilePath);
   const escapedHeaderFile = headerFilePath ? escapeFilterPath(headerFilePath) : null;
+  const escapedHookFile = hookHeadlineFilePath ? escapeFilterPath(hookHeadlineFilePath) : null;
   const escapedCtaFile = ctaFilePath ? escapeFilterPath(ctaFilePath) : null;
   const hasImage = imagePath && fs.existsSync(imagePath);
 
@@ -373,13 +379,13 @@ function renderSceneClip({
     let zpExpr;
     if (motionMode === 0) {
       // Cảnh 1, 5: Zoom-in mượt vào trung tâm
-      zpExpr = `z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
+      zpExpr = `z='min(zoom+0.0009,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
     } else if (motionMode === 1) {
       // Cảnh 2: Pan nhẹ từ trái sang phải giữ góc nhìn rộng 1.09x
       zpExpr = `z='1.09':x='(iw-iw/zoom)*on/${totalFrames}':y='ih/2-(ih/zoom/2)'`;
     } else if (motionMode === 2) {
-      // Cảnh 3: Zoom-out điện ảnh từ 1.12x về 1.01x
-      zpExpr = `z='max(1.12-0.0007*on,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
+      // Cảnh 3: Zoom-out điện ảnh từ 1.13x về 1.01x
+      zpExpr = `z='max(1.13-0.0008*on,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
     } else {
       // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
       zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
@@ -399,11 +405,11 @@ function renderSceneClip({
 
   inputs.push('-i', audioPath);
 
-  // Lớp phủ nhẹ để ảnh nền luôn sáng rõ, sắc nét trong khi vẫn nổi bật phụ đề trắng
+  // Lớp phủ nhẹ giúp ảnh nền sáng rõ trong khi phụ đề động chuẩn CapCut bật nổi bật ở vùng an toàn trung tâm-dưới
   let currentLabel = 'bg';
   filters.push(
-    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.08:t=fill,` +
-      `drawbox=x=0:y=ih*0.60:w=iw:h=ih*0.24:color=black@0.32:t=fill[vdim]`
+    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.10:t=fill,` +
+      `drawbox=x=0:y=ih*0.58:w=iw:h=ih*0.26:color=black@0.28:t=fill[vdim]`
   );
   currentLabel = 'vdim';
 
@@ -411,27 +417,63 @@ function renderSceneClip({
   if (escapedHeaderFile) {
     filters.push(
       `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedHeaderFile}':expansion=none:` +
-        `fontcolor=${badgeText}:fontsize=46:line_spacing=10:` +
-        `x=(w-text_w)/2:y=165:` +
-        `box=1:boxcolor=${badgeBg}@0.96:boxborderw=22[vhead]`
+        `fontcolor=${badgeText}:fontsize=44:line_spacing=10:` +
+        `x=(w-text_w)/2:y=160:` +
+        `box=1:boxcolor=${badgeBg}@0.96:boxborderw=20[vhead]`
     );
     currentLabel = 'vhead';
   }
 
-  // Phụ đề chính tiếng Việt to, sắc nét tại vùng an toàn Facebook Reels
-  // Cảnh 1 (sceneIndex === 0) không fade-in từ đen để frame 0 làm ảnh đại diện lưới Reels luôn sáng rõ!
+  // Lớp Hook 3 giây đầu (chỉ ở Cảnh 1): Tiêu đề to đập thẳng vào mắt ngay frame 0 giữ chân người lướt!
+  if (escapedHookFile && sceneIndex === 0) {
+    const escExtra = escapeFilterPath(extraBoldFontPath || fontPath);
+    filters.push(
+      `[${currentLabel}]drawtext=fontfile='${escExtra}':textfile='${escapedHookFile}':expansion=none:` +
+        `fontcolor=#FEF08A:fontsize=54:line_spacing=14:` +
+        `x=(w-text_w)/2:y=290:` +
+        `box=1:boxcolor=#0F172A@0.86:boxborderw=22:borderw=4:bordercolor=black@0.95:` +
+        `enable='between(t,0,${Math.min(durationSec, 3.6).toFixed(2)})'[vhook]`
+    );
+    currentLabel = 'vhook';
+  }
+
+  // Phụ đề động nhảy từng cụm 4-5 từ chuẩn CapCut đồng bộ thời gian thực theo giọng đọc
+  const sfxFile = sfxName ? path.join(SFX_DIR, `${sfxName}.wav`) : '';
+  const hasSfx = Boolean(sfxFile && fs.existsSync(sfxFile));
+  const speechDelaySec = hasSfx ? 0.10 : 0.06;
+
+  const captionFilters = buildSyncedCaptionFilters({
+    narration,
+    fallbackSubtitle,
+    speechStartSec: speechDelaySec,
+    speechDurationSec: speechDurationSec || Math.max(0.8, durationSec - pauseAfterSec - 0.12),
+    totalClipSec: durationSec,
+    fontPath: extraBoldFontPath || fontPath,
+    workDir,
+    prefix: `s${sceneIndex}`,
+    yExpr: 'h*0.63',
+    fontSize: 56,
+    highlightColor: '#FACC15',
+    baseColor: '#FFFFFF',
+    boxColor: 'black@0.78',
+    maxWordsPerChunk: 5,
+    maxCharsPerLine: 20,
+  });
+
+  // Cắt nhịp sắc gọn (0.06s, không chớp đen lâu giữa các cảnh; cảnh 1 frame 0 sáng rõ 100%)
   const fadeFilter =
     sceneIndex === 0
-      ? `fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18`
-      : `fade=t=in:st=0:d=0.18,fade=t=out:st=${Math.max(0.25, durationSec - 0.18).toFixed(2)}:d=0.18`;
+      ? `fade=t=out:st=${Math.max(0.25, durationSec - 0.06).toFixed(2)}:d=0.06`
+      : `fade=t=in:st=0:d=0.06,fade=t=out:st=${Math.max(0.25, durationSec - 0.06).toFixed(2)}:d=0.06`;
+
   const subOutLabel = escapedCtaFile ? 'vsub' : 'vout';
-  filters.push(
-    `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedSubFile}':expansion=none:` +
-      `fontcolor=white:fontsize=58:line_spacing=18:` +
-      `x=(w-text_w)/2:y=h*0.64:` +
-      `box=1:boxcolor=black@0.75:boxborderw=26:borderw=2:bordercolor=black@0.92` +
-      (escapedCtaFile ? `[${subOutLabel}]` : `,${fadeFilter}[vout]`)
-  );
+  if (captionFilters.length > 0) {
+    filters.push(
+      `[${currentLabel}]${captionFilters.join(',')}${escapedCtaFile ? `[${subOutLabel}]` : `,${fadeFilter}[vout]`}`
+    );
+  } else {
+    filters.push(`[${currentLabel}]${escapedCtaFile ? `copy[${subOutLabel}]` : `${fadeFilter}[vout]`}`);
+  }
 
   // Thanh CTA Thích & Lưu nổi bật ở cảnh cuối để kích thích người xem bấm Thích/Follow tự nhiên
   if (escapedCtaFile) {
@@ -445,25 +487,23 @@ function renderSceneClip({
   }
 
   // Chuẩn hóa nhẹ nhàng giữ trọn độ tự nhiên của giọng Gemini 3.8 (không bóp méo hay tạo vang nhựa)
-  const padSec = Math.max(0.25, Math.min(0.8, Number(pauseAfterSec) || 0.35)).toFixed(2);
+  const padSec = Math.max(0.14, Math.min(0.45, Number(pauseAfterSec) || 0.18)).toFixed(2);
   const voiceEq =
     channelId === 'phat-giao' || channelId === 'ky-uc-8x'
       ? 'highpass=f=65,lowpass=f=11500,equalizer=f=150:t=q:w=1.2:g=1.6,alimiter=limit=0.94'
       : 'highpass=f=70,lowpass=f=12000,equalizer=f=160:t=q:w=1.2:g=1.2,equalizer=f=3000:t=q:w=1.2:g=1.0,alimiter=limit=0.94';
 
-  const sfxFile = sfxName ? path.join(SFX_DIR, `${sfxName}.wav`) : '';
-  const hasSfx = Boolean(sfxFile && fs.existsSync(sfxFile));
   if (hasSfx) {
     const sfxVol = REEL_SFX_VOLUMES[sfxName] || 0.45;
     inputs.push('-i', sfxFile);
     filters.push(
-      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=120|120,apad=pad_dur=${padSec}[v_aud]`,
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=100|100,apad=pad_dur=${padSec}[v_aud]`,
       `[2:a]aresample=44100,aformat=channel_layouts=stereo,volume=${sfxVol}[sfx_aud]`,
       `[v_aud][sfx_aud]amix=inputs=2:duration=first:dropout_transition=1:normalize=0,alimiter=limit=0.94[aout]`
     );
   } else {
     filters.push(
-      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=80|80,apad=pad_dur=${padSec}[aout]`
+      `[1:a]aresample=44100,aformat=channel_layouts=stereo,${voiceEq},adelay=60|60,apad=pad_dur=${padSec}[aout]`
     );
   }
 
@@ -585,6 +625,7 @@ async function main() {
   }
 
   const fontPath = resolveVietnameseFont();
+  const extraBoldFontPath = resolveDedicatedVietnameseFont('extrabold');
   const audioDir = path.join(dayDir, 'audio');
   const textDir = path.join(dayDir, 'text');
   const clipsDir = path.join(dayDir, 'clips');
@@ -613,9 +654,10 @@ async function main() {
     const scenePace = scene.pace || (i === 0 ? 'hook' : i === scenes.length - 1 ? 'emphatic' : 'normal');
     const prosody = resolveSceneProsody(speechRate, scenePace, opts.channel);
     const sceneSfx = resolveSceneSfx(opts.channel, i, scenes.length, scene.sfx);
+    const isCalmChannel = opts.channel === 'phat-giao' || opts.channel === 'ky-uc-8x';
     const pauseAfterSec = Math.max(
-      0.25,
-      Math.min(0.75, Number(scene.pause_after) || (opts.channel === 'phat-giao' || opts.channel === 'ky-uc-8x' ? 0.55 : 0.35))
+      isCalmChannel ? 0.24 : 0.14,
+      Math.min(isCalmChannel ? 0.42 : 0.24, Number(scene.pause_after) || (isCalmChannel ? 0.30 : 0.17))
     );
 
     const ttsResult = await synthesizeNaturalSpeech({
@@ -632,10 +674,16 @@ async function main() {
     );
 
     const audioDur = getMediaDuration(audioPath);
-    const clipDur = audioDur + pauseAfterSec + 0.12;
+    const clipDur = audioDur + pauseAfterSec + 0.10;
 
-    const wrappedSub = wrapVietnameseText(scene.subtitle || scene.narration, 22);
-    fs.writeFileSync(subFilePath, wrappedSub, 'utf8');
+    let hookHeadlineFilePath = null;
+    if (i === 0) {
+      const hookShort = wrapVietnameseText(scene.subtitle || script.topic || '', 19);
+      if (hookShort) {
+        hookHeadlineFilePath = path.join(textDir, 'hook-headline.txt');
+        fs.writeFileSync(hookHeadlineFilePath, hookShort, 'utf8');
+      }
+    }
 
     let resolvedImage = null;
     if (scene.image_path) {
@@ -686,12 +734,17 @@ async function main() {
       audioPath,
       sfxName: sceneSfx,
       pauseAfterSec,
-      subtitleFilePath: subFilePath,
+      narration: scene.narration,
+      fallbackSubtitle: scene.subtitle || '',
+      hookHeadlineFilePath,
+      workDir: textDir,
       headerFilePath,
       ctaFilePath,
+      speechDurationSec: audioDur,
       durationSec: clipDur,
       outputClipPath: clipPath,
       fontPath,
+      extraBoldFontPath,
       badgeBg,
       badgeText,
     });

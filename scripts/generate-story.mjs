@@ -193,13 +193,13 @@ QUY TẮC BẮT BUỘC:
 1. Chia phần này thành ĐÚNG **6 phân đoạn (beats)** liên tiếp. Mỗi beat dài **55–70 từ tiếng Việt** (tổng cả phần **330–400 từ** — KHÔNG được dưới 280 từ).
 2. ${
       isFirst
-        ? `Beat đầu tiên mở đầu bằng lời chào radio ấm áp: "Chào bạn, người bạn cùng thế hệ 8X. Tối nay, mời bạn pha một tách trà nóng, gác lại những bộn bề ngoài kia, để cùng Ký Ức 8X lắng nghe câu chuyện: ${outline.story_name}." (pace: "slow", sfx: "cassette", pause_after: 1.4), rồi từ beat 2 đi thẳng vào mạch tâm sự.`
+        ? `Beat đầu tiên áp dụng kỹ thuật MỞ ĐẦU CHẠM TIM NGAY (Cold Open 15 giây): mở bằng 1 câu hỏi/hình ảnh ký ức 8X cực thấm chạm ngay nỗi lòng tuổi 35-45, sau đó nối gọn lời dẫn: "...Mời bạn pha tách trà nóng cùng Ký Ức 8X lắng nghe câu chuyện: ${outline.story_name}." (pace: "slow", sfx: "cassette", pause_after: 1.2), rồi từ beat 2 đi thẳng vào mạch tâm sự.`
         : 'Beat đầu nối tiếp thật mềm mại từ phần trước, KHÔNG lặp lại lời chào hay tiêu đề phần.'
     }
 3. ${
       isLast
         ? `Beat áp chót gửi gắm một lời chiêm nghiệm ấm lòng cho tuổi 35-45, beat cuối là lời chúc ngủ ngon (pace: "slow", sfx: "piano-chime"): "Số radio ${outline.story_name} xin khép lại tại đây. ${contentConfig.cta} Chúc bạn một đêm thật bình yên."`
-        : 'Beat cuối để lại một câu lắng đọng (pause_after: 1.3, sfx: "piano-chime") chuyển sang phần tiếp theo.'
+        : 'Beat cuối để lại một câu lắng đọng kèm vòng lặp mở (Open Loop) gợi tò mò về ký ức ở phần kế tiếp (pause_after: 1.1, sfx: "piano-chime").'
     }
 4. Văn xuôi thuần túy để đọc thành tiếng: KHÔNG markdown, KHÔNG emoji, KHÔNG chú thích ngoặc vuông. Chèn dấu phẩy và dấu ba chấm tự nhiên.
 5. Chọn nhịp đọc ("pace") và SFX phù hợp (dùng tiết chế 1-2 SFX/phần, còn lại để "none"):
@@ -232,13 +232,13 @@ QUY TẮC BẮT BUỘC:
 1. Chia hồi này thành ĐÚNG **6 đến 7 phân đoạn (beats)** liên tiếp. Mỗi beat dài **50–65 từ tiếng Việt** (tổng cả hồi **320–400 từ** — KHÔNG được viết quá ngắn dưới 280 từ).
 2. ${
     isFirst
-      ? `Beat đầu tiên mở đầu bằng lời dẫn radio đêm khuya thật trầm chậm: "Chào mừng quý vị quay trở lại với Đêm Khuya Kể Chuyện Ma. Đêm nay, xin mời quý vị đeo tai nghe, tắt bớt ánh đèn, để cùng bước vào câu chuyện mang tên: ${outline.story_name}." (pace: "slow", sfx: "bell", pause_after: 1.5), rồi từ beat 2 đi thẳng vào truyện.`
+      ? `Beat đầu tiên áp dụng kỹ thuật MỞ ĐẦU LẠNH GÁY NGAY (Cold Open 15 giây chuẩn kênh kể chuyện triệu view): TUYỆT ĐỐI KHÔNG chào hỏi dài dòng trước! Thả thẳng người nghe vào 1 chi tiết rùng rợn bí ẩn nhất của truyện, sau đó mới hạ giọng giới thiệu ngắn gọn: "...Đó là khởi đầu của câu chuyện ${outline.story_name} trên Đêm Khuya Kể Chuyện Ma." (pace: "slow", sfx: "bell", pause_after: 1.3), rồi beat 2 đi thẳng vào mạch truyện.`
       : 'Beat đầu nối tiếp mạch truyện thật tự nhiên từ hồi trước, KHÔNG lặp lại tiêu đề hồi hay lời chào.'
   }
 3. ${
     isLast
       ? `Beat áp chót khép lại trọn vẹn câu chuyện với cú ngoặt lạnh gáy, beat cuối là lời chào đêm khuya ngắn (pace: "slow", sfx: "bell"): "Câu chuyện ${outline.story_name} đến đây là khép lại. ${contentConfig.cta} Chúc quý vị một đêm an lành."`
-      : 'Beat cuối tạo điểm dừng hồi hộp (pause_after: 1.4, sfx: "stinger") dẫn sang hồi tiếp theo.'
+      : 'Beat cuối tạo điểm dừng hồi hộp kèm vòng lặp mở (Open Loop cliffhanger) khiến người nghe phải nghe tiếp hồi sau (pause_after: 1.2, sfx: "stinger").'
   }
 4. Văn xuôi thuần túy để đọc thành tiếng: KHÔNG dùng ký tự markdown, KHÔNG emoji, KHÔNG chú thích trong ngoặc vuông. Chèn dấu phẩy và dấu ba chấm hợp lý để giọng đọc có nhịp thở tự nhiên.
 5. Chọn đúng nhịp đọc ("pace") và hiệu ứng âm thanh ("sfx") khớp nội dung từng beat (mỗi hồi dùng 2–4 hiệu ứng SFX có chọn lọc, các beat còn lại để "none"):

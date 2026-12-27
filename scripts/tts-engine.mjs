@@ -92,10 +92,11 @@ const PACE_TAGS = {
   reflective: 'softly, reflective, heartfelt',
 };
 
-// Trạng thái theo dõi quota Gemini TTS trong cùng 1 phiên chạy (tránh gọi lặp khi hết RPD)
+// Trạng thái theo dõi quota Gemini TTS theo TỪNG MODEL trong cùng 1 phiên chạy
+// (khi 1 model hết RPD, chỉ tạm tắt riêng model đó và vẫn dùng tiếp 2 model còn lại!)
 const runtimeState = {
-  geminiDisabled: false,
-  geminiConsecutive429: 0,
+  disabledModels: new Set(),
+  model429Count: new Map(),
   lastGeminiCallAt: 0,
   pythonCmdChecked: false,
   pythonEdgeCmd: null,
@@ -219,9 +220,12 @@ function cleanGeminiPcmBuffer(pcmBuf) {
 
 async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey || runtimeState.geminiDisabled || process.env.DISABLE_GEMINI_TTS === '1') {
+  if (!apiKey || process.env.DISABLE_GEMINI_TTS === '1') {
     return null;
   }
+
+  const activeModels = GEMINI_TTS_MODELS.filter((m) => !runtimeState.disabledModels.has(m));
+  if (activeModels.length === 0) return null;
 
   const profile = CHANNEL_VOICE_PROFILES[channelId] || CHANNEL_VOICE_PROFILES['meo-ai'];
   const paceTag = PACE_TAGS[pace] || '';
@@ -231,7 +235,7 @@ async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
   const elapsed = Date.now() - runtimeState.lastGeminiCallAt;
   if (elapsed < 900) await sleep(900 - elapsed);
 
-  for (const model of GEMINI_TTS_MODELS) {
+  for (const model of activeModels) {
     // Gemini 3.x hỗ trợ chuẩn thẻ biểu cảm nội tuyến [...] mà tuyệt đối không đọc thành tiếng;
     // với model 2.5 cũ gửi nguyên văn văn bản sạch để không bao giờ đọc nhầm chỉ dẫn.
     const payloadText = model.includes('gemini-3') ? `${inlineTag} ${text}` : text;
@@ -259,14 +263,15 @@ async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
         });
 
         if (res.status === 429) {
-          runtimeState.geminiConsecutive429++;
+          const hits = (runtimeState.model429Count.get(model) || 0) + 1;
+          runtimeState.model429Count.set(model, hits);
           if (attempt === 1) {
-            await sleep(2500);
+            await sleep(2200);
             continue;
           }
-          if (runtimeState.geminiConsecutive429 >= 4) {
-            runtimeState.geminiDisabled = true;
-            console.warn('  [TTS/Gemini] Tạm chạm hạn mức RPM/RPD, chuyển sang giọng Neural dự phòng cho phần còn lại.');
+          if (hits >= 2) {
+            runtimeState.disabledModels.add(model);
+            console.warn(`  [TTS/Gemini] Model ${model} tạm hết hạn mức, tự chuyển sang model kế tiếp.`);
           }
           break;
         }
@@ -283,7 +288,7 @@ async function tryGeminiNativeTts({ text, channelId, pace, outPath }) {
         const part = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
         if (!part?.data || part.data.length < 1500) break;
 
-        runtimeState.geminiConsecutive429 = 0;
+        runtimeState.model429Count.set(model, 0);
         const rawPcm = Buffer.from(part.data, 'base64');
         const cleanedPcm = cleanGeminiPcmBuffer(rawPcm);
         const pcmPath = `${outPath}.gemini.pcm`;

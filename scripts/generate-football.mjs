@@ -136,7 +136,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
     "scenes": [
       {
         "scene_tag": "TRẬN CẦU TÂM ĐIỂM",
-        "narration": "Lời bình luận tiếng Việt dứt khoát 22-32 từ cho cảnh 1 (mở đầu cặp đấu, giờ đá, tính chất trận đấu)",
+        "narration": "TUYỆT ĐỐI CẤM chào hỏi dài dòng! Mở đầu bằng 1 nghịch lý chiến thuật hoặc câu hỏi kịch tính về cặp đấu + giờ đá VN + cài câu giữ chân chờ dự đoán tỷ số cuối clip (22-30 từ)",
         "card_title": "Tiêu đề ngắn in trên đồ họa (tối đa 7 từ, KHÔNG emoji)",
         "card_bullets": ["Ý ngắn 1 (tối đa 8 từ)", "Ý ngắn 2 (tối đa 8 từ)"],
         "sfx": "whistle"
@@ -175,7 +175,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
     "title": "LỊCH BÓNG ĐÁ & NHẬN ĐỊNH CHUYÊN SÂU ${dateVN}: ${headline.home.shortName} vs ${headline.away.shortName} & Top Trận Đinh",
     "description": "Mô tả chi tiết đăng YouTube Video dài & Facebook Video dài (liệt kê đầy đủ lịch thi đấu giờ VN + phân tích các cặp đấu + CTA bấm Thích & Đăng ký + hashtags)",
     "first_comment": "Câu hỏi kéo bình luận dưới video dài: 'Đêm nay anh em thức xem trận nào? Bấm Thích điểm danh và bình luận tỷ số dự đoán các trận bên dưới nhé!'",
-    "intro_narration": "Lời mở đầu bản tin thể thao 17:00 chuyên nghiệp, điểm qua bầu không khí bóng đá hôm nay và danh sách các cặp đấu tâm điểm (65-85 từ tiếng Việt)",
+    "intro_narration": "TUYỆT ĐỐI KHÔNG mở đầu sáo rỗng 'Chào mừng anh em...'. Tung ngay nghịch lý nóng nhất của trận cầu đinh hôm nay trong 10 giây đầu để hút người xem ở lại, rồi điểm nhanh lịch thi đấu giờ VN các cặp đấu đáng chú ý và hẹn phân tích chuyên sâu từng trận ngay sau đây (65-85 từ tiếng Việt)",
     "match_analyses": [
       {
         "match_index": 0,
