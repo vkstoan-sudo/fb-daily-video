@@ -1,0 +1,44 @@
+name: Tự động đồng bộ deal đa sàn AccessTrade (Lazada / Tiki / Fahasa - Hằng tuần)
+
+on:
+  schedule:
+    # 06:15 sáng Chủ Nhật giờ VN (23:15 UTC Thứ Bảy)
+    - cron: '15 23 * * 6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-accesstrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Đồng bộ sản phẩm & link rút gọn đa sàn từ AccessTrade API v1
+        env:
+          ACCESSTRADE_API_KEY: ${{ secrets.ACCESSTRADE_API_KEY }}
+        run: node scripts/sync-accesstrade-offers.mjs
+
+      - name: Lưu kho link đa sàn mới vào repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/accesstrade-links.json config/gadget-catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(accesstrade): tu dong cap nhat link da san Lazada/Tiki/Fahasa"
+            git pull --rebase origin main
+            git push
+          fi

@@ -16,7 +16,7 @@ import {
   resolveHistoryPath,
   resolveRunKey,
 } from './channel-utils.mjs';
-import { appendShopeeToFirstComment, appendShopeeToYouTubeDesc } from './shopee-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToFirstComment, appendShopeeToYouTubeDesc } from './shopee-utils.mjs';
 import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
@@ -144,14 +144,29 @@ async function main() {
   const dub = JSON.parse(fs.readFileSync(path.join(dayDir, 'dub.json'), 'utf8'));
   const reelPath = path.join(dayDir, 'reel.mp4');
 
-  // Khớp chính xác 1-1 link Shopee Affiliate của đúng sản phẩm đang review!
+  // Khớp chính xác 1-1 link Shopee Affiliate + tự ghép link so giá đa sàn Lazada/Tiki (AccessTrade) nếu có!
+  const fallbackSecondary = resolveShopeeOffer({
+    channelId: opts.channel,
+    title: dub.product?.name || dub.vi_title || '',
+    topic: dub.product?.category || '',
+    text: dub.caption || '',
+  })?.secondary;
+  const secondaryOffer = dub.product?.secondary_url
+    ? {
+        store: dub.product.secondary_store || 'Lazada/Tiki',
+        label: `${dub.product.short_name || dub.product.name} (${dub.product.secondary_store || 'Lazada/Tiki'})`,
+        url: dub.product.secondary_url,
+      }
+    : fallbackSecondary || null;
+
   const exactShopeeOffer = dub.product?.shopee_url
     ? {
         label: `${dub.product.name} (Săn deal chính hãng Shopee)`,
         url: dub.product.shopee_url,
         matchedKeyword: dub.product.id,
+        ...(secondaryOffer ? { secondary: secondaryOffer } : {}),
       }
-    : null;
+    : secondaryOffer;
 
   if (opts.dryRun) {
     console.log(`=== GADGET REVIEW DRY RUN [${runKey}] ===`);

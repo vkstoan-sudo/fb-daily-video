@@ -7,7 +7,10 @@
       "short_name": "Sạc Dự Phòng Trong Suốt 30000mAh",
       "category": "Phụ kiện công nghệ",
       "selling_points": "Thiết kế vỏ trong suốt cực ngầu có màn hình LED báo phần trăm pin, tích hợp sẵn 4 dây sạc nhanh 22.5W đi du lịch không cần mang theo cáp rời",
-      "search_zh": ["透明充电宝测评", "自带线充电宝"],
+      "search_zh": [
+        "透明充电宝测评",
+        "自带线充电宝"
+      ],
       "shopee_url": "https://s.shopee.vn/40jCLvfoPH",
       "commission": "12.5%"
     },
@@ -17,7 +20,10 @@
       "short_name": "Máy Làm Sữa Hạt Tự Động 15 Chế Độ",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Tự xay nấu sữa hạt mịn không cần lọc bã với 15 chế độ nấu cháo súp sinh tố, có chế độ tự vệ sinh cực nhàn cho gia đình bận rộn",
-      "search_zh": ["破壁机测评", "豆浆机好物"],
+      "search_zh": [
+        "破壁机测评",
+        "豆浆机好物"
+      ],
       "shopee_url": "https://s.shopee.vn/6L778XlbbF",
       "commission": "12.5%"
     },
@@ -27,9 +33,14 @@
       "short_name": "Đồng Hồ Thông Minh Nghe Gọi T800",
       "category": "Phụ kiện công nghệ",
       "selling_points": "Màn hình tràn viền sắc nét nghe gọi trực tiếp trên cổ tay, nhận thông báo tin nhắn tức thì, theo dõi bước chân nhịp tim cực tiện khi tập thể dục",
-      "search_zh": ["智能手表测评", "平价智能手表"],
+      "search_zh": [
+        "智能手表测评",
+        "平价智能手表"
+      ],
       "shopee_url": "https://s.shopee.vn/2qXEy1a07Q",
-      "commission": "12.5%"
+      "commission": "12.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/fuTCUpNU"
     },
     {
       "id": "may-say-toc-kaning-2-chieu",
@@ -37,7 +48,10 @@
       "short_name": "Máy Sấy Tóc Nhanh Khô Tặng 3 Đầu",
       "category": "Chăm sóc cá nhân thông minh",
       "selling_points": "Gió mạnh sấy khô tóc siêu nhanh mà không làm khô xơ nhờ chế độ gió nóng lạnh 2 chiều, tặng kèm đủ 3 đầu tạo kiểu tại nhà như salon",
-      "search_zh": ["高速吹风机测评", "吹风机好物"],
+      "search_zh": [
+        "高速吹风机测评",
+        "吹风机好物"
+      ],
       "shopee_url": "https://s.shopee.vn/1D3aj8vz9",
       "commission": "12.5%"
     },
@@ -47,9 +61,14 @@
       "short_name": "Quạt Tích Điện Pin Trâu 4-8 Giờ",
       "category": "Đồ gia dụng thông minh",
       "selling_points": "Cứu cánh mùa hè mất điện và đi cắm trại, chạy êm mát rượi liên tục 4 đến 8 tiếng nhờ pin dung lượng lớn, thiết kế chắc chắn bền bỉ",
-      "search_zh": ["充电风扇测评", "便携桌面风扇"],
+      "search_zh": [
+        "充电风扇测评",
+        "便携桌面风扇"
+      ],
       "shopee_url": "https://s.shopee.vn/W9KBVBd2v",
-      "commission": "10.5%"
+      "commission": "10.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/b1zvb4Q4"
     },
     {
       "id": "ban-ui-hoi-nuoc-samono-2in1",
@@ -57,7 +76,10 @@
       "short_name": "Bàn Ủi Hơi Nước Cầm Tay 2in1",
       "category": "Đồ gia dụng thông minh",
       "selling_points": "Làm nóng nhanh trong vài chục giây ủi phẳng áo sơ mi váy vóc cả khi treo đứng lẫn đặt nằm, gọn nhẹ bỏ vali công tác du lịch cực tiện",
-      "search_zh": ["手持挂烫机测评", "蒸汽熨斗好物"],
+      "search_zh": [
+        "手持挂烫机测评",
+        "蒸汽熨斗好物"
+      ],
       "shopee_url": "https://s.shopee.vn/115amRV776",
       "commission": "10.5%"
     },
@@ -67,9 +89,14 @@
       "short_name": "Cốc Giữ Nhiệt Inox 316 Elmich",
       "category": "Đồ văn phòng & tiện ích",
       "selling_points": "Lòng inox 316 chuẩn y tế giữ nóng lạnh nhiều giờ không đọng sương bên ngoài, pha cà phê trà đá mang đi làm cả ngày vẫn mát lạnh",
-      "search_zh": ["保温杯测评", "316不锈钢保温杯"],
+      "search_zh": [
+        "保温杯测评",
+        "316不锈钢保温杯"
+      ],
       "shopee_url": "https://s.shopee.vn/50bjXvcIRs",
-      "commission": "10.5%"
+      "commission": "10.5%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/tKrF9d8h"
     },
     {
       "id": "gia-do-dien-thoai-tu-tinh-goojodoq",
@@ -77,7 +104,10 @@
       "short_name": "Giá Đỡ Điện Thoại Từ Tính Siêu Mỏng",
       "category": "Phụ kiện điện thoại",
       "selling_points": "Hít nam châm chắc chắn xoay dọc ngang xem phim rảnh tay mọi lúc, gập phẳng siêu mỏng kèm khe đựng thẻ ngân hàng cực gọn",
-      "search_zh": ["磁吸手机支架测评", "手机支架好物"],
+      "search_zh": [
+        "磁吸手机支架测评",
+        "手机支架好物"
+      ],
       "shopee_url": "https://s.shopee.vn/7fcUitVp3K",
       "commission": "10.5%"
     },
@@ -87,9 +117,14 @@
       "short_name": "Nồi Lẩu Điện Mini Kèm Xửng Hấp",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Vừa nấu mì ăn lẩu chiên xào vừa hấp đồ ăn phía trên cực tiện cho sinh viên và dân văn phòng, lòng chống dính dễ rửa không bám mùi",
-      "search_zh": ["宿舍电煮锅测评", "多功能电煮锅"],
+      "search_zh": [
+        "宿舍电煮锅测评",
+        "多功能电煮锅"
+      ],
       "shopee_url": "https://s.shopee.vn/6q3NjRRgL3",
-      "commission": "10%"
+      "commission": "10%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/emKzrv6D"
     },
     {
       "id": "may-cao-rau-enchen-mini-ipx7",
@@ -97,7 +132,10 @@
       "short_name": "Máy Cạo Râu Mini Chống Nước IPX7",
       "category": "Chăm sóc cá nhân thông minh",
       "selling_points": "Nhỏ gọn nằm lọt lòng bàn tay dễ bỏ túi đi công tác, 6 lưỡi dao kép cạo sát êm không rát da, chống nước toàn thân rửa thẳng dưới vòi",
-      "search_zh": ["迷你剃须刀测评", "便携电动剃须刀"],
+      "search_zh": [
+        "迷你剃须刀测评",
+        "便携电动剃须刀"
+      ],
       "shopee_url": "https://s.shopee.vn/2LayN3dnsH",
       "commission": "9.5%"
     },
@@ -107,9 +145,14 @@
       "short_name": "Máy Massage Xung Điện Cổ Vai Gáy",
       "category": "Chăm sóc sức khỏe tiện ích",
       "selling_points": "Dán gọn sau gáy hoặc lưng giúp xoa dịu nhức mỏi ngay tại bàn làm việc, nhiều chế độ xung điện nhẹ nhàng êm ái, sạc USB tiện lợi",
-      "search_zh": ["颈椎按摩仪测评", "便携按摩贴"],
+      "search_zh": [
+        "颈椎按摩仪测评",
+        "便携按摩贴"
+      ],
       "shopee_url": "https://s.shopee.vn/7fcUigSH44",
-      "commission": "9.5%"
+      "commission": "9.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/aTSZ9MYh"
     },
     {
       "id": "noi-chien-khong-dau-celasin-inox",
@@ -117,7 +160,10 @@
       "short_name": "Nồi Chiên Không Dầu Lòng Inox 360",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Chiên nướng giòn rụm giảm tối đa dầu mỡ với luồng khí nóng tuần hoàn 360 độ, lòng inox an toàn dễ lau chùi không lo bong chống dính",
-      "search_zh": ["空气炸锅测评", "空气炸锅美食"],
+      "search_zh": [
+        "空气炸锅测评",
+        "空气炸锅美食"
+      ],
       "shopee_url": "https://s.shopee.vn/20y7yMc0N3",
       "commission": "8.5%"
     },
@@ -127,7 +173,10 @@
       "short_name": "Đèn Bắt Muỗi LED Tím Hút Tự Động",
       "category": "Đồ gia dụng thông minh",
       "selling_points": "Thu hút muỗi bằng ánh sáng tím dịu nhẹ rồi hút gọn không dùng hóa chất độc hại, chạy êm ru bảo vệ giấc ngủ cho nhà có trẻ nhỏ",
-      "search_zh": ["灭蚊灯测评", "家用灭蚊神器"],
+      "search_zh": [
+        "灭蚊灯测评",
+        "家用灭蚊神器"
+      ],
       "shopee_url": "https://s.shopee.vn/30qfALz5NA",
       "commission": "7.5%"
     },
@@ -137,7 +186,10 @@
       "short_name": "Combo 5 Hộp Sắp Xếp Cánh Tủ Lạnh",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Biến ngăn cánh cửa tủ lạnh bừa bộn thành gọn gàng ngăn nắp trong tích tắc, trong suốt dễ nhìn thấy đồ, tiết kiệm tối đa không gian tủ",
-      "search_zh": ["冰箱收纳盒测评", "厨房收纳神器"],
+      "search_zh": [
+        "冰箱收纳盒测评",
+        "厨房收纳神器"
+      ],
       "shopee_url": "https://s.shopee.vn/2gDoll8c2l",
       "commission": "7.5%"
     },
@@ -147,9 +199,14 @@
       "short_name": "Ổ Cắm Điện Thông Minh Kèm USB & Đèn Ngủ",
       "category": "Nhà thông minh tiện ích",
       "selling_points": "Mở rộng ổ cắm tích hợp sẵn cổng sạc USB và đèn ngủ dịu mắt ngay đầu giường, vỏ chống cháy có màn che chống giật an toàn cho trẻ em",
-      "search_zh": ["多功能插座测评", "带USB插座好物"],
+      "search_zh": [
+        "多功能插座测评",
+        "带USB插座好物"
+      ],
       "shopee_url": "https://s.shopee.vn/LptzOXx4y",
-      "commission": "6.5%"
+      "commission": "6.5%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/AVGAjdw5"
     },
     {
       "id": "may-hut-bui-cam-tay-5in1",
@@ -157,7 +214,10 @@
       "short_name": "Máy Hút Bụi Cầm Tay Không Dây 5in1",
       "category": "Đồ gia dụng thông minh",
       "selling_points": "Không dây siêu gọn hút sạch khe ghế ô tô, sofa, bàn phím và gầm giường, lực hút 18000PA mạnh mẽ kèm đầu thổi bụi đa năng",
-      "search_zh": ["无线吸尘器测评", "车载吸尘器测评"],
+      "search_zh": [
+        "无线吸尘器测评",
+        "车载吸尘器测评"
+      ],
       "shopee_url": "https://s.shopee.vn/5qAqWEZqqI"
     },
     {
@@ -166,7 +226,10 @@
       "short_name": "Đèn LED Cảm Biến Chuyển Động Không Dây",
       "category": "Nhà thông minh tiện ích",
       "selling_points": "Tự bật sáng khi có người đi qua trong bóng tối và tự tắt tiết kiệm điện, hút nam châm dán tủ bếp cầu thang tủ quần áo không cần khoan tường",
-      "search_zh": ["人体感应灯测评", "感应灯好物"],
+      "search_zh": [
+        "人体感应灯测评",
+        "感应灯好物"
+      ],
       "shopee_url": "https://s.shopee.vn/AAJpgEroT5"
     },
     {
@@ -175,7 +238,10 @@
       "short_name": "Củ Sạc Nhanh GaN 90W 3 Cổng",
       "category": "Phụ kiện công nghệ cao cấp",
       "selling_points": "Công nghệ GaN mát máy siêu nhỏ gọn bỏ túi, 3 cổng sạc nhanh cùng lúc cả laptop lẫn điện thoại thay thế cả mớ củ sạc cồng kềnh",
-      "search_zh": ["氮化镓充电器测评", "酷态科充电器"],
+      "search_zh": [
+        "氮化镓充电器测评",
+        "酷态科充电器"
+      ],
       "shopee_url": "https://s.shopee.vn/6VQXJZKnBc"
     },
     {
@@ -184,8 +250,13 @@
       "short_name": "Máy Tăm Nước Cầm Tay Không Dây",
       "category": "Chăm sóc cá nhân thông minh",
       "selling_points": "Tia nước siêu mảnh đánh bay mảng bám kẽ răng sạch gấp nhiều lần chỉ nha khoa, 4 chế độ êm dịu không đau nướu, chống nước tuyệt đối",
-      "search_zh": ["冲牙器测评", "便携冲牙器"],
-      "shopee_url": "https://s.shopee.vn/5Av9j6a2C6"
+      "search_zh": [
+        "冲牙器测评",
+        "便携冲牙器"
+      ],
+      "shopee_url": "https://s.shopee.vn/5Av9j6a2C6",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/p6yJMcQX"
     },
     {
       "id": "may-xay-toi-ot-mini",
@@ -193,8 +264,13 @@
       "short_name": "Máy Xay Tỏi Ớt Mini Sạc Điện",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Bấm 1 nút xay nhuyễn tỏi ớt thịt rau củ trong 5 giây không cay mắt không bám mùi tay, sạc USB dùng nhiều lần cực tiện mang đi chơi",
-      "search_zh": ["电动拉蒜器测评", "迷你绞肉机测评"],
-      "shopee_url": "https://s.shopee.vn/3Vmvk0LBjy"
+      "search_zh": [
+        "电动拉蒜器测评",
+        "迷你绞肉机测评"
+      ],
+      "shopee_url": "https://s.shopee.vn/3Vmvk0LBjy",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/MaZuM7up"
     },
     {
       "id": "cay-lau-nha-tu-vat-2-ngan",
@@ -202,7 +278,10 @@
       "short_name": "Cây Lau Nhà Tự Vắt Thông Minh 2 Ngăn",
       "category": "Đồ gia dụng dọn nhà",
       "selling_points": "Tự giặt tự vắt khô không cần chạm tay vào nước bẩn, đầu lau xoay 360 độ luồn sạch gầm giường gầm tủ, thùng 2 ngăn gọn gàng tiết kiệm nước",
-      "search_zh": ["拖把神器测评", "免手洗拖把"],
+      "search_zh": [
+        "拖把神器测评",
+        "免手洗拖把"
+      ],
       "shopee_url": "https://s.shopee.vn/6fjxVvW4oP"
     },
     {
@@ -211,8 +290,13 @@
       "short_name": "Máy Bơm Lốp Không Dây Cầm Tay",
       "category": "Phụ kiện ô tô & xe máy",
       "selling_points": "Nhỏ gọn bỏ cốp xe, tự ngắt khi đủ áp suất lốp, bơm được cả ô tô lẫn xe máy và bóng, tích hợp đèn pin cứu hộ ban đêm",
-      "search_zh": ["车载充气泵", "无线充气泵测评"],
-      "shopee_url": "https://s.shopee.vn/8VBalEOErs"
+      "search_zh": [
+        "车载充气泵",
+        "无线充气泵测评"
+      ],
+      "shopee_url": "https://s.shopee.vn/8VBalEOErs",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/x1hUuzpT"
     },
     {
       "id": "chao-titanium-316",
@@ -220,7 +304,10 @@
       "short_name": "Chảo Chống Dính Titanium Inox 316",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Chống dính vật lý không lo bong tróc lớp phủ, dùng được xẻng inox, đáy từ 7 lớp truyền nhiệt cực đều, dễ vệ sinh chỉ cần lau nhẹ",
-      "search_zh": ["不粘锅测评", "钛锅测评"],
+      "search_zh": [
+        "不粘锅测评",
+        "钛锅测评"
+      ],
       "shopee_url": "https://s.shopee.vn/5qApaPaZ3B"
     },
     {
@@ -229,8 +316,13 @@
       "short_name": "Bộ Dao Thớt 5 Trong 1 Nhà Bếp",
       "category": "Đồ nhà bếp thông minh",
       "selling_points": "Đủ bộ dao thái chặt gọt kèm thớt kháng khuẩn gọn gàng, lưỡi sắc bén ít phải mài, tiết kiệm diện tích bàn bếp",
-      "search_zh": ["厨房神器测评", "切菜神器"],
-      "shopee_url": "https://s.shopee.vn/1D2dg6FXs"
+      "search_zh": [
+        "厨房神器测评",
+        "切菜神器"
+      ],
+      "shopee_url": "https://s.shopee.vn/1D2dg6FXs",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/7a6N7Sbf"
     },
     {
       "id": "camera-wifi-ezviz-360",
@@ -238,7 +330,10 @@
       "short_name": "Camera WiFi Xoay 360 Đàm Thoại 2 Chiều",
       "category": "Nhà thông minh & An ninh",
       "selling_points": "Xoay toàn cảnh 360 độ không điểm mù, đàm thoại 2 chiều qua điện thoại, cảnh báo chuyển động ban đêm cực nét bảo vệ gia đình",
-      "search_zh": ["家用监控摄像头测评", "智能摄像头好物"],
+      "search_zh": [
+        "家用监控摄像头测评",
+        "智能摄像头好物"
+      ],
       "shopee_url": "https://s.shopee.vn/3LTUguaKhc"
     },
     {
@@ -247,8 +342,13 @@
       "short_name": "Camera Hành Trình 2K Nhỏ Gọn",
       "category": "Phụ kiện ô tô & công nghệ",
       "selling_points": "Độ phân giải 2K đọc rõ biển số cả ban đêm, góc rộng, nhỏ gọn giấu kín sau gương chiếu hậu, xem trực tiếp trên điện thoại",
-      "search_zh": ["行车记录仪测评", "车载好物测评"],
-      "shopee_url": "https://s.shopee.vn/3g6L0cDhjv"
+      "search_zh": [
+        "行车记录仪测评",
+        "车载好物测评"
+      ],
+      "shopee_url": "https://s.shopee.vn/3g6L0cDhjv",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/8WBK9S9t"
     },
     {
       "id": "micro-cai-ao-tnw",
@@ -256,7 +356,10 @@
       "short_name": "Micro Cài Áo Không Dây Lọc Ồn",
       "category": "Phụ kiện công nghệ & quay video",
       "selling_points": "Cắm là chạy không cần app, lọc tạp âm ngoài đường siêu trong, pin trâu quay cả buổi, phù hợp quay TikTok Reels và họp online",
-      "search_zh": ["无线领夹麦克风测评", "麦克风测评"],
+      "search_zh": [
+        "无线领夹麦克风测评",
+        "麦克风测评"
+      ],
       "shopee_url": "https://s.shopee.vn/4B2bbTHXdc"
     },
     {
@@ -265,7 +368,10 @@
       "short_name": "Giá Đỡ Laptop Nhôm Gấp Gọn",
       "category": "Đồ văn phòng & góc làm việc",
       "selling_points": "Nâng cao màn hình chống đau mỏi cổ vai gáy, hợp kim nhôm tản nhiệt mát máy, gấp siêu mỏng bỏ vừa balo đi làm",
-      "search_zh": ["笔记本支架测评", "桌面好物推荐"],
+      "search_zh": [
+        "笔记本支架测评",
+        "桌面好物推荐"
+      ],
       "shopee_url": "https://s.shopee.vn/115ZpZHf3W"
     },
     {
@@ -274,7 +380,10 @@
       "short_name": "Loa Bluetooth Mini Retro Cổ Điển",
       "category": "Đồ decor & giải trí",
       "selling_points": "Thiết kế cổ điển sang xịn decor góc bàn cực đẹp, âm thanh ấm và to bất ngờ so với thân máy mini, kết nối Bluetooth 5.0 ổn định",
-      "search_zh": ["迷你蓝牙音箱测评", "复古蓝牙音箱"],
+      "search_zh": [
+        "迷你蓝牙音箱测评",
+        "复古蓝牙音箱"
+      ],
       "shopee_url": "https://s.shopee.vn/1LiQEPTEI5"
     },
     {
@@ -283,8 +392,13 @@
       "short_name": "Tai Nghe Ngủ Vô Hình Siêu Êm",
       "category": "Phụ kiện công nghệ tiện ích",
       "selling_points": "Thiết kế siêu mỏng lọt gọn trong hốc tai, nằm nghiêng nghe nhạc hay podcast cả đêm không đau tai, chống ồn êm ái",
-      "search_zh": ["睡眠蓝牙耳机测评", "迷你蓝牙耳机"],
-      "shopee_url": "https://s.shopee.vn/6L76BYbwUy"
+      "search_zh": [
+        "睡眠蓝牙耳机测评",
+        "迷你蓝牙耳机"
+      ],
+      "shopee_url": "https://s.shopee.vn/6L76BYbwUy",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/ag6qXKw1"
     },
     {
       "id": "den-ngu-dodupo",
@@ -292,7 +406,10 @@
       "short_name": "Đèn Ngủ Ánh Sáng Ấm Bảo Vệ Mắt",
       "category": "Đồ gia dụng phòng ngủ",
       "selling_points": "Ánh sáng vàng dịu dễ vào giấc ngủ, tiết kiệm điện, thiết kế tối giản sang trọng đặt đầu giường hoặc bàn học cực đẹp",
-      "search_zh": ["小夜灯测评", "氛围灯好物"],
+      "search_zh": [
+        "小夜灯测评",
+        "氛围灯好物"
+      ],
       "shopee_url": "https://s.shopee.vn/Lpt2XlJo0"
     },
     {
@@ -301,8 +418,13 @@
       "short_name": "Kính Cường Lực Chống Nhìn Trộm Tự Dán",
       "category": "Phụ kiện điện thoại",
       "selling_points": "Khung tự dán căn chuẩn 100% không bọt khí trong 10 giây, nghiêng góc 28 độ là tối đen chống nhìn trộm tin nhắn và mã ngân hàng",
-      "search_zh": ["防窥钢化膜测评", "贴膜神器"],
-      "shopee_url": "https://s.shopee.vn/6q3MrJTNvn"
+      "search_zh": [
+        "防窥钢化膜测评",
+        "贴膜神器"
+      ],
+      "shopee_url": "https://s.shopee.vn/6q3MrJTNvn",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/rVQmRz3e"
     }
   ]
 }

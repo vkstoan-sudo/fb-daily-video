@@ -1,0 +1,110 @@
+{
+  "_huong_dan": "Kho link đa sàn AccessTrade Vietnam (Tiki, CellphoneS, Lazada...) tự động tạo bằng API chính thức api.accesstrade.vn/v1/product_link/create. Tự động ghép song song với Shopee trên toàn bộ 12 kênh.",
+  "updated_at": "2026-12-27T15:09:42.178Z",
+  "approved_stores": [
+    "CellphoneS",
+    "Tiki"
+  ],
+  "channels": {
+    "meo-ai": {
+      "enabled": true,
+      "default_item": {
+        "store": "CellphoneS",
+        "label": "Phụ kiện Laptop & Giá đỡ tản nhiệt bán chạy",
+        "url": "https://shorten.asia/upwyhjDY"
+      },
+      "items": [
+        {
+          "store": "CellphoneS",
+          "label": "Phụ kiện Laptop & Giá đỡ tản nhiệt bán chạy",
+          "keywords": [
+            "laptop",
+            "văn phòng",
+            "excel",
+            "word",
+            "làm việc",
+            "năng suất",
+            "máy tính"
+          ],
+          "url": "https://shorten.asia/upwyhjDY"
+        }
+      ]
+    },
+    "truyen-ma": {
+      "enabled": true,
+      "default_item": {
+        "store": "CellphoneS",
+        "label": "Tai nghe Bluetooth đeo ngủ siêu êm chính hãng",
+        "url": "https://shorten.asia/nSJxYrpn"
+      },
+      "items": [
+        {
+          "store": "CellphoneS",
+          "label": "Tai nghe Bluetooth đeo ngủ siêu êm chính hãng",
+          "keywords": [
+            "tai nghe",
+            "đêm khuya",
+            "ma",
+            "rùng rợn",
+            "thì thầm"
+          ],
+          "url": "https://shorten.asia/nSJxYrpn"
+        },
+        {
+          "store": "Tiki",
+          "label": "Đèn ngủ ánh sáng vàng ấm bảo vệ mắt",
+          "keywords": [
+            "mất ngủ",
+            "đèn ngủ",
+            "bóng tối",
+            "giấc mơ",
+            "căn phòng"
+          ],
+          "url": "https://shorten.asia/K1kq7tS7"
+        }
+      ]
+    },
+    "chong-lua-dao": {
+      "enabled": true,
+      "default_item": {
+        "store": "CellphoneS",
+        "label": "Camera WiFi trong nhà xoay 360 EZVIZ chính hãng bảo vệ gia đình",
+        "url": "https://shorten.asia/Mk2JBG8y"
+      },
+      "items": [
+        {
+          "store": "CellphoneS",
+          "label": "Camera WiFi trong nhà xoay 360 EZVIZ chính hãng bảo vệ gia đình",
+          "keywords": [
+            "gia đình",
+            "cha mẹ",
+            "nhà",
+            "an ninh",
+            "trộm",
+            "shipper",
+            "camera"
+          ],
+          "url": "https://shorten.asia/Mk2JBG8y"
+        },
+        {
+          "store": "Tiki",
+          "label": "Sách Đọc Vị Bất Kỳ Ai & Kỹ Năng Chống Thao Túng Tâm Lý (Tiki)",
+          "keywords": [
+            "tâm lý",
+            "thao túng",
+            "lừa đảo",
+            "otp",
+            "ngân hàng",
+            "đầu tư",
+            "sàn ảo"
+          ],
+          "url": "https://shorten.asia/dgVP93UE"
+        }
+      ]
+    },
+    "ky-uc-8x-radio": {
+      "enabled": true,
+      "alias_of": "ky-uc-8x"
+    }
+  }
+}
