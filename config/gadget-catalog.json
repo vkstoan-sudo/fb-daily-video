@@ -2,6 +2,156 @@
   "_huong_dan": "Danh mục sản phẩm Shopee Affiliate thật 100% khớp 1-1 với từ khóa tìm video review/đập hộp thực tế trên Bilibili cho kênh Góc Đồ Tiện Ích 24/7.",
   "products": [
     {
+      "id": "sac-du-phong-trong-suot-30000mah",
+      "name": "Sạc Dự Phòng Trong Suốt 30000mAh Sạc Nhanh 22.5W & PD 20W Kèm 4 Dây Sạc Màn Hình LED",
+      "short_name": "Sạc Dự Phòng Trong Suốt 30000mAh",
+      "category": "Phụ kiện công nghệ",
+      "selling_points": "Thiết kế vỏ trong suốt cực ngầu có màn hình LED báo phần trăm pin, tích hợp sẵn 4 dây sạc nhanh 22.5W đi du lịch không cần mang theo cáp rời",
+      "search_zh": ["透明充电宝测评", "自带线充电宝"],
+      "shopee_url": "https://s.shopee.vn/40jCLvfoPH",
+      "commission": "12.5%"
+    },
+    {
+      "id": "may-lam-sua-hat-gilux-15-che-do",
+      "name": "Máy Làm Sữa Hạt Gilux GLH89Pro 15 Chế Độ Xay Nấu Tự Động Bảo Hành 18 Tháng",
+      "short_name": "Máy Làm Sữa Hạt Tự Động 15 Chế Độ",
+      "category": "Đồ nhà bếp thông minh",
+      "selling_points": "Tự xay nấu sữa hạt mịn không cần lọc bã với 15 chế độ nấu cháo súp sinh tố, có chế độ tự vệ sinh cực nhàn cho gia đình bận rộn",
+      "search_zh": ["破壁机测评", "豆浆机好物"],
+      "shopee_url": "https://s.shopee.vn/6L778XlbbF",
+      "commission": "12.5%"
+    },
+    {
+      "id": "dong-ho-thong-minh-t800-promax",
+      "name": "Đồng Hồ Thông Minh T800 Promax Nghe Gọi Nhận Thông Báo Theo Dõi Sức Khỏe Chống Nước",
+      "short_name": "Đồng Hồ Thông Minh Nghe Gọi T800",
+      "category": "Phụ kiện công nghệ",
+      "selling_points": "Màn hình tràn viền sắc nét nghe gọi trực tiếp trên cổ tay, nhận thông báo tin nhắn tức thì, theo dõi bước chân nhịp tim cực tiện khi tập thể dục",
+      "search_zh": ["智能手表测评", "平价智能手表"],
+      "shopee_url": "https://s.shopee.vn/2qXEy1a07Q",
+      "commission": "12.5%"
+    },
+    {
+      "id": "may-say-toc-kaning-2-chieu",
+      "name": "Máy Sấy Tóc KANING 2 Chiều 3 Chế Độ Nhiệt Tặng Kèm Bộ 3 Đầu Sấy Tạo Kiểu",
+      "short_name": "Máy Sấy Tóc Nhanh Khô Tặng 3 Đầu",
+      "category": "Chăm sóc cá nhân thông minh",
+      "selling_points": "Gió mạnh sấy khô tóc siêu nhanh mà không làm khô xơ nhờ chế độ gió nóng lạnh 2 chiều, tặng kèm đủ 3 đầu tạo kiểu tại nhà như salon",
+      "search_zh": ["高速吹风机测评", "吹风机好物"],
+      "shopee_url": "https://s.shopee.vn/1D3aj8vz9",
+      "commission": "12.5%"
+    },
+    {
+      "id": "quat-tich-dien-pin-makita",
+      "name": "Quạt Tích Điện Pin 10-15 Cell Chạy Liên Tục 4-8 Giờ Để Bàn 2 Cấp Độ Gió Siêu Mát",
+      "short_name": "Quạt Tích Điện Pin Trâu 4-8 Giờ",
+      "category": "Đồ gia dụng thông minh",
+      "selling_points": "Cứu cánh mùa hè mất điện và đi cắm trại, chạy êm mát rượi liên tục 4 đến 8 tiếng nhờ pin dung lượng lớn, thiết kế chắc chắn bền bỉ",
+      "search_zh": ["充电风扇测评", "便携桌面风扇"],
+      "shopee_url": "https://s.shopee.vn/W9KBVBd2v",
+      "commission": "10.5%"
+    },
+    {
+      "id": "ban-ui-hoi-nuoc-samono-2in1",
+      "name": "Bàn Ủi Hơi Nước Cầm Tay SAMONO SW-GSG200 2in1 Bình Nước 200ml Phẳng Mọi Loại Vải",
+      "short_name": "Bàn Ủi Hơi Nước Cầm Tay 2in1",
+      "category": "Đồ gia dụng thông minh",
+      "selling_points": "Làm nóng nhanh trong vài chục giây ủi phẳng áo sơ mi váy vóc cả khi treo đứng lẫn đặt nằm, gọn nhẹ bỏ vali công tác du lịch cực tiện",
+      "search_zh": ["手持挂烫机测评", "蒸汽熨斗好物"],
+      "shopee_url": "https://s.shopee.vn/115amRV776",
+      "commission": "10.5%"
+    },
+    {
+      "id": "coc-giu-nhiet-elmich-inox-316",
+      "name": "Cốc Giữ Nhiệt Inox 316 Cao Cấp Elmich EL8305 Dung Tích 450ml An Toàn Sức Khỏe",
+      "short_name": "Cốc Giữ Nhiệt Inox 316 Elmich",
+      "category": "Đồ văn phòng & tiện ích",
+      "selling_points": "Lòng inox 316 chuẩn y tế giữ nóng lạnh nhiều giờ không đọng sương bên ngoài, pha cà phê trà đá mang đi làm cả ngày vẫn mát lạnh",
+      "search_zh": ["保温杯测评", "316不锈钢保温杯"],
+      "shopee_url": "https://s.shopee.vn/50bjXvcIRs",
+      "commission": "10.5%"
+    },
+    {
+      "id": "gia-do-dien-thoai-tu-tinh-goojodoq",
+      "name": "Giá Đỡ Điện Thoại Từ Tính GOOJODOQ Siêu Mỏng Gập Gọn Tích Hợp Khe Đựng Thẻ",
+      "short_name": "Giá Đỡ Điện Thoại Từ Tính Siêu Mỏng",
+      "category": "Phụ kiện điện thoại",
+      "selling_points": "Hít nam châm chắc chắn xoay dọc ngang xem phim rảnh tay mọi lúc, gập phẳng siêu mỏng kèm khe đựng thẻ ngân hàng cực gọn",
+      "search_zh": ["磁吸手机支架测评", "手机支架好物"],
+      "shopee_url": "https://s.shopee.vn/7fcUitVp3K",
+      "commission": "10.5%"
+    },
+    {
+      "id": "noi-lau-dien-mini-hodekt-xung-hap",
+      "name": "Nồi Điện Đa Năng HODEKT 1.6L-2L Tay Cầm Dài Lòng Chống Dính Kèm Xửng Hấp Tiện Lợi",
+      "short_name": "Nồi Lẩu Điện Mini Kèm Xửng Hấp",
+      "category": "Đồ nhà bếp thông minh",
+      "selling_points": "Vừa nấu mì ăn lẩu chiên xào vừa hấp đồ ăn phía trên cực tiện cho sinh viên và dân văn phòng, lòng chống dính dễ rửa không bám mùi",
+      "search_zh": ["宿舍电煮锅测评", "多功能电煮锅"],
+      "shopee_url": "https://s.shopee.vn/6q3NjRRgL3",
+      "commission": "10%"
+    },
+    {
+      "id": "may-cao-rau-enchen-mini-ipx7",
+      "name": "Máy Cạo Râu Enchen Mini 6 Lưỡi Dao Kép Chống Nước IPX7 Pin Dùng Đến 2 Tháng",
+      "short_name": "Máy Cạo Râu Mini Chống Nước IPX7",
+      "category": "Chăm sóc cá nhân thông minh",
+      "selling_points": "Nhỏ gọn nằm lọt lòng bàn tay dễ bỏ túi đi công tác, 6 lưỡi dao kép cạo sát êm không rát da, chống nước toàn thân rửa thẳng dưới vòi",
+      "search_zh": ["迷你剃须刀测评", "便携电动剃须刀"],
+      "shopee_url": "https://s.shopee.vn/2LayN3dnsH",
+      "commission": "9.5%"
+    },
+    {
+      "id": "may-massage-xung-dien-co-vai-gay",
+      "name": "Máy Massage Xung Điện Mini Trị Liệu Cổ Vai Gáy Lưng Thư Giãn Đa Năng",
+      "short_name": "Máy Massage Xung Điện Cổ Vai Gáy",
+      "category": "Chăm sóc sức khỏe tiện ích",
+      "selling_points": "Dán gọn sau gáy hoặc lưng giúp xoa dịu nhức mỏi ngay tại bàn làm việc, nhiều chế độ xung điện nhẹ nhàng êm ái, sạc USB tiện lợi",
+      "search_zh": ["颈椎按摩仪测评", "便携按摩贴"],
+      "shopee_url": "https://s.shopee.vn/7fcUigSH44",
+      "commission": "9.5%"
+    },
+    {
+      "id": "noi-chien-khong-dau-celasin-inox",
+      "name": "Nồi Chiên Không Dầu Đa Năng Celasin Công Nghệ Gió Nóng 360 Độ Lòng Nồi Inox",
+      "short_name": "Nồi Chiên Không Dầu Lòng Inox 360",
+      "category": "Đồ nhà bếp thông minh",
+      "selling_points": "Chiên nướng giòn rụm giảm tối đa dầu mỡ với luồng khí nóng tuần hoàn 360 độ, lòng inox an toàn dễ lau chùi không lo bong chống dính",
+      "search_zh": ["空气炸锅测评", "空气炸锅美食"],
+      "shopee_url": "https://s.shopee.vn/20y7yMc0N3",
+      "commission": "8.5%"
+    },
+    {
+      "id": "may-bat-muoi-comet-led-tim",
+      "name": "Máy Bắt Muỗi COMET CM078 8 Đèn LED Ánh Sáng Tím Quạt Hút Tự Động Vận Hành Êm",
+      "short_name": "Đèn Bắt Muỗi LED Tím Hút Tự Động",
+      "category": "Đồ gia dụng thông minh",
+      "selling_points": "Thu hút muỗi bằng ánh sáng tím dịu nhẹ rồi hút gọn không dùng hóa chất độc hại, chạy êm ru bảo vệ giấc ngủ cho nhà có trẻ nhỏ",
+      "search_zh": ["灭蚊灯测评", "家用灭蚊神器"],
+      "shopee_url": "https://s.shopee.vn/30qfALz5NA",
+      "commission": "7.5%"
+    },
+    {
+      "id": "combo-5-hop-dung-tu-lanh",
+      "name": "Combo 5 Hộp Đựng Thực Phẩm Gắn Cánh Cửa Tủ Lạnh Phân Loại Gọn Gàng Sạch Sẽ",
+      "short_name": "Combo 5 Hộp Sắp Xếp Cánh Tủ Lạnh",
+      "category": "Đồ nhà bếp thông minh",
+      "selling_points": "Biến ngăn cánh cửa tủ lạnh bừa bộn thành gọn gàng ngăn nắp trong tích tắc, trong suốt dễ nhìn thấy đồ, tiết kiệm tối đa không gian tủ",
+      "search_zh": ["冰箱收纳盒测评", "厨房收纳神器"],
+      "shopee_url": "https://s.shopee.vn/2gDoll8c2l",
+      "commission": "7.5%"
+    },
+    {
+      "id": "o-cam-dien-thong-minh-usb-den-ngu",
+      "name": "Ổ Cắm Điện Thông Minh Yosunlix Chống Giật Tích Hợp Cổng Sạc USB & Đèn Ngủ Tiện Lợi",
+      "short_name": "Ổ Cắm Điện Thông Minh Kèm USB & Đèn Ngủ",
+      "category": "Nhà thông minh tiện ích",
+      "selling_points": "Mở rộng ổ cắm tích hợp sẵn cổng sạc USB và đèn ngủ dịu mắt ngay đầu giường, vỏ chống cháy có màn che chống giật an toàn cho trẻ em",
+      "search_zh": ["多功能插座测评", "带USB插座好物"],
+      "shopee_url": "https://s.shopee.vn/LptzOXx4y",
+      "commission": "6.5%"
+    },
+    {
       "id": "may-hut-bui-cam-tay-5in1",
       "name": "Máy Hút Bụi Cầm Tay Không Dây 5in1 Lực Hút 18000PA Siêu Khỏe 120W (Ô Tô & Gia Đình)",
       "short_name": "Máy Hút Bụi Cầm Tay Không Dây 5in1",

@@ -1,0 +1,51 @@
+name: Tự động cập nhật sản phẩm bán chạy Shopee Affiliate (Hằng tuần)
+
+on:
+  schedule:
+    # 06:00 sáng Chủ Nhật giờ VN (23:00 UTC Thứ Bảy) tự động quét thêm sản phẩm bán chạy qua Shopee Open API
+    - cron: '0 23 * * 6'
+  workflow_dispatch:
+    inputs:
+      min_commission:
+        description: 'Hoa hồng tối thiểu (VD: 0.06 = 6%)'
+        type: string
+        default: '0.06'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-shopee-bestsellers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Quét sản phẩm bán chạy hoa hồng cao từ Shopee Open API & chuẩn hóa từ khóa review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHOPEE_AFFILIATE_APP_ID: ${{ secrets.SHOPEE_AFFILIATE_APP_ID }}
+          SHOPEE_AFFILIATE_SECRET: ${{ secrets.SHOPEE_AFFILIATE_SECRET }}
+        run: node scripts/sync-shopee-bestsellers.mjs --min-commission "${{ github.event.inputs.min_commission || '0.06' }}"
+
+      - name: Lưu danh mục sản phẩm mới vào repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/gadget-catalog.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(shopee): tu dong bo sung san pham ban chay moi"
+            git pull --rebase origin main
+            git push
+          fi
