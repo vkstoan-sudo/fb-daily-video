@@ -229,6 +229,31 @@
           "url": "https://s.shopee.vn/5qApaPaZ3B"
         }
       ]
+    },
+    "trung-quoc-viral": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_TQ_VIRAL",
+      "default_item": {
+        "label": "Kính cường lực chống nhìn trộm tự dán (20k+ đã bán trên Shopee)",
+        "url": "https://s.shopee.vn/6q3MrJTNvn"
+      },
+      "items": [
+        {
+          "label": "Chảo sâu lòng Titanium Inox 316 chống dính đáy từ 7 lớp",
+          "keywords": ["ẩm thực", "ăn", "nấu", "cháo", "món", "đồ ăn", "bếp", "美食", "cay", "tứ xuyên"],
+          "url": "https://s.shopee.vn/5qApaPaZ3B"
+        },
+        {
+          "label": "Micro cài áo không dây 2 trong 1 TNW thu âm & quay clip cực nét",
+          "keywords": ["hài", "cười", "quay", "clip", "lồng tiếng", "nhạc", "搞笑", "vlog", "review"],
+          "url": "https://s.shopee.vn/4B2bbTHXdc"
+        },
+        {
+          "label": "Loa Bluetooth HM11 Mini phong cách Retro cổ điển nghe giải trí cực chill",
+          "keywords": ["thư giãn", "đời sống", "độc lạ", "chế tạo", "thủ công", "thú cưng", "mèo", "chó", "日常"],
+          "url": "https://s.shopee.vn/1LiQEPTEI5"
+        }
+      ]
     }
   }
 }

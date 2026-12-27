@@ -1,0 +1,134 @@
+name: Tự động Trạm Vietsub 24/7 - Video Trung Quốc Viral Vietsub & Lồng Tiếng (11:30 & 21:15 VN)
+
+on:
+  # Được kích hoạt tự động đúng giờ VN bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # lúc 11:15 trưa (slot=morning -> ~11:30) và 21:10 tối (slot=evening -> ~21:25).
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Khung giờ đăng (morning = 11:30 trưa | evening = 21:15 tối | auto)'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+        default: auto
+      dry_run:
+        description: 'Chạy thử (chỉ tải, dịch & dựng video lồng tiếng, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-trung-quoc-viral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Kiểm tra cấu hình kênh Trạm Vietsub 24/7
+        id: check_ready
+        env:
+          DRY: ${{ github.event.inputs.dry_run }}
+          FB_TOK: ${{ secrets.FB_PAGE_TOKEN_TQ_VIRAL }}
+          YT_TOK: ${{ secrets.YT_REFRESH_TOKEN_TQ_VIRAL }}
+        run: |
+          if [ "$DRY" = "true" ] || [ -n "$FB_TOK" ] || [ -n "$YT_TOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⏭️ Chưa cấu hình FB_PAGE_TOKEN_TQ_VIRAL hoặc YT_REFRESH_TOKEN_TQ_VIRAL."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt FFmpeg, Python edge-tts & dependencies
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+          node node_modules/ffmpeg-static/install.js
+
+      - name: Xác định ngày và khung giờ theo giờ Việt Nam
+        if: steps.check_ready.outputs.ready == 'true'
+        id: vn_run
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          INPUT_SLOT="${{ github.event.inputs.slot }}"
+          if [ "$INPUT_SLOT" = "morning" ] || [ "$INPUT_SLOT" = "evening" ]; then
+            RUN_SLOT="$INPUT_SLOT"
+          else
+            VN_HOUR="$(TZ=Asia/Ho_Chi_Minh date +%H)"
+            if [ "$((10#$VN_HOUR))" -lt 15 ]; then RUN_SLOT="morning"; else RUN_SLOT="evening"; fi
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+          echo "slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
+
+      - name: 1. Quét video Trung Quốc viral (Bilibili Popular) & Gemini Multimodal xem/dịch Vietsub + Lồng tiếng
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/generate-cn-dub.mjs --channel trung-quoc-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+
+      - name: 2. Thu âm Lồng tiếng Việt, đốt Vietsub CapCut & trộn nhạc CC0 sạch bản quyền (1080x1920)
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/render-cn-dub.mjs --channel trung-quoc-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+
+      - name: 3. Đăng Facebook Reels + YouTube Shorts (Project #3) + Shopee Affiliate + Telegram
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID_TQ_VIRAL: ${{ secrets.FB_PAGE_ID_TQ_VIRAL }}
+          FB_PAGE_TOKEN_TQ_VIRAL: ${{ secrets.FB_PAGE_TOKEN_TQ_VIRAL }}
+          YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
+          YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_CLIENT_ID_3: ${{ secrets.YT_CLIENT_ID_3 }}
+          YT_CLIENT_SECRET_3: ${{ secrets.YT_CLIENT_SECRET_3 }}
+          YT_REFRESH_TOKEN_TQ_VIRAL: ${{ secrets.YT_REFRESH_TOKEN_TQ_VIRAL }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-cn-dub.mjs --channel trung-quoc-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
+          else
+            node scripts/publish-cn-dub.mjs --channel trung-quoc-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+          fi
+
+      - name: 4. Lưu lịch sử clip đã Việt hóa (output/history-trung-quoc-viral.json)
+        if: ${{ steps.check_ready.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history-trung-quoc-viral.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(trung-quoc-viral): cap nhat lich su trung-quoc-viral-${{ steps.vn_run.outputs.date }}-${{ steps.vn_run.outputs.slot }}"
+            git pull --rebase origin main
+            git push
+          fi

@@ -1,0 +1,41 @@
+{
+  "channel_id": "trung-quoc-viral",
+  "page_name": "Trạm Vietsub 24/7",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61597933119449",
+  "youtube_channel_url": "https://www.youtube.com/@TramVietsub247",
+  "first_comment_fallback": "😂 Đoạn nào trong clip khiến bạn bất ngờ hoặc cười xỉu nhất? Bấm Thích và bình luận bên dưới nhé!",
+  "fb_page_id_env": "FB_PAGE_ID_TQ_VIRAL",
+  "fb_token_env": "FB_PAGE_TOKEN_TQ_VIRAL",
+  "yt_refresh_token_env": "YT_REFRESH_TOKEN_TQ_VIRAL",
+  "yt_client_id_env": "YT_CLIENT_ID_3",
+  "yt_client_secret_env": "YT_CLIENT_SECRET_3",
+  "yt_slots": ["morning", "evening"],
+  "tg_chat_id_env": "TELEGRAM_CHAT_ID_TQ_VIRAL",
+  "yt_category_id": "24",
+  "yt_default_tags": [
+    "Video Trung Quốc viral",
+    "Vietsub lồng tiếng",
+    "Hài hước Trung Quốc",
+    "Mẹo vặt Trung Quốc",
+    "Douyin Vietsub",
+    "Trạm Vietsub 247"
+  ],
+  "history_file": "output/history-trung-quoc-viral.json",
+  "language": "vi",
+  "series_prefix": "TRẠM VIETSUB",
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "+10%",
+  "bgm_file": "assets/bgm-ambient.mp3",
+  "bgm_volume": 0.10,
+  "badge_bg": "0xDC2626",
+  "badge_text": "white",
+  "progress_color": "0xF59E0B",
+  "cta": "Thích & Theo dõi Trạm Vietsub 24/7 để xem clip Trung Quốc Vietsub lồng tiếng cực cuốn lúc 11:30 & 21:15 mỗi ngày!",
+  "default_hashtags": [
+    "#TramVietsub",
+    "#VideoTrungQuoc",
+    "#VietsubLongTieng",
+    "#HaiHuoc",
+    "#ReelsVietNam"
+  ]
+}

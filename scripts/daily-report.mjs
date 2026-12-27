@@ -117,6 +117,15 @@ const MANAGED_CHANNELS = [
     historyFiles: ['output/history-tin-viral.json'],
     ytProject: 2,
   },
+  {
+    index: 11,
+    key: 'trung-quoc-viral',
+    shortName: 'Trạm Vietsub 24/7',
+    scheduleLabel: '11h30 & 21h15: Clip TQ Vietsub + Lồng tiếng',
+    configIds: ['trung-quoc-viral'],
+    historyFiles: ['output/history-trung-quoc-viral.json'],
+    ytProject: 3,
+  },
 ];
 
 function parseArgs(argv) {
@@ -421,9 +430,12 @@ async function main() {
     const fbPageId = (process.env[cfg.fb_page_id_env || 'FB_PAGE_ID'] || '').trim();
     const fbToken = (process.env[cfg.fb_token_env || 'FB_PAGE_ACCESS_TOKEN'] || '').trim();
 
-    const ytClientIdEnv = cfg.yt_client_id_env || (ch.ytProject === 2 ? 'YT_CLIENT_ID_2' : 'YT_CLIENT_ID');
+    const ytClientIdEnv =
+      cfg.yt_client_id_env ||
+      (ch.ytProject === 3 ? 'YT_CLIENT_ID_3' : ch.ytProject === 2 ? 'YT_CLIENT_ID_2' : 'YT_CLIENT_ID');
     const ytClientSecretEnv =
-      cfg.yt_client_secret_env || (ch.ytProject === 2 ? 'YT_CLIENT_SECRET_2' : 'YT_CLIENT_SECRET');
+      cfg.yt_client_secret_env ||
+      (ch.ytProject === 3 ? 'YT_CLIENT_SECRET_3' : ch.ytProject === 2 ? 'YT_CLIENT_SECRET_2' : 'YT_CLIENT_SECRET');
     const ytClientId = (process.env[ytClientIdEnv] || process.env.YT_CLIENT_ID || '').trim();
     const ytClientSecret = (process.env[ytClientSecretEnv] || process.env.YT_CLIENT_SECRET || '').trim();
     const ytRefresh = (process.env[cfg.yt_refresh_token_env || ''] || '').trim();
@@ -516,7 +528,7 @@ async function main() {
     ghRuns.available
       ? `• ☁️ GitHub Actions hôm nay: ✅ ${ghRuns.success} thành công | ❌ ${ghRuns.failure} lỗi${ghRuns.running ? ` | ⏳ ${ghRuns.running} đang chạy` : ''}`
       : `• ☁️ GitHub Actions: Chạy ổn định trên Cloud`,
-    `• 🔑 YouTube Quota: 2 Google Projects (20.000 đơn vị/ngày)`,
+    `• 🔑 YouTube Quota: 3 Google Projects (30.000 đơn vị/ngày)`,
   ].filter(Boolean);
 
   if (alerts.length > 0) {

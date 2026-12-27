@@ -1,0 +1,320 @@
+/**
+ * Tải video Trung Quốc viral (Bilibili Popular) & cho Gemini Multimodal XEM + NGHE TRỰC TIẾP VIDEO GỐC
+ * để dịch chuẩn tiếng Trung -> kịch bản Lồng tiếng Việt + Vietsub khớp từng giây (output/.../dub.json):
+ *  1. Quét & tải video MP4 HD 720p (14-85s, hoặc cắt trích đoạn đắt giá nhất 58s nếu clip gốc > 72s)
+ *  2. Nén bản xem trước nhẹ (~1-3 MB) gửi lên Gemini File API để Gemini xem toàn bộ hình + nghe giọng Trung gốc
+ *  3. Sinh JSON khớp mốc thời gian (start_sec -> end_sec) gồm lời lồng tiếng Việt duyên dáng + Vietsub chuẩn dấu
+ *
+ * Cách dùng:
+ *  node scripts/generate-cn-dub.mjs --channel trung-quoc-viral --date 2026-12-27 --slot evening
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import dotenv from 'dotenv';
+import ffmpegPath from 'ffmpeg-static';
+import {
+  ROOT_DIR,
+  getTodayVN,
+  getDefaultSlotVN,
+  loadChannelConfig,
+  resolveHistoryPath,
+  resolveRunKey,
+} from './channel-utils.mjs';
+import { fetchTrendingChineseVideo, probeVideoFile } from './cn-viral-data.mjs';
+
+dotenv.config({ path: path.join(ROOT_DIR, '.env') });
+
+const FFMPEG_BIN =
+  process.env.FFMPEG_BIN ||
+  (process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegPath);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MAX_CLIP_SEC = 62; // Giữ độ dài vàng <= 62s cho Facebook Reels & YouTube Shorts!
+
+function parseArgs(argv) {
+  const opts = { channel: 'trung-quoc-viral', date: getTodayVN(), slot: getDefaultSlotVN() };
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--channel' && argv[i + 1]) opts.channel = argv[++i];
+    else if (argv[i] === '--date' && argv[i + 1]) opts.date = argv[++i];
+    else if (argv[i] === '--slot' && argv[i + 1]) opts.slot = argv[++i];
+  }
+  return opts;
+}
+
+function runFfmpeg(args, label) {
+  const res = spawnSync(FFMPEG_BIN, args, { encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 });
+  if (res.status !== 0) throw new Error(`FFmpeg lỗi (${label}): ${(res.stderr || '').slice(-800)}`);
+}
+
+function parseModelJson(rawText) {
+  const cleaned = String(rawText || '')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned);
+}
+
+async function uploadVideoToGeminiFileApi(filePath, apiKey) {
+  const buf = fs.readFileSync(filePath);
+  const startRes = await fetch(
+    `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': String(buf.length),
+        'X-Goog-Upload-Header-Content-Type': 'video/mp4',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ file: { display_name: path.basename(filePath) } }),
+      signal: AbortSignal.timeout(25000),
+    }
+  );
+  if (!startRes.ok) throw new Error(`Gemini File start lỗi (${startRes.status}): ${await startRes.text()}`);
+  const uploadUrl = startRes.headers.get('x-goog-upload-url');
+  if (!uploadUrl) throw new Error('Thiếu x-goog-upload-url từ Gemini File API');
+
+  const upRes = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Length': String(buf.length),
+      'X-Goog-Upload-Offset': '0',
+      'X-Goog-Upload-Command': 'upload, finalize',
+    },
+    body: buf,
+    signal: AbortSignal.timeout(60000),
+  });
+  const upData = await upRes.json();
+  const fileObj = upData.file || upData;
+  if (!upRes.ok || !fileObj?.uri || !fileObj?.name) {
+    throw new Error(`Gemini File upload lỗi: ${JSON.stringify(upData).slice(0, 400)}`);
+  }
+
+  // Chờ Gemini xử lý xong file video (ACTIVE)
+  for (let i = 0; i < 24; i++) {
+    const checkRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/${fileObj.name}?key=${encodeURIComponent(apiKey)}`,
+      { signal: AbortSignal.timeout(15000) }
+    );
+    const st = await checkRes.json();
+    if (st.state === 'ACTIVE') return { uri: st.uri, name: st.name };
+    if (st.state === 'FAILED') throw new Error('Gemini xử lý file video thất bại');
+    await sleep(2500);
+  }
+  throw new Error('Quá thời gian chờ Gemini xử lý file video');
+}
+
+async function deleteGeminiFile(fileName, apiKey) {
+  if (!fileName) return;
+  try {
+    await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${encodeURIComponent(apiKey)}`, {
+      method: 'DELETE',
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {}
+}
+
+async function analyzeAndDubWithGemini({ fileUri, sourceMeta, effectiveDur, contentConfig, apiKey }) {
+  const viewStr =
+    sourceMeta.views >= 1_000_000
+      ? `${(sourceMeta.views / 1_000_000).toFixed(1)} triệu`
+      : `${Math.round(sourceMeta.views / 1000)} nghìn`;
+
+  const prompt = `Bạn là biên dịch viên & đạo diễn lồng tiếng Việt chuyên nghiệp hàng đầu cho kênh **${contentConfig.page_name}** (chuyên Việt hóa, Vietsub & lồng tiếng hài hước, duyên dáng các video viral Trung Quốc).
+
+THÔNG TIN VIDEO TRUNG QUỐC GỐC:
+- Tiêu đề tiếng Trung: ${sourceMeta.zh_title}
+- Mô tả gốc: ${sourceMeta.zh_desc || '(Không có)'}
+- Chủ đề: ${sourceMeta.category} | Lượt xem tại Trung Quốc: ${viewStr} view | Tác giả gốc: @${sourceMeta.author}
+- Tổng thời lượng video: ${effectiveDur.toFixed(1)} giây
+
+NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TIẾNG TRUNG TRONG VIDEO):
+1. Hiểu chính xác 100% chuyện gì đang xảy ra trong video + dịch chính xác mọi lời nói tiếng Trung hoặc chữ tiếng Trung xuất hiện trên màn hình!
+2. Viết kịch bản **LỒNG TIẾNG VIỆT + VIETSUB** chia thành 5 đến 10 đoạn liên tiếp (segments) bám sát từng mốc thời gian (start_sec đến end_sec, phủ từ 0.0 đến ${Math.max(5, effectiveDur - 0.5).toFixed(1)} giây):
+   - Nếu nhân vật trong video đang nói tiếng Trung -> dịch thoát ý thật tự nhiên, dí dỏm như người Việt nói chuyện đời thường!
+   - Nếu là đoạn hành động / biểu cảm không có lời nói -> viết lời bình luận lồng tiếng ngắn gọn, bắt trúng khoảnh khắc gây cười/bất ngờ trên hình!
+   - **QUY TẮC VÀNG ĐỒNG BỘ TỐC ĐỘ**: Mỗi đoạn vi_dub dài tối đa khoảng **3.4 từ tiếng Việt cho mỗi giây** của đoạn đó (ví dụ đoạn dài 5 giây chỉ viết 12-17 từ tiếng Việt) để giọng lồng tiếng khớp mượt với hình ảnh, không bao giờ nói quá dài bị tràn sang cảnh sau!
+   - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."), đoạn cuối kết tự nhiên mời người xem bình luận.
+3. **BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ — TUYỆT ĐỐI KHÔNG ĐỂ SÓT BẤT KỲ CHỮ HÁN / CHỮ TRUNG QUỐC NÀO** (như 红, 苕, 哈哈...) trong \`vi_title\`, \`top_banner\`, \`vi_dub\`, \`vi_sub\`, \`first_comment\`, \`cta_banner\`! Mọi tên món ăn/địa danh Trung Quốc PHẢI dịch hẳn sang tiếng Việt thuần hoặc phiên âm Latin (ví dụ: khoai lang, củ từ, Tứ Xuyên). KHÔNG dùng emoji trong \`top_banner\`, \`vi_sub\`, \`cta_banner\`.
+
+Trả về DUY NHẤT 1 JSON object hợp lệ:
+{
+  "vi_title": "Tiêu đề tiếng Việt hấp dẫn, tự nhiên cho YouTube Shorts & Facebook Reels (tối đa 85 ký tự)",
+  "top_banner": "Tiêu đề Hook siêu ngắn in cực to phía trên video (tối đa 9 từ tiếng Việt CÓ DẤU, KHÔNG emoji)",
+  "caption": "Caption tiếng Việt cuốn hút đăng Facebook Reels & YouTube Shorts (2-3 câu + câu hỏi kéo bình luận + ghi 'Nguồn video: Bilibili @${sourceMeta.author}' + hashtags ${(contentConfig.default_hashtags || []).join(' ')})",
+  "first_comment": "Câu hỏi kéo bình luận cực hài hước/gợi tranh luận (1-2 câu tiếng Việt)",
+  "cta_banner": "THÍCH & THEO DÕI XEM CLIP MỚI MỖI NGÀY!",
+  "segments": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 5.2,
+      "vi_dub": "Lời lồng tiếng Việt tự nhiên, dí dỏm khớp đúng cảnh từ 0.0s đến 5.2s",
+      "vi_sub": "Phụ đề Vietsub hiển thị khớp lời lồng tiếng đoạn này (tiếng Việt CÓ DẤU, KHÔNG emoji)",
+      "pace": "hook"
+    }
+  ]
+}
+Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm". Mảng segments phải sắp xếp tăng dần theo start_sec, không chồng lấn nhau.`;
+
+  const candidates = [
+    process.env.GEMINI_VIDEO_MODEL,
+    'gemini-flash-latest',
+    'gemini-2.5-flash',
+    'gemini-flash-lite-latest',
+    'gemini-2.5-flash-lite',
+  ].filter(Boolean);
+
+  let lastErr = null;
+  for (let round = 1; round <= 2; round++) {
+    if (round > 1) await sleep(3500);
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(90000),
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { fileData: { mimeType: 'video/mp4', fileUri } },
+                  { text: prompt },
+                ],
+              },
+            ],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.72 },
+          }),
+        });
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (res.ok && !data.error && raw) {
+          console.log(`  [Gemini Multimodal Video] Đã xem & dịch chuẩn bằng model: ${model}`);
+          return parseModelJson(raw);
+        }
+        lastErr = `Model ${model}: HTTP ${res.status} - ${JSON.stringify(data.error || '').slice(0, 200)}`;
+      } catch (err) {
+        lastErr = `Model ${model}: ${err.message}`;
+      }
+    }
+  }
+  throw new Error(`Gemini Multimodal Video lỗi: ${lastErr}`);
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const cfg = loadChannelConfig(opts.channel);
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) throw new Error('Thiếu GEMINI_API_KEY.');
+
+  const runKey = resolveRunKey(opts.channel, opts.date, opts.slot);
+  const dayDir = path.join(ROOT_DIR, 'output', runKey);
+  fs.mkdirSync(dayDir, { recursive: true });
+
+  const histPath = resolveHistoryPath(cfg);
+  const hist = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : { posts: [] };
+  const recentBvids = (Array.isArray(hist.posts) ? hist.posts : []).slice(-100).map((p) => p.bvid).filter(Boolean);
+
+  console.log(`🇨🇳 [1/3] Đang quét & tải video Trung Quốc viral triệu view từ Bilibili (${runKey})...`);
+  const rawSourcePath = path.join(dayDir, 'source-raw.mp4');
+  const sourceMeta = await fetchTrendingChineseVideo({ recentBvids, outMp4Path: rawSourcePath });
+  console.log(
+    `  ✅ Đã tải: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, ${sourceMeta.views.toLocaleString()} views)`
+  );
+  console.log(`     Tiêu đề gốc: ${sourceMeta.zh_title}`);
+
+  // Cắt gọn <= 62s nếu clip gốc dài hơn để vừa chuẩn YouTube Shorts & Facebook Reels
+  const sourcePath = path.join(dayDir, 'source.mp4');
+  let effectiveDur = sourceMeta.video_meta.duration;
+  if (effectiveDur > MAX_CLIP_SEC) {
+    runFfmpeg(['-y', '-i', rawSourcePath, '-t', String(MAX_CLIP_SEC), '-c', 'copy', sourcePath], 'trim-source');
+    fs.unlinkSync(rawSourcePath);
+    effectiveDur = probeVideoFile(sourcePath)?.duration || MAX_CLIP_SEC;
+  } else {
+    fs.renameSync(rawSourcePath, sourcePath);
+  }
+
+  // Tạo bản xem trước siêu nhẹ (~1-2MB) gửi Gemini xem hình & nghe tiếng Trung cực nhanh
+  console.log(`🧠 [2/3] Đang gửi video sang Gemini Multimodal xem hình, nghe thoại Trung & biên dịch Vietsub/Lồng tiếng...`);
+  const previewPath = path.join(dayDir, 'preview-ai.mp4');
+  runFfmpeg(
+    [
+      '-y', '-i', sourcePath,
+      '-vf', 'scale=426:-2,fps=4',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '32',
+      '-c:a', 'aac', '-b:a', '48k', '-ac', '1',
+      previewPath,
+    ],
+    'make-ai-preview'
+  );
+
+  let uploaded = null;
+  let dubPlan = null;
+  try {
+    uploaded = await uploadVideoToGeminiFileApi(previewPath, apiKey);
+    dubPlan = await analyzeAndDubWithGemini({
+      fileUri: uploaded.uri,
+      sourceMeta,
+      effectiveDur,
+      contentConfig: cfg,
+      apiKey,
+    });
+  } finally {
+    if (uploaded?.name) await deleteGeminiFile(uploaded.name, apiKey);
+    if (fs.existsSync(previewPath)) fs.unlinkSync(previewPath);
+  }
+
+  // Chuẩn hóa danh sách segments an toàn thời gian & lọc sạch tuyệt đối ký tự chữ Hán/CJK sót lại
+  const stripCjk = (str) =>
+    String(str || '')
+      .replace(/[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+  const rawSegs = Array.isArray(dubPlan.segments) ? dubPlan.segments : [];
+  const cleanSegs = rawSegs
+    .map((s) => ({
+      start_sec: Math.max(0, Math.min(effectiveDur - 0.8, Number(s.start_sec) || 0)),
+      end_sec: Math.max(0.8, Math.min(effectiveDur, Number(s.end_sec) || effectiveDur)),
+      vi_dub: stripCjk(s.vi_dub || s.vi_sub),
+      vi_sub: stripCjk(s.vi_sub || s.vi_dub),
+      pace: s.pace || 'normal',
+    }))
+    .filter((s) => s.vi_dub.length > 0 && s.end_sec > s.start_sec + 0.4)
+    .sort((a, b) => a.start_sec - b.start_sec);
+
+  if (cleanSegs.length === 0) {
+    throw new Error('Gemini không trả về đoạn lồng tiếng nào hợp lệ.');
+  }
+
+  const dubData = {
+    channel: opts.channel,
+    page_name: cfg.page_name,
+    date: opts.date,
+    slot: opts.slot,
+    run_key: runKey,
+    effective_duration: effectiveDur,
+    source: sourceMeta,
+    vi_title: stripCjk(dubPlan.vi_title) || `Trạm Vietsub: ${sourceMeta.bvid}`,
+    top_banner: stripCjk(dubPlan.top_banner) || 'TRẠM VIETSUB | XEM LÀ CƯỜI XỈU!',
+    caption: dubPlan.caption || '',
+    first_comment: stripCjk(dubPlan.first_comment) || cfg.first_comment_fallback,
+    cta_banner: stripCjk(dubPlan.cta_banner) || 'THÍCH & THEO DÕI XEM CLIP MỚI MỖI NGÀY!',
+    segments: cleanSegs,
+  };
+
+  fs.writeFileSync(path.join(dayDir, 'dub.json'), JSON.stringify(dubData, null, 2), 'utf8');
+  console.log(`✅ [3/3] Đã biên dịch xong ${cleanSegs.length} đoạn Vietsub & Lồng tiếng: output/${runKey}/dub.json!`);
+}
+
+main().catch((err) => {
+  console.error('❌ Lỗi tạo kịch bản Vietsub/Lồng tiếng Trung Quốc:', err.message);
+  process.exit(1);
+});
