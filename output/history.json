@@ -111,6 +111,20 @@
       "youtube_video_id": "s3RVFUKzCwg",
       "youtube_url": "https://youtube.com/shorts/s3RVFUKzCwg",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-27-morning",
+      "date": "2026-12-27",
+      "slot": "morning",
+      "episode": 8,
+      "topic": "Dùng AI xóa vật thể và phông nền video cực nét chỉ với một chạm",
+      "title": "MẸO AI #08: Xóa vật thể và phông nền video siêu tốc bằng AI",
+      "mode": "reels",
+      "video_id": "1486090410307154",
+      "post_id": "122107593039587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-27T00:48:46.649Z"
     }
   ]
 }
