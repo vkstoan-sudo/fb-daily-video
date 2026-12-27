@@ -24,6 +24,7 @@ import {
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
+import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -629,7 +630,20 @@ async function main() {
       i === 0
         ? `fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`
         : `fade=t=in:st=0:d=0.06,fade=t=out:st=${Math.max(0.25, dur - 0.06).toFixed(2)}:d=0.06`;
-    const reelVf = [...capFilters, fadeStr].join(',');
+    const followOps =
+      i === reelScenes.length - 1
+        ? buildFollowCtaFilters({
+            workDir,
+            prefix: 'fb-rcta',
+            fontPath: resolveDedicatedVietnameseFont('extrabold'),
+            totalDurationSec: dur,
+            showLastSec: Math.min(3.8, dur),
+            isLandscape: false,
+            headline: 'BẤM THEO DÕI / ĐĂNG KÝ NGAY!',
+            subline: 'ĐÓN LỊCH & NHẬN ĐỊNH 17H MỖI NGÀY',
+          })
+        : [];
+    const reelVf = [...capFilters, ...followOps, fadeStr].join(',');
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '24', '-t', dur.toFixed(2), '-i', framePng,
@@ -790,11 +804,22 @@ async function main() {
       outWav,
     });
     const outMp4 = path.join(workDir, 'bc-outro.mp4');
+    const outFollowOps = buildFollowCtaFilters({
+      workDir,
+      prefix: 'fb-bccta',
+      fontPath: resolveDedicatedVietnameseFont('extrabold'),
+      totalDurationSec: outDur,
+      showLastSec: Math.min(9.0, outDur),
+      isLandscape: true,
+      headline: 'BẤM ĐĂNG KÝ KÊNH & BẬT CHUÔNG NGAY!',
+      subline: 'ĐÓN LỊCH THI ĐẤU & NHẬN ĐỊNH BÓNG ĐÁ 17H MỖI NGÀY',
+    });
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '15', '-t', outDur.toFixed(2), '-i', introPng,
         '-i', outWav,
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
+        '-vf', outFollowOps.join(','),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
         '-c:a', 'aac', '-b:a', '160k', '-shortest',
         outMp4,
       ],

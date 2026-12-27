@@ -189,7 +189,7 @@ NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TI�
    - Nếu nhân vật trong video đang nói tiếng Trung -> dịch thoát ý thật tự nhiên, dí dỏm như người Việt nói chuyện đời thường!
    - Nếu là đoạn hành động / biểu cảm không có lời nói -> viết lời bình luận lồng tiếng ngắn gọn, bắt trúng khoảnh khắc gây cười/bất ngờ trên hình!
    - **QUY TẮC VÀNG ĐỒNG BỘ TỐC ĐỘ**: Mỗi đoạn vi_dub dài tối đa khoảng **3.4 từ tiếng Việt cho mỗi giây** của đoạn đó (ví dụ đoạn dài 5 giây chỉ viết 12-17 từ tiếng Việt) để giọng lồng tiếng khớp mượt với hình ảnh, không bao giờ nói quá dài bị tràn sang cảnh sau!
-   - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."), đoạn cuối kết tự nhiên mời người xem bình luận.
+   - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."). **Đoạn cuối BẮT BUỘC chốt bằng 1 câu lồng tiếng kêu gọi Follow tự nhiên**, ví dụ: "Cười xỉu luôn! Bấm Theo dõi Trạm Vietsub ngay để mỗi ngày xem clip hot mới nhé!" để chuyển người xem thành người theo dõi thật!
 3. **QUY TẮC BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU THANH ĐIỆU ĐẦY ĐỦ**:
    - MỌI trường (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`) PHẢI viết tiếng Việt có đầy đủ dấu thanh điệu (sắc, huyền, hỏi, ngã, nặng, ă, â, đ, ê, ô, ơ, ư).
    - VÍ DỤ ĐÚNG: "Ăn vào là nghẹn ứ họng không thở nổi!"

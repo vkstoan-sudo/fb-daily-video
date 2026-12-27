@@ -25,6 +25,7 @@ import {
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
+import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -475,13 +476,24 @@ function renderSceneClip({
     filters.push(`[${currentLabel}]${escapedCtaFile ? `copy[${subOutLabel}]` : `${fadeFilter}[vout]`}`);
   }
 
-  // Thanh CTA Thích & Lưu nổi bật ở cảnh cuối để kích thích người xem bấm Thích/Follow tự nhiên
+  // Thanh CTA Thích & Lưu + Bảng nút đỏ nhấp nháy "BẤM THEO DÕI / ĐĂNG KÝ NGAY!" ở 3.8 giây cuối cảnh chốt
   if (escapedCtaFile) {
+    const followCtaFilters = buildFollowCtaFilters({
+      workDir,
+      prefix: `rv-s${sceneIndex}`,
+      fontPath: extraBoldFontPath || fontPath,
+      totalDurationSec: durationSec,
+      showLastSec: Math.min(3.8, durationSec),
+      isLandscape: false,
+      headline: 'BẤM THEO DÕI / ĐĂNG KÝ NGAY!',
+      subline: 'ĐÓN XEM TẬP MỚI MỖI NGÀY',
+    });
     filters.push(
       `[vsub]drawtext=fontfile='${escapedFont}':textfile='${escapedCtaFile}':expansion=none:` +
         `fontcolor=${badgeText}:fontsize=36:` +
         `x=(w-text_w)/2:y=h*0.82:` +
         `box=1:boxcolor=${badgeBg}@0.96:boxborderw=20,` +
+        `${followCtaFilters.join(',')},` +
         `${fadeFilter}[vout]`
     );
   }

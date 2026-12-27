@@ -151,7 +151,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
         "sfx": "whoosh"
       },
       {
-        "narration": "Đặt câu hỏi bình chọn 1 hay 2 + mời bấm Thích, bình luận và Theo dõi Điểm Tin Viral 24/7 lúc ${nextSlot} (20-28 từ)",
+        "narration": "Đặt câu hỏi bình chọn 1 hay 2 cực gọn + BẮT BUỘC chốt bằng giọng đọc kêu gọi Follow rõ ràng: 'Bấm Theo dõi Điểm Tin Viral ngay để ${nextSlot} không bỏ lỡ tin nóng tiếp theo nhé!' (22-30 từ)",
         "subtitle": "Bạn đứng về phe nào?",
         "stock_keywords": "2-3 English keywords matching this story",
         "pace": "emphatic",

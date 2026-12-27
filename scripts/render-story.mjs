@@ -25,6 +25,7 @@ import {
   sanitizeDisplayText,
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
+import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -438,10 +439,27 @@ async function buildStoryVideo() {
       : ['-f', 'lavfi', '-i', `color=c=#09090B:s=1280x720:r=15:d=${chDur.toFixed(2)}`];
 
     // Sóng âm thanh phát thanh trực tiếp chuẩn Radio Đêm Khuya (cột phải bảng chân trang) + thanh tiến độ hồi
+    const storyFollowOps =
+      chIdx === story.chapters.length
+        ? buildFollowCtaFilters({
+            workDir,
+            prefix: 'st-fcta',
+            fontPath: resolveDedicatedVietnameseFont('extrabold'),
+            totalDurationSec: chDur,
+            showLastSec: Math.min(10.0, chDur),
+            isLandscape: true,
+            headline: 'BẤM ĐĂNG KÝ KÊNH & BẬT CHUÔNG NGAY!',
+            subline:
+              opts.channel === 'ky-uc-8x-radio'
+                ? 'ĐÓN SỐ RADIO TÂM SỰ 8X MỚI LÚC 20H MỖI TỐI'
+                : 'ĐÓN NGHE TRUYỆN MA MỚI LÚC 21H MỖI ĐÊM',
+          })
+        : [];
     const segFc = [
       `[0:v]${vfParts.join(',')},` +
         `drawbox=x=0:y=0:w=iw:h=6:color=white@0.18:t=fill,` +
-        `drawbox=x=0:y=0:w='iw*min(1,t/${chDur.toFixed(3)})':h=6:color=${themeAccent}@0.95:t=fill[vbase]`,
+        `drawbox=x=0:y=0:w='iw*min(1,t/${chDur.toFixed(3)})':h=6:color=${themeAccent}@0.95:t=fill` +
+        `${storyFollowOps.length ? ',' + storyFollowOps.join(',') : ''}[vbase]`,
       `[1:a]volume=2.4,showwaves=s=380x44:mode=cline:scale=sqrt:draw=full:rate=15:colors=${themeAccent}|${themeTitleColor},format=rgba[wave]`,
       `[vbase][wave]overlay=x=860:y=642[vout]`,
     ].join(';');

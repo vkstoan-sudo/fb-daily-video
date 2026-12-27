@@ -24,6 +24,7 @@ import {
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
+import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -343,6 +344,18 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
     `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(b2Txt)}':expansion=none:fontcolor=#CBD5E1:fontsize=34:line_spacing=12:x=104:y=1162`,
     `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(srcTxt)}':expansion=none:fontcolor=#0F172A:fontsize=24:x=(w-text_w)/2:y=1564`,
     ...capFilters,
+    ...(sceneIdx === totalScenes - 1
+      ? buildFollowCtaFilters({
+          workDir,
+          prefix: 'asc-rcta',
+          fontPath: extraFont,
+          totalDurationSec: dur,
+          showLastSec: Math.min(3.8, dur),
+          isLandscape: false,
+          headline: 'BẤM THEO DÕI / ĐĂNG KÝ NGAY!',
+          subline: 'ĐÓN CẢNH BÁO LỪA ĐẢO 18H30 MỖI TỐI',
+        })
+      : []),
     fadeStr,
   ].join(',');
 
@@ -735,11 +748,22 @@ async function main() {
       outWav: outWav,
     });
     const outMp4 = path.join(workDir, 'bc-outro.mp4');
+    const outFollowOps = buildFollowCtaFilters({
+      workDir,
+      prefix: 'asc-bccta',
+      fontPath: resolveDedicatedVietnameseFont('extrabold'),
+      totalDurationSec: outDur,
+      showLastSec: Math.min(9.0, outDur),
+      isLandscape: true,
+      headline: 'BẤM ĐĂNG KÝ KÊNH & CHIA SẺ CHO GIA ĐÌNH!',
+      subline: 'ĐÓN BẢN TIN CẢNH GIÁC LỪA ĐẢO 18H30 MỖI TỐI',
+    });
     runFfmpeg(
       [
         '-y', '-loop', '1', '-framerate', '15', '-t', outDur.toFixed(2), '-i', introPng,
         '-i', outWav,
-        '-c:v', 'libx264', '-tune', 'stillimage', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
+        '-vf', outFollowOps.join(','),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', '-r', '15',
         '-c:a', 'aac', '-b:a', '160k', '-shortest',
         outMp4,
       ],

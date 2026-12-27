@@ -27,6 +27,7 @@ import {
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
+import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -258,10 +259,25 @@ async function main() {
     bgmInputIdx = 2;
   }
 
+  // Bảng nút đỏ nhấp nháy kêu gọi bấm Theo dõi / Đăng ký nổi bật ở 4 giây cuối video!
+  const followCtaFilters = buildFollowCtaFilters({
+    workDir,
+    prefix: 'cn-fcta',
+    fontPath: extraFont,
+    totalDurationSec: finalDur,
+    showLastSec: 4.0,
+    isLandscape: false,
+    headline: 'BẤM THEO DÕI / ĐĂNG KÝ NGAY!',
+    subline:
+      opts.channel === 'review-do-hay'
+        ? 'SĂN ĐỒ TIỆN ÍCH GIÁ HỜI MỖI NGÀY'
+        : 'ĐÓN XEM CLIP HOT VIETSUB MỖI NGÀY',
+  });
+
   // Video filter graph: giữ sắc nét tối đa cho cả video gốc Ngang và Dọc
   const vFilters = [];
   if (isPortrait) {
-    // Video dọc: phủ đầy 1080x1920 + thanh rạp hát che sạch phụ đề chữ Trung cũ + tiêu đề Hook 4s phía trên
+    // Video dọc: phủ đầy 1080x1920 + thanh rạp hát che sạch phụ đề chữ Trung cũ + tiêu đề Hook 4s phía trên + CTA Follow 4s cuối
     vFilters.push(
       `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,tpad=stop_mode=clone:stop_duration=2,` +
         `drawbox=x=0:y=0:w=1080:h=240:color=#020617@0.48:t=fill,` +
@@ -272,11 +288,11 @@ async function main() {
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=140:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=50:line_spacing=12:x=(w-text_w)/2:y=245:box=1:boxcolor=#0F172A@0.88:boxborderw=20:borderw=4:bordercolor=black:enable='between(t,0,4.0)',` +
         `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(creditFile)}':expansion=none:fontcolor=#FDE68A:fontsize=25:x=(w-text_w)/2:y=1565:box=1:boxcolor=#0F172A@0.86:boxborderw=12,` +
-        `${allCapFilters.join(',')}[vout]`
+        `${allCapFilters.join(',')},${followCtaFilters.join(',')}[vout]`
     );
   } else {
     // Video ngang 16:9: nền mờ tối từ chính video + khung video gốc 1080x610 sắc nét ở giữa (không mất mặt nhân vật!)
-    // + tiêu đề lớn đỏ/vàng phía trên + Vietsub CapCut khổng lồ ngay dưới khung hình!
+    // + tiêu đề lớn đỏ/vàng phía trên + Vietsub CapCut khổng lồ ngay dưới khung hình + CTA Follow 4s cuối!
     vFilters.push(
       `[0:v]tpad=stop_mode=clone:stop_duration=2,split=2[bgraw][fgraw]`,
       `[bgraw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=18:3,eq=brightness=-0.28:contrast=1.08[vbg]`,
@@ -288,9 +304,9 @@ async function main() {
         `drawbox=x=0:y=0:w=iw:h=14:color=white@0.25:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${finalDur.toFixed(3)})':h=14:color=#F59E0B@0.98:t=fill,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=155:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
-        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=54:line_spacing=14:x=(w-text_w)/2:y=275:borderw=4:bordercolor=black:shadowcolor=black@0.85:shadowx=3:shadowy=3,` +
+        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=54:line_spacing=14:x=(w-text_w)/2:y=275:borderw=4:bordercolor=black:shadowcolor=black@0.85:shadowx=3:shadowy=3:enable='lt(t,${Math.max(4, finalDur - 4.1).toFixed(2)})',` +
         `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(creditFile)}':expansion=none:fontcolor=#FDE68A:fontsize=25:x=(w-text_w)/2:y=1555:box=1:boxcolor=#0F172A@0.85:boxborderw=14,` +
-        `${allCapFilters.join(',')}[vout]`
+        `${allCapFilters.join(',')},${followCtaFilters.join(',')}[vout]`
     );
   }
 

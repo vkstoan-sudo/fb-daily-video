@@ -185,7 +185,7 @@ NHIỆM VỤ CỦA BẠN (XEM KỸ TỪNG CẢNH DEMO TRONG VIDEO):
 1. Viết kịch bản **REVIEW LỒNG TIẾNG VIỆT + VIETSUB** gồm 5 đến 9 phân đoạn liên tiếp (segments) phủ từ 0.0s đến ${Math.max(5, effectiveDur - 0.5).toFixed(1)}s:
    - Đoạn 1 (0.0s): Mở bằng câu **Hook chốt sự chú ý trong 2 giây đầu** (KHÔNG chào "Xin chào các bạn..."). Ví dụ: "Bảo sao món đồ này đang cháy hàng trên Shopee..." hoặc "Nhà ai hay gặp cảnh này thì sắm ngay em này!".
    - Các đoạn giữa: Bám sát đúng hình ảnh test sản phẩm đang chạy trong video, nêu rõ **3 lợi ích thực tế** + nhận xét công tâm như người dùng thật (tuyệt đối KHÔNG bịa giá tiền cụ thể).
-   - Đoạn cuối: Kết gọn cực tự nhiên mời người xem bấm link săn sale: **"Link sản phẩm chính hãng mình đã ghim sẵn ngay dưới bình luận đầu tiên rồi nhé!"**
+   - Đoạn cuối: Kết gọn cực tự nhiên **kết hợp cả 2 lời kêu gọi bấm link Shopee + bấm Theo dõi kênh**: **"Link săn sale chính hãng mình ghim ngay dưới bình luận đầu tiên, nhớ bấm Theo dõi kênh để mỗi ngày săn thêm món đồ hay giá hời nhé!"**
    - **QUY TẮC TỐC ĐỘ**: Mỗi đoạn \`vi_dub\` dài tối đa **3.4 từ/giây** để giọng đọc khớp mượt khung hình, không bao giờ bị tràn.
 2. **BẮT BUỘC 100% TIẾNG VIỆT CÓ ĐẦY ĐỦ DẤU THANH ĐIỆU**:
    - ĐÚNG: "Nhỏ gọn mà hút sạch bong bụi mịn trong kẽ ghế ô tô!"
