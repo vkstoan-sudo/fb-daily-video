@@ -114,6 +114,19 @@ export const CHANNEL_VISUAL_CONTEXT = {
       'football match stadium green grass',
     ],
   },
+  'chong-lua-dao': {
+    anchor: 'security',
+    fallbackQueries: [
+      'smartphone call',
+      'cybersecurity',
+      'laptop dark',
+      'credit card',
+      'police car',
+      'padlock security',
+      'courthouse law',
+      'money bank',
+    ],
+  },
 };
 
 const BAD_TITLE_PATTERN =

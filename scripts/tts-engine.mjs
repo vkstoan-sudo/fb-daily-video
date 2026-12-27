@@ -74,6 +74,11 @@ export const CHANNEL_VOICE_PROFILES = {
     edgeVoice: 'vi-VN-HoaiMyNeural',
     tag: 'warmly, cheerfully, friendly',
   },
+  'chong-lua-dao': {
+    geminiVoice: 'Orus',
+    edgeVoice: 'vi-VN-NamMinhNeural',
+    tag: 'serious, investigative, authoritative, clear',
+  },
 };
 
 const PACE_TAGS = {

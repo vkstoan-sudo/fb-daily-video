@@ -1,5 +1,5 @@
 {
-  "_huong_dan": "18 link rút gọn Shopee Affiliate chính chủ cho toàn bộ 8 kênh. Hệ thống tự động chấm điểm khớp từ khóa chủ đề video để chọn đúng sản phẩm phù hợp nhất, gắn vào Bình luận đầu tiên Facebook (an toàn Reach) và Mô tả YouTube.",
+  "_huong_dan": "21 link rút gọn Shopee Affiliate chính chủ cho toàn bộ 9 kênh. Hệ thống tự động chấm điểm khớp từ khóa chủ đề video để chọn đúng sản phẩm phù hợp nhất, gắn vào Bình luận đầu tiên Facebook (an toàn Reach) và Mô tả YouTube.",
   "channels": {
     "vf3": {
       "enabled": true,
@@ -172,6 +172,31 @@
           "label": "Giày đá bóng nam Vapor 16 Elite sân cỏ nhân tạo (Shop Yêu thích)",
           "keywords": ["đá bóng", "sân cỏ", "bàn thắng", "tiền đạo", "thủ môn", "dự đoán", "tỷ số", "cầu thủ"],
           "url": "https://s.shopee.vn/8AYkN2iZ8a"
+        }
+      ]
+    },
+    "chong-lua-dao": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_LUA_DAO",
+      "default_item": {
+        "label": "Kính cường lực chống nhìn trộm bảo vệ mã PIN & OTP điện thoại (20k+ đã bán)",
+        "url": "https://s.shopee.vn/6q3MrJTNvn"
+      },
+      "items": [
+        {
+          "label": "Kính cường lực chống nhìn trộm tự dán bảo mật OTP & ngân hàng (20k+ đã bán)",
+          "keywords": ["otp", "ngân hàng", "điện thoại", "app", "apk", "mã độc", "tài khoản", "thẻ tín dụng", "mật khẩu", "tin nhắn", "sms", "vneid", "qr"],
+          "url": "https://s.shopee.vn/6q3MrJTNvn"
+        },
+        {
+          "label": "Camera WiFi EZVIZ Trong Nhà Xoay 360 Đàm Thoại 2 Chiều bảo vệ gia đình (Shopee Mall)",
+          "keywords": ["gia đình", "cha mẹ", "người thân", "nhà", "shipper", "giao hàng", "điện lực", "bắt cóc", "an ninh", "trộm", "cửa"],
+          "url": "https://s.shopee.vn/3LTUguaKhc"
+        },
+        {
+          "label": "Sách Đọc Vị Bất Kỳ Ai - Nghệ Thuật Nhìn Thấu Tâm Can & Nhận Diện Dối Trá (Shopee Mall)",
+          "keywords": ["tâm lý", "thao túng", "đất đai", "hợp đồng", "tình cảm", "đầu tư", "sàn ảo", "việc nhẹ", "cộng tác viên", "lừa gạt", "luật sư", "lấy lại tiền"],
+          "url": "https://s.shopee.vn/2VuNhOMKMk"
         }
       ]
     }

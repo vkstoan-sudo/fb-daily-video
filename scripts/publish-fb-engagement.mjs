@@ -98,6 +98,15 @@ const CHANNEL_THEMES = {
     footer: 'BẠN CHỌN MÓN NÀO? BẤM THÍCH & BÌNH LUẬN CÔNG THỨC YÊU THÍCH!',
     styleHint: '1 câu hỏi bình chọn 1 vs 2 về món cơm nhà Việt Nam siêu đưa cơm hoặc mẹo nấu ăn nhanh gọn khiến hội yêu bếp muốn bấm Thích và bình luận ngay (ví dụ: Thịt kho tàu hay Cá kho tộ? Sườn xào chua ngọt hay Cánh gà chiên mắm?)',
   },
+  'chong-lua-dao': {
+    bg: '#090D16',
+    card: '#111827',
+    accent: '#DC2626',
+    badgeText: '#FFFFFF',
+    header: 'CẢNH GIÁC LỪA ĐẢO 24/7 | THỬ TÀI NHẬN DIỆN',
+    footer: 'BẠN XỬ LÝ THẾ NÀO? BẤM THÍCH & BÌNH LUẬN ĐỂ CÙNG CẢNH GIÁC!',
+    styleHint: '1 câu đố tình huống nhận diện bẫy lừa đảo trực tuyến cực thực tế tại Việt Nam (ví dụ cuộc gọi giả danh shipper, tin nhắn khóa tài khoản, việc nhẹ lương cao, mã QR lạ) với 2 phương án xử lý 1 vs 2 để mọi người tranh luận và chia sẻ cho cha mẹ, gia đình',
+  },
 };
 
 function parseArgs(argv) {

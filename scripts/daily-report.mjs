@@ -99,6 +99,15 @@ const MANAGED_CHANNELS = [
     historyFiles: ['output/history-am-thuc.json', 'output/history-engagement-am-thuc.json'],
     ytProject: 2,
   },
+  {
+    index: 9,
+    key: 'chong-lua-dao',
+    shortName: 'Cảnh Giác Lừa Đảo 24/7',
+    scheduleLabel: 'Ảnh 12h | 18h30: Poster + Reels + Điều tra 16:9',
+    configIds: ['chong-lua-dao'],
+    historyFiles: ['output/history-chong-lua-dao.json', 'output/history-engagement-chong-lua-dao.json'],
+    ytProject: 2,
+  },
 ];
 
 function parseArgs(argv) {
@@ -523,7 +532,7 @@ async function main() {
   }
 
   // In bảng console + GitHub Step Summary
-  console.log('\n=== TÓM TẮT QUẢN TRỊ 7 KÊNH ===');
+  console.log(`\n=== TÓM TẮT QUẢN TRỊ ${MANAGED_CHANNELS.length} KÊNH ===`);
   for (const r of results) {
     const fbTxt = r.fb.ok ? `FB ${r.fb.followers} flw (${r.fb.recentLikes} like)` : `FB ERR: ${r.fb.error}`;
     const ytTxt = r.yt.ok ? `YT ${r.yt.subscribers} sub / ${r.yt.views} view / ${r.yt.videos} vid` : `YT ERR: ${r.yt.error}`;
@@ -535,7 +544,7 @@ async function main() {
 
   if (process.env.GITHUB_STEP_SUMMARY) {
     const mdRows = [
-      `## 📊 Báo cáo Quản trị 7 Kênh — ${dateDisplay}`,
+      `## 📊 Báo cáo Quản trị ${MANAGED_CHANNELS.length} Kênh — ${dateDisplay}`,
       ``,
       `| # | Kênh | FB Follow | FB Tương tác (10 bài) | YT Subs | YT Views | YT Videos | Hôm nay |`,
       `|---|---|---|---|---|---|---|---|`,
@@ -560,7 +569,7 @@ async function main() {
     } else {
       await sendTelegramMessage(tgToken, tgChat, msg1Lines.join('\n'));
       await sendTelegramMessage(tgToken, tgChat, msg2Lines.join('\n'));
-      console.log('✅ Đã gửi trọn bộ Báo cáo Quản trị Chi tiết 7 Kênh về Telegram!');
+      console.log(`✅ Đã gửi trọn bộ Báo cáo Quản trị Chi tiết ${MANAGED_CHANNELS.length} Kênh về Telegram!`);
     }
   }
 }

@@ -1,0 +1,41 @@
+{
+  "channel_id": "chong-lua-dao",
+  "page_name": "Cảnh Giác Lừa Đảo 24/7",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61598130870144",
+  "youtube_channel_url": "https://www.youtube.com/@CanhGiacLuaDao247",
+  "first_comment_fallback": "🛡️ Bạn hoặc người thân đã từng gặp chiêu trò lừa đảo tương tự chưa? Bấm Thích, Chia sẻ ngay cho gia đình cùng phòng tránh và bình luận câu chuyện bên dưới nhé!",
+  "fb_page_id_env": "FB_PAGE_ID_LUA_DAO",
+  "fb_token_env": "FB_PAGE_TOKEN_LUA_DAO",
+  "yt_refresh_token_env": "YT_REFRESH_TOKEN_LUA_DAO",
+  "yt_client_id_env": "YT_CLIENT_ID_2",
+  "yt_client_secret_env": "YT_CLIENT_SECRET_2",
+  "tg_chat_id_env": "TELEGRAM_CHAT_ID_LUA_DAO",
+  "yt_category_id": "27",
+  "yt_default_tags": [
+    "Phòng chống lừa đảo",
+    "Cảnh giác lừa đảo",
+    "Bóc tách thủ đoạn lừa đảo",
+    "Lừa đảo công nghệ cao",
+    "An toàn mạng Việt Nam",
+    "Phân tích tâm lý tội phạm",
+    "Cảnh Giác Lừa Đảo 247"
+  ],
+  "history_file": "output/history-chong-lua-dao.json",
+  "language": "vi",
+  "series_prefix": "CẢNH GIÁC LỪA ĐẢO",
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "+4%",
+  "bgm_file": "assets/bgm-debate.mp3",
+  "bgm_volume": 0.13,
+  "badge_bg": "0xDC2626",
+  "badge_text": "white",
+  "progress_color": "0xF59E0B",
+  "cta": "Hãy bấm Thích, Chia sẻ cho người thân và Đăng ký Cảnh Giác Lừa Đảo 24/7 để tự bảo vệ gia đình lúc 18:30 mỗi tối!",
+  "default_hashtags": [
+    "#CanhGiacLuaDao",
+    "#PhongChongLuaDao",
+    "#LuaDaoCongNgheCao",
+    "#AnToanMang",
+    "#CanhBaoLuaDao"
+  ]
+}

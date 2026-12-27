@@ -1,4 +1,4 @@
-name: Đăng Bài Tương Tác 12:00 trưa (Kéo Thích & Bình Luận cho 5 Page)
+name: Đăng Bài Tương Tác 12:00 trưa (Kéo Thích & Bình Luận cho 8 Page)
 
 on:
   # Đã chuyển lịch hẹn giờ sang Cloudflare Worker chuẩn giờ VN (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
@@ -17,6 +17,7 @@ on:
           - truyen-ma
           - ky-uc-8x
           - am-thuc
+          - chong-lua-dao
         default: all
       dry_run:
         description: 'Chạy thử (chỉ dựng ảnh 1080x1080, KHÔNG đăng thật)'
@@ -42,6 +43,7 @@ jobs:
           - truyen-ma
           - ky-uc-8x
           - am-thuc
+          - chong-lua-dao
 
     steps:
       - name: Kiểm tra kênh cần chạy
@@ -98,6 +100,8 @@ jobs:
           FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
           FB_PAGE_ID_AM_THUC: ${{ secrets.FB_PAGE_ID_AM_THUC }}
           FB_PAGE_TOKEN_AM_THUC: ${{ secrets.FB_PAGE_TOKEN_AM_THUC }}
+          FB_PAGE_ID_LUA_DAO: ${{ secrets.FB_PAGE_ID_LUA_DAO }}
+          FB_PAGE_TOKEN_LUA_DAO: ${{ secrets.FB_PAGE_TOKEN_LUA_DAO }}
         run: |
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             node scripts/publish-fb-engagement.mjs --channel "${{ matrix.channel }}" --dry-run
