@@ -198,7 +198,7 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
   try {
     const pageUrl = `https://graph.facebook.com/${graphVersion}/${encodeURIComponent(
       pageId
-    )}?fields=name,followers_count,fan_count,link&access_token=${encodeURIComponent(token)}`;
+    )}?fields=name,followers_count,fan_count,link,instagram_business_account{id,username,followers_count,media_count}&access_token=${encodeURIComponent(token)}`;
     const pageRes = await fetch(pageUrl, { signal: AbortSignal.timeout(15000) });
     const pageData = await pageRes.json();
     if (!pageRes.ok || pageData.error) {
@@ -232,6 +232,7 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
       // Không làm lỗi tổng nếu không đọc được feed chi tiết
     }
 
+    const igBiz = pageData.instagram_business_account || null;
     return {
       ok: true,
       name: pageData.name || '',
@@ -242,6 +243,14 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
       recentLikes,
       recentComments,
       recentShares,
+      ig: igBiz?.id
+        ? {
+            id: igBiz.id,
+            username: igBiz.username || '',
+            followers: Number(igBiz.followers_count ?? 0),
+            media: Number(igBiz.media_count ?? 0),
+          }
+        : null,
     };
   } catch (err) {
     return { ok: false, error: err.message };
@@ -523,9 +532,14 @@ async function main() {
       ? `▶️ YT (${escapeHtml(r.yt.customUrl || 'OK')}): <b>${fmtNum(r.yt.subscribers)}${fmtDelta(r.yt.subscribers, p.yt_subs)}</b> sub | 👁️ <b>${fmtNum(r.yt.views)}${fmtDelta(r.yt.views, p.yt_views)}</b> view | 🎞️ ${fmtNum(r.yt.videos)} video`
       : `▶️ YT: ⚠️ ${escapeHtml(r.yt.error)}`;
 
+    const igLine = r.fb.ok && r.fb.ig
+      ? `   📸 IG (@${escapeHtml(r.fb.ig.username || r.fb.ig.id)}): <b>${fmtNum(r.fb.ig.followers)}</b> follow | 🎞️ ${fmtNum(r.fb.ig.media)} bài`
+      : '';
+
     msg2Lines.push(
       `<b>${r.index}. ${escapeHtml(r.shortName)}</b> (${postsDay} bài hôm nay)`,
       `   ${fbLine}`,
+      ...(igLine ? [igLine] : []),
       `   ${ytLine}`,
       `   🕒 <i>${escapeHtml(r.scheduleLabel)}</i>`
     );

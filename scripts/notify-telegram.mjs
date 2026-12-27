@@ -114,6 +114,7 @@ async function main() {
   const ytRes = readJsonSafe(path.join(dayDir, 'youtube-result.json'));
   const ttRes = readJsonSafe(path.join(dayDir, 'tiktok-result.json'));
   const thRes = readJsonSafe(path.join(dayDir, 'threads-result.json'));
+  const igRes = readJsonSafe(path.join(dayDir, 'instagram-publish-result.json'));
   const videoPath = path.join(dayDir, 'reel.mp4');
   const hasVideo = fs.existsSync(videoPath) && fs.statSync(videoPath).size <= 48 * 1024 * 1024;
 
@@ -124,6 +125,7 @@ async function main() {
     ? ttRes.profile_url || `${ttRes.mode || 'direct'} (${ttRes.privacy_level || ''} · ${ttRes.status || ''})`
     : '';
   const thUrl = thRes?.permalink || '';
+  const igUrl = igRes?.url || '';
 
   // Trường hợp job bị lỗi: chỉ gửi cảnh báo ngắn cho adminChatId
   if (opts.status !== 'success') {
@@ -152,6 +154,7 @@ async function main() {
     if (ytUrl) lines.push(`▶️ YouTube Shorts: ${ytUrl}`);
     if (ttInfo) lines.push(`🎵 TikTok: ${escapeHtml(ttInfo)}`);
     if (thUrl) lines.push(`🧵 Threads: ${thUrl}`);
+    if (igUrl) lines.push(`📸 Instagram Reels: ${igUrl}`);
     if (script?.caption) {
       const shortCap = script.caption.length > 520 ? `${script.caption.slice(0, 517)}...` : script.caption;
       lines.push('', escapeHtml(shortCap));

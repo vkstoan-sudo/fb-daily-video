@@ -254,6 +254,26 @@ jobs:
             node scripts/publish-threads.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
           fi
 
+      - name: 3b3. Đăng chéo video lên Instagram Reels tương ứng (nếu đã liên kết)
+        if: steps.check_channel.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID_VF3: ${{ secrets.FB_PAGE_ID_VF3 }}
+          FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          FB_PAGE_ID_AM_THUC: ${{ secrets.FB_PAGE_ID_AM_THUC }}
+          FB_PAGE_TOKEN_AM_THUC: ${{ secrets.FB_PAGE_TOKEN_AM_THUC }}
+          IG_USER_ID_VF3: ${{ secrets.IG_USER_ID_VF3 }}
+          IG_USER_ID_AM_THUC: ${{ secrets.IG_USER_ID_AM_THUC }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-instagram.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}" --dry-run
+          else
+            node scripts/publish-instagram.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
+          fi
+
       - name: 3c. Gửi video & báo cáo lên Telegram (nếu đã cấu hình)
         if: ${{ always() && steps.check_channel.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
         continue-on-error: true
