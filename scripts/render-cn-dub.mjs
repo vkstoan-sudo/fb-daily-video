@@ -210,12 +210,15 @@ async function main() {
     return p;
   };
 
-  const badgeFile = writeTxt('badge', 'TRẠM VIETSUB 24/7 | LỒNG TIẾNG');
+  const badgeText = cfg.badge_text || 'TRẠM VIETSUB 24/7 | LỒNG TIẾNG';
+  const badgeBg = cfg.badge_bg && String(cfg.badge_bg).startsWith('#') ? cfg.badge_bg : '#DC2626';
+  const creditText = cfg.cta_bar_text
+    ? cfg.cta_bar_text
+    : `Nguồn: Bilibili (${dub.source?.bvid || 'CN'}) | THÍCH & BÌNH LUẬN NGAY!`;
+
+  const badgeFile = writeTxt('badge', badgeText);
   const hookFile = writeTxt('hook', wrapLines(dub.top_banner || dub.vi_title, 20, 2));
-  const creditFile = writeTxt(
-    'credit',
-    `Nguồn: Bilibili (${dub.source?.bvid || 'CN'}) | THÍCH & BÌNH LUẬN NGAY!`
-  );
+  const creditFile = writeTxt('credit', creditText);
 
   // Tạo chuỗi Vietsub nhảy từng cụm từ chuẩn CapCut cho toàn bộ thời lượng video
   const subY = isPortrait ? '1325' : '1215';
@@ -266,7 +269,7 @@ async function main() {
         `drawbox=x=32:y=1265:w=1016:h=5:color=#F59E0B@0.92:t=fill,` +
         `drawbox=x=0:y=0:w=iw:h=14:color=white@0.25:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${finalDur.toFixed(3)})':h=14:color=#F59E0B@0.98:t=fill,` +
-        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=140:box=1:boxcolor=#DC2626@0.95:boxborderw=18,` +
+        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=140:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=50:line_spacing=12:x=(w-text_w)/2:y=245:box=1:boxcolor=#0F172A@0.88:boxborderw=20:borderw=4:bordercolor=black:enable='between(t,0,4.0)',` +
         `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(creditFile)}':expansion=none:fontcolor=#FDE68A:fontsize=25:x=(w-text_w)/2:y=1565:box=1:boxcolor=#0F172A@0.86:boxborderw=12,` +
         `${allCapFilters.join(',')}[vout]`
@@ -284,7 +287,7 @@ async function main() {
         `drawbox=x=0:y=1130:w=1080:h=6:color=#F59E0B:t=fill,` +
         `drawbox=x=0:y=0:w=iw:h=14:color=white@0.25:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${finalDur.toFixed(3)})':h=14:color=#F59E0B@0.98:t=fill,` +
-        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=155:box=1:boxcolor=#DC2626@0.95:boxborderw=18,` +
+        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=155:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=54:line_spacing=14:x=(w-text_w)/2:y=275:borderw=4:bordercolor=black:shadowcolor=black@0.85:shadowx=3:shadowy=3,` +
         `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(creditFile)}':expansion=none:fontcolor=#FDE68A:fontsize=25:x=(w-text_w)/2:y=1555:box=1:boxcolor=#0F172A@0.85:boxborderw=14,` +
         `${allCapFilters.join(',')}[vout]`

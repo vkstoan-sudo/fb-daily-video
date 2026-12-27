@@ -126,6 +126,15 @@ const MANAGED_CHANNELS = [
     historyFiles: ['output/history-trung-quoc-viral.json'],
     ytProject: 3,
   },
+  {
+    index: 12,
+    key: 'review-do-hay',
+    shortName: 'Góc Đồ Tiện Ích 24/7',
+    scheduleLabel: '10h30 & 19h30: Review Đồ Hay + Link Shopee 1-1',
+    configIds: ['review-do-hay'],
+    historyFiles: ['output/history-review-do-hay.json'],
+    ytProject: 3,
+  },
 ];
 
 function parseArgs(argv) {

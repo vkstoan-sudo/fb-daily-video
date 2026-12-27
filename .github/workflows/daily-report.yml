@@ -1,4 +1,4 @@
-name: Báo cáo Quản trị Chi tiết 11 Kênh Hằng Ngày (07:00 sáng VN)
+name: Báo cáo Quản trị Chi tiết 12 Kênh Hằng Ngày (07:00 sáng VN)
 
 on:
   # Được kích hoạt tự động đúng 07:00 sáng giờ Việt Nam bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
@@ -52,7 +52,7 @@ jobs:
           fi
           echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
 
-      - name: Thu thập số liệu thật 11 kênh (FB + YT + IG + Cloud) & gửi báo cáo Telegram
+      - name: Thu thập số liệu thật 12 kênh (FB + YT + IG + Cloud) & gửi báo cáo Telegram
         env:
           FB_GRAPH_VERSION: 'v22.0'
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -78,6 +78,8 @@ jobs:
           FB_PAGE_TOKEN_VIRAL: ${{ secrets.FB_PAGE_TOKEN_VIRAL }}
           FB_PAGE_ID_TQ_VIRAL: ${{ secrets.FB_PAGE_ID_TQ_VIRAL }}
           FB_PAGE_TOKEN_TQ_VIRAL: ${{ secrets.FB_PAGE_TOKEN_TQ_VIRAL }}
+          FB_PAGE_ID_DO_TIEN_ICH: ${{ secrets.FB_PAGE_ID_DO_TIEN_ICH }}
+          FB_PAGE_TOKEN_DO_TIEN_ICH: ${{ secrets.FB_PAGE_TOKEN_DO_TIEN_ICH }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
@@ -95,6 +97,7 @@ jobs:
           YT_REFRESH_TOKEN_LUA_DAO: ${{ secrets.YT_REFRESH_TOKEN_LUA_DAO }}
           YT_REFRESH_TOKEN_VIRAL: ${{ secrets.YT_REFRESH_TOKEN_VIRAL }}
           YT_REFRESH_TOKEN_TQ_VIRAL: ${{ secrets.YT_REFRESH_TOKEN_TQ_VIRAL }}
+          YT_REFRESH_TOKEN_DO_TIEN_ICH: ${{ secrets.YT_REFRESH_TOKEN_DO_TIEN_ICH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: node scripts/daily-report.mjs --date "${{ steps.vn_date.outputs.date }}"
@@ -105,7 +108,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f output/daily-metrics-history.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(report): luu chi so 11 kenh ngay ${{ steps.vn_date.outputs.date }}"
+            git commit -m "chore(report): luu chi so 12 kenh ngay ${{ steps.vn_date.outputs.date }}"
             git pull --rebase origin main
             git push
           fi
