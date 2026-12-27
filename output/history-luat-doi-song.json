@@ -75,6 +75,23 @@
       "post_id": "122315345402078223",
       "state": "PUBLISHED",
       "published_at": "2026-12-27T00:53:29.087Z"
+    },
+    {
+      "channel": "luat-doi-song",
+      "run_key": "luat-doi-song-2026-12-27-evening",
+      "date": "2026-12-27",
+      "slot": "evening",
+      "episode": 6,
+      "topic": "Đòi lại toàn bộ tiền đặt cọc mua căn hộ chung cư khi người mua đơn phương hủy hợp đồng",
+      "title": "LUẬT TRANH LUẬN #06: Hủy mua chung cư có đòi lại được cọc?",
+      "mode": "reels",
+      "video_id": "1531327569098164",
+      "post_id": "122315401268078223",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-27T11:53:34.458Z",
+      "youtube_video_id": "NwYvWV5IgGY",
+      "youtube_url": "https://youtube.com/shorts/NwYvWV5IgGY",
+      "youtube_privacy": "public"
     }
   ]
 }
