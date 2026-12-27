@@ -125,6 +125,23 @@
       "post_id": "122107593039587378",
       "state": "PUBLISHED",
       "published_at": "2026-12-27T00:48:46.649Z"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-27-evening",
+      "date": "2026-12-27",
+      "slot": "evening",
+      "episode": 9,
+      "topic": "Dùng AI tự động chuyển video dài thành các đoạn ngắn triệu view kèm phụ đề",
+      "title": "MẸO AI #09: Biến video dài thành clip ngắn vạn view trong 1 nốt nhạc",
+      "mode": "reels",
+      "video_id": "1311525547855285",
+      "post_id": "122107849857587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-27T11:47:35.998Z",
+      "youtube_video_id": "DIRFF2o-dHo",
+      "youtube_url": "https://youtube.com/shorts/DIRFF2o-dHo",
+      "youtube_privacy": "public"
     }
   ]
 }
