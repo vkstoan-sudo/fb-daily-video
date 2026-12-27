@@ -75,6 +75,23 @@
       "post_id": "122098212867601882",
       "state": "PUBLISHED",
       "published_at": "2026-12-27T00:50:53.416Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-27-evening",
+      "date": "2026-12-27",
+      "slot": "evening",
+      "episode": 6,
+      "topic": "Nghệ thuật đối diện với lời khen chê để giữ vững tâm bình an",
+      "title": "LỜI PHẬT DẠY #06: Đừng để lời khen chê làm chủ cuộc đời bạn",
+      "mode": "reels",
+      "video_id": "4752956065021184",
+      "post_id": "122098598565601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-27T11:50:35.558Z",
+      "youtube_video_id": "GETqNgVeS7s",
+      "youtube_url": "https://youtube.com/shorts/GETqNgVeS7s",
+      "youtube_privacy": "public"
     }
   ]
 }
