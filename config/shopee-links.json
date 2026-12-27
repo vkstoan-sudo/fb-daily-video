@@ -199,6 +199,36 @@
           "url": "https://s.shopee.vn/2VuNhOMKMk"
         }
       ]
+    },
+    "tin-viral": {
+      "enabled": true,
+      "env_fallback": "SHOPEE_LINK_VIRAL",
+      "default_item": {
+        "label": "Kính cường lực chống nhìn trộm tự dán (20k+ đã bán trên Shopee)",
+        "url": "https://s.shopee.vn/6q3MrJTNvn"
+      },
+      "items": [
+        {
+          "label": "Micro cài áo không dây 2 trong 1 TNW quay video & livestream siêu rõ",
+          "keywords": ["mạng xã hội", "tiktok", "video", "livestream", "nghệ sĩ", "ca sĩ", "phim", "giải trí", "âm nhạc", "review", "gen z"],
+          "url": "https://s.shopee.vn/4B2bbTHXdc"
+        },
+        {
+          "label": "Kính cường lực chống nhìn trộm tự dán lọc bụi ESD (20k+ đã bán)",
+          "keywords": ["điện thoại", "iphone", "công nghệ", "ai", "ứng dụng", "bảo mật", "lừa đảo", "ngân hàng", "mạng"],
+          "url": "https://s.shopee.vn/6q3MrJTNvn"
+        },
+        {
+          "label": "Camera hành trình 70mai M310 Plus 2K ghi hình sắc nét mọi hành trình",
+          "keywords": ["giao thông", "ô tô", "xe máy", "xe điện", "đường phố", "phạt nguội", "du lịch", "chuyến đi"],
+          "url": "https://s.shopee.vn/3g6L0cDhjv"
+        },
+        {
+          "label": "Chảo sâu lòng Titanium Inox 316 chống dính đáy từ 7 lớp",
+          "keywords": ["ẩm thực", "món ăn", "quán ăn", "nhà hàng", "đặc sản", "nấu ăn", "tết", "bếp"],
+          "url": "https://s.shopee.vn/5qApaPaZ3B"
+        }
+      ]
     }
   }
 }

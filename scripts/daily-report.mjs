@@ -108,6 +108,15 @@ const MANAGED_CHANNELS = [
     historyFiles: ['output/history-chong-lua-dao.json', 'output/history-engagement-chong-lua-dao.json'],
     ytProject: 2,
   },
+  {
+    index: 10,
+    key: 'tin-viral',
+    shortName: 'Điểm Tin Viral 24/7',
+    scheduleLabel: '09h30 & 20h30: Thẻ Ảnh Tin Nóng + Reels/Shorts',
+    configIds: ['tin-viral'],
+    historyFiles: ['output/history-tin-viral.json'],
+    ytProject: 2,
+  },
 ];
 
 function parseArgs(argv) {

@@ -18,7 +18,7 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 	{
 		hourVN: 7,
 		minuteVN: 0,
-		label: "Báo Cáo Quản Trị Chi Tiết 9 Kênh Hằng Ngày (07:00 sáng VN)",
+		label: "Báo Cáo Quản Trị Chi Tiết 10 Kênh Hằng Ngày (07:00 sáng VN)",
 		workflow: "daily-report.yml",
 		inputs: {},
 	},
@@ -28,6 +28,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		label: "Reels Sáng 5 kênh (đăng ~08:00 VN)",
 		workflow: "daily-fb-reels.yml",
 		inputs: { channel: "all", dry_run: "false", slot: "morning" },
+	},
+	{
+		hourVN: 9,
+		minuteVN: 15,
+		label: "Điểm Tin Viral 24/7 - Ca Sáng (đăng ~09:30 VN)",
+		workflow: "daily-tin-viral.yml",
+		inputs: { slot: "morning", dry_run: "false" },
 	},
 	{
 		hourVN: 10,
@@ -77,6 +84,13 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 		label: "Radio Tâm Sự 8X (đăng ~20:00 VN)",
 		workflow: "daily-ky-uc-8x-radio.yml",
 		inputs: { dry_run: "false" },
+	},
+	{
+		hourVN: 20,
+		minuteVN: 10,
+		label: "Điểm Tin Viral 24/7 - Ca Tối (đăng ~20:30 VN)",
+		workflow: "daily-tin-viral.yml",
+		inputs: { slot: "evening", dry_run: "false" },
 	},
 	{
 		hourVN: 20,

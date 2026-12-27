@@ -1,0 +1,41 @@
+{
+  "channel_id": "tin-viral",
+  "page_name": "Điểm Tin Viral 24/7",
+  "facebook_page_url": "https://www.facebook.com/profile.php?id=61597742357172",
+  "youtube_channel_url": "https://www.youtube.com/@DiemTinViral247",
+  "first_comment_fallback": "🔥 Bạn đứng về phe nào trong câu chuyện đang gây sốt mạng hôm nay? Bấm Thích và bình luận góc nhìn của bạn bên dưới nhé!",
+  "fb_page_id_env": "FB_PAGE_ID_VIRAL",
+  "fb_token_env": "FB_PAGE_TOKEN_VIRAL",
+  "yt_refresh_token_env": "YT_REFRESH_TOKEN_VIRAL",
+  "yt_client_id_env": "YT_CLIENT_ID_2",
+  "yt_client_secret_env": "YT_CLIENT_SECRET_2",
+  "yt_slots": ["evening"],
+  "tg_chat_id_env": "TELEGRAM_CHAT_ID_VIRAL",
+  "yt_category_id": "24",
+  "yt_default_tags": [
+    "Tin nóng mạng xã hội",
+    "Xu hướng viral Việt Nam",
+    "Điểm tin viral hôm nay",
+    "Cộng đồng mạng tranh cãi",
+    "Chuyện lạ gây sốt",
+    "Điểm Tin Viral 247"
+  ],
+  "history_file": "output/history-tin-viral.json",
+  "language": "vi",
+  "series_prefix": "ĐIỂM TIN VIRAL",
+  "voice": "vi-VN-NamMinhNeural",
+  "speech_rate": "+8%",
+  "bgm_file": "assets/bgm-ambient.mp3",
+  "bgm_volume": 0.14,
+  "badge_bg": "0xE11D48",
+  "badge_text": "white",
+  "progress_color": "0xF59E0B",
+  "cta": "Bạn đứng về phe nào? Bấm Thích, bình luận ngay bên dưới và Theo dõi Điểm Tin Viral 24/7 lúc 09:30 & 20:30 mỗi ngày!",
+  "default_hashtags": [
+    "#DiemTinViral",
+    "#TinNongMXH",
+    "#XuHuongVietNam",
+    "#CongDongMang",
+    "#ReelsVietNam"
+  ]
+}

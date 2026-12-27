@@ -127,6 +127,16 @@ export const CHANNEL_VISUAL_CONTEXT = {
       'money bank',
     ],
   },
+  'tin-viral': {
+    anchor: 'vietnam city lifestyle',
+    fallbackQueries: [
+      'smartphone social media',
+      'vietnam street crowd',
+      'people talking cafe',
+      'modern city night lights',
+      'news studio microphone',
+    ],
+  },
 };
 
 const BAD_TITLE_PATTERN =

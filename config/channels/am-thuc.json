@@ -12,7 +12,7 @@
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_AM_THUC",
   "yt_client_id_env": "YT_CLIENT_ID_2",
   "yt_client_secret_env": "YT_CLIENT_SECRET_2",
-  "yt_slots": ["morning", "evening"],
+  "yt_slots": ["evening"],
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_AM_THUC",
   "yt_category_id": "26",
   "yt_default_tags": [

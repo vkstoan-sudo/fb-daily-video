@@ -79,6 +79,11 @@ export const CHANNEL_VOICE_PROFILES = {
     edgeVoice: 'vi-VN-NamMinhNeural',
     tag: 'serious, investigative, authoritative, clear',
   },
+  'tin-viral': {
+    geminiVoice: 'Puck',
+    edgeVoice: 'vi-VN-NamMinhNeural',
+    tag: 'energetic, lively, engaging, crisp',
+  },
 };
 
 const PACE_TAGS = {
