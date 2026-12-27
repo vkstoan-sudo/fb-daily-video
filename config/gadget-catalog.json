@@ -12,7 +12,9 @@
         "自带线充电宝"
       ],
       "shopee_url": "https://s.shopee.vn/40jCLvfoPH",
-      "commission": "12.5%"
+      "commission": "12.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/qRE27bFt"
     },
     {
       "id": "may-lam-sua-hat-gilux-15-che-do",
@@ -25,7 +27,9 @@
         "豆浆机好物"
       ],
       "shopee_url": "https://s.shopee.vn/6L778XlbbF",
-      "commission": "12.5%"
+      "commission": "12.5%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/vPhBZha2"
     },
     {
       "id": "dong-ho-thong-minh-t800-promax",
@@ -53,7 +57,9 @@
         "吹风机好物"
       ],
       "shopee_url": "https://s.shopee.vn/1D3aj8vz9",
-      "commission": "12.5%"
+      "commission": "12.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/NURGqcSh"
     },
     {
       "id": "quat-tich-dien-pin-makita",
@@ -81,7 +87,9 @@
         "蒸汽熨斗好物"
       ],
       "shopee_url": "https://s.shopee.vn/115amRV776",
-      "commission": "10.5%"
+      "commission": "10.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/P4T9naUc"
     },
     {
       "id": "coc-giu-nhiet-elmich-inox-316",
@@ -109,7 +117,9 @@
         "手机支架好物"
       ],
       "shopee_url": "https://s.shopee.vn/7fcUitVp3K",
-      "commission": "10.5%"
+      "commission": "10.5%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/JD3xb7b9"
     },
     {
       "id": "noi-lau-dien-mini-hodekt-xung-hap",
@@ -137,7 +147,9 @@
         "便携电动剃须刀"
       ],
       "shopee_url": "https://s.shopee.vn/2LayN3dnsH",
-      "commission": "9.5%"
+      "commission": "9.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/6yffJAgE"
     },
     {
       "id": "may-massage-xung-dien-co-vai-gay",
@@ -165,7 +177,9 @@
         "空气炸锅美食"
       ],
       "shopee_url": "https://s.shopee.vn/20y7yMc0N3",
-      "commission": "8.5%"
+      "commission": "8.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/ENrxnfWT"
     },
     {
       "id": "may-bat-muoi-comet-led-tim",
@@ -178,7 +192,9 @@
         "家用灭蚊神器"
       ],
       "shopee_url": "https://s.shopee.vn/30qfALz5NA",
-      "commission": "7.5%"
+      "commission": "7.5%",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/34ryK7T8"
     },
     {
       "id": "combo-5-hop-dung-tu-lanh",
@@ -191,7 +207,9 @@
         "厨房收纳神器"
       ],
       "shopee_url": "https://s.shopee.vn/2gDoll8c2l",
-      "commission": "7.5%"
+      "commission": "7.5%",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/3Hhm3Nh1"
     },
     {
       "id": "o-cam-dien-thong-minh-usb-den-ngu",
@@ -218,7 +236,9 @@
         "无线吸尘器测评",
         "车载吸尘器测评"
       ],
-      "shopee_url": "https://s.shopee.vn/5qAqWEZqqI"
+      "shopee_url": "https://s.shopee.vn/5qAqWEZqqI",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/FHJQfbev"
     },
     {
       "id": "den-led-cam-bien-chuyen-dong",
@@ -230,7 +250,9 @@
         "人体感应灯测评",
         "感应灯好物"
       ],
-      "shopee_url": "https://s.shopee.vn/AAJpgEroT5"
+      "shopee_url": "https://s.shopee.vn/AAJpgEroT5",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/63rRmsQq"
     },
     {
       "id": "cu-sac-nhanh-gan-90w",
@@ -242,7 +264,9 @@
         "氮化镓充电器测评",
         "酷态科充电器"
       ],
-      "shopee_url": "https://s.shopee.vn/6VQXJZKnBc"
+      "shopee_url": "https://s.shopee.vn/6VQXJZKnBc",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/Fj5BgrHJ"
     },
     {
       "id": "may-tam-nuoc-cam-tay",
@@ -282,7 +306,9 @@
         "拖把神器测评",
         "免手洗拖把"
       ],
-      "shopee_url": "https://s.shopee.vn/6fjxVvW4oP"
+      "shopee_url": "https://s.shopee.vn/6fjxVvW4oP",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/2Nzx6PU3"
     },
     {
       "id": "may-bom-lop-o-to",
@@ -308,7 +334,9 @@
         "不粘锅测评",
         "钛锅测评"
       ],
-      "shopee_url": "https://s.shopee.vn/5qApaPaZ3B"
+      "shopee_url": "https://s.shopee.vn/5qApaPaZ3B",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/UMsWdm6n"
     },
     {
       "id": "bo-dao-thot-5in1",
@@ -334,7 +362,9 @@
         "家用监控摄像头测评",
         "智能摄像头好物"
       ],
-      "shopee_url": "https://s.shopee.vn/3LTUguaKhc"
+      "shopee_url": "https://s.shopee.vn/3LTUguaKhc",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/kV7s5NJN"
     },
     {
       "id": "camera-hanh-trinh-70mai",
@@ -360,7 +390,9 @@
         "无线领夹麦克风测评",
         "麦克风测评"
       ],
-      "shopee_url": "https://s.shopee.vn/4B2bbTHXdc"
+      "shopee_url": "https://s.shopee.vn/4B2bbTHXdc",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/JjkrT5ZV"
     },
     {
       "id": "gia-do-laptop-nhom",
@@ -372,7 +404,9 @@
         "笔记本支架测评",
         "桌面好物推荐"
       ],
-      "shopee_url": "https://s.shopee.vn/115ZpZHf3W"
+      "shopee_url": "https://s.shopee.vn/115ZpZHf3W",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/e1fHWpYn"
     },
     {
       "id": "loa-retro-hm11",
@@ -384,7 +418,9 @@
         "迷你蓝牙音箱测评",
         "复古蓝牙音箱"
       ],
-      "shopee_url": "https://s.shopee.vn/1LiQEPTEI5"
+      "shopee_url": "https://s.shopee.vn/1LiQEPTEI5",
+      "secondary_store": "CellphoneS",
+      "secondary_url": "https://shorten.asia/kvUBcpMX"
     },
     {
       "id": "tai-nghe-ngu-b13",
@@ -410,7 +446,9 @@
         "小夜灯测评",
         "氛围灯好物"
       ],
-      "shopee_url": "https://s.shopee.vn/Lpt2XlJo0"
+      "shopee_url": "https://s.shopee.vn/Lpt2XlJo0",
+      "secondary_store": "Tiki",
+      "secondary_url": "https://shorten.asia/1J4yB863"
     },
     {
       "id": "kinh-chong-nhin-trom",

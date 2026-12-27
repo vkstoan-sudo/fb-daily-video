@@ -44,24 +44,41 @@ async function atFetch(endpoint, apiKey, options = {}) {
   return { ok: res.ok, status: res.status, data: json };
 }
 
-async function createShortLink({ apiKey, campaignId, targetUrl, utmCampaign }) {
-  if (!campaignId || !targetUrl) return '';
-  try {
-    const res = await atFetch('/product_link/create', apiKey, {
-      method: 'POST',
-      body: JSON.stringify({
-        campaign_id: String(campaignId),
-        urls: [targetUrl],
-        utm_source: 'fb_yt_auto12',
-        utm_medium: 'social_comment',
-        utm_campaign: String(utmCampaign || 'general').slice(0, 42),
-      }),
-    });
-    const item = res.data?.data?.success_link?.[0];
-    return String(item?.short_link || item?.aff_link || '').trim();
-  } catch {
-    return '';
+async function createShortLinksBatch({ apiKey, campaignId, targetUrls, utmCampaign }) {
+  const resultMap = new Map();
+  if (!campaignId || !Array.isArray(targetUrls) || targetUrls.length === 0) return resultMap;
+  const uniqueUrls = [...new Set(targetUrls.filter(Boolean))];
+  for (let i = 0; i < uniqueUrls.length; i += 8) {
+    const chunk = uniqueUrls.slice(i, i + 8);
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await atFetch('/product_link/create', apiKey, {
+          method: 'POST',
+          body: JSON.stringify({
+            campaign_id: String(campaignId),
+            urls: chunk,
+            utm_source: 'fb_yt_auto12',
+            utm_medium: 'social_comment',
+            utm_campaign: String(utmCampaign || 'auto12').slice(0, 42),
+          }),
+        });
+        if (res.status === 429) {
+          await sleep(2500 * attempt);
+          continue;
+        }
+        const okList = Array.isArray(res.data?.data?.success_link) ? res.data.data.success_link : [];
+        for (const item of okList) {
+          const orig = String(item?.url_origin || '').trim();
+          const link = String(item?.short_link || item?.aff_link || '').trim();
+          if (orig && link) resultMap.set(orig, link);
+        }
+        if (okList.length > 0) break;
+      } catch {}
+      await sleep(1500 * attempt);
+    }
+    await sleep(1600);
   }
+  return resultMap;
 }
 
 // Tạo URL tìm kiếm bán chạy nhất (không bao giờ chết link/hết hàng!) theo sàn đã được duyệt
@@ -287,24 +304,47 @@ async function main() {
   );
   if (stores.size === 0) return;
 
-  // Bước 2: Tạo link rút gọn shorten.asia cho toàn bộ 12 kênh trong config/accesstrade-links.json
-  console.log('🔗 [2/3] Đang tạo link rút gọn đa sàn (shorten.asia) cho toàn bộ 12 kênh...');
-  const outChannels = {};
+  // Gom toàn bộ URL theo từng campaign để gọi batch (tránh tuyệt đối rate-limit 429!)
+  const urlsByCampaign = new Map();
+  const addUrlToCampaign = (campId, url) => {
+    if (!urlsByCampaign.has(campId)) urlsByCampaign.set(campId, []);
+    urlsByCampaign.get(campId).push(url);
+  };
+
+  const channelTargets = {};
   for (const [channelId, specs] of Object.entries(CHANNEL_BLUEPRINTS)) {
+    channelTargets[channelId] = specs
+      .map((sp) => {
+        const target = buildStoreTarget({ stores, queryVi: sp.queryVi, cellphonesPath: sp.cellphonesPath || '' });
+        if (!target) return null;
+        addUrlToCampaign(target.campaignId, target.url);
+        return { sp, target };
+      })
+      .filter(Boolean);
+  }
+
+  const catalog = fs.existsSync(GADGET_CATALOG_PATH) ? JSON.parse(fs.readFileSync(GADGET_CATALOG_PATH, 'utf8')) : null;
+  const gadgetTargets = new Map();
+  for (const prod of catalog?.products || []) {
+    const target = buildStoreTarget({ stores, queryVi: prod.short_name || prod.name, cellphonesPath: guessCellphonesPath(prod) });
+    if (!target) continue;
+    if (prod.secondary_url && prod.secondary_store === target.storeName) continue;
+    gadgetTargets.set(prod.id, target);
+    addUrlToCampaign(target.campaignId, target.url);
+  }
+
+  console.log('🔗 [2/3] Đang gọi batch tạo link rút gọn đa sàn (shorten.asia) cho cả 12 kênh & 32 sản phẩm...');
+  const globalShortMap = new Map();
+  for (const [campId, urlList] of urlsByCampaign.entries()) {
+    const m = await createShortLinksBatch({ apiKey, campaignId: campId, targetUrls: urlList, utmCampaign: 'auto12' });
+    for (const [k, v] of m.entries()) globalShortMap.set(k, v);
+  }
+
+  const outChannels = {};
+  for (const [channelId, list] of Object.entries(channelTargets)) {
     const items = [];
-    for (const sp of specs) {
-      const target = buildStoreTarget({
-        stores,
-        queryVi: sp.queryVi,
-        cellphonesPath: sp.cellphonesPath || '',
-      });
-      if (!target) continue;
-      const shortUrl = await createShortLink({
-        apiKey,
-        campaignId: target.campaignId,
-        targetUrl: target.url,
-        utmCampaign: channelId,
-      });
+    for (const { sp, target } of list) {
+      const shortUrl = globalShortMap.get(target.url) || '';
       if (!shortUrl) continue;
       items.push({
         store: target.storeName,
@@ -312,7 +352,6 @@ async function main() {
         keywords: sp.keywords,
         url: shortUrl,
       });
-      await sleep(150);
     }
     if (items.length > 0) {
       outChannels[channelId] = {
@@ -336,36 +375,26 @@ async function main() {
   console.log(`✅ Đã lưu config/accesstrade-links.json cho ${Object.keys(outChannels).length} cấu hình kênh!`);
 
   // Bước 3: Gắn link so giá đa sàn 1-1 (secondary_url) cho toàn bộ 32 sản phẩm trong config/gadget-catalog.json
-  if (fs.existsSync(GADGET_CATALOG_PATH)) {
+  if (catalog) {
     console.log('🛒 [3/3] Đang gắn link so giá 1-1 (Tiki / CellphoneS / Lazada) cho kho 32 sản phẩm Góc Đồ Tiện Ích...');
-    const catalog = JSON.parse(fs.readFileSync(GADGET_CATALOG_PATH, 'utf8'));
     let updatedCount = 0;
+    let totalLinked = 0;
     for (const prod of catalog.products || []) {
-      // Nếu Lazada mới được duyệt mà link cũ đang là Tiki/trống thì cập nhật; nếu đã có link đúng sàn ưu tiên thì bỏ qua
-      const target = buildStoreTarget({
-        stores,
-        queryVi: prod.short_name || prod.name,
-        cellphonesPath: guessCellphonesPath(prod),
-      });
-      if (!target) continue;
-      if (prod.secondary_url && prod.secondary_store === target.storeName) continue;
-      const shortUrl = await createShortLink({
-        apiKey,
-        campaignId: target.campaignId,
-        targetUrl: target.url,
-        utmCampaign: `gd_${prod.id}`,
-      });
-      if (shortUrl) {
-        prod.secondary_store = target.storeName;
-        prod.secondary_url = shortUrl;
-        updatedCount++;
+      const target = gadgetTargets.get(prod.id);
+      if (target) {
+        const shortUrl = globalShortMap.get(target.url) || '';
+        if (shortUrl) {
+          prod.secondary_store = target.storeName;
+          prod.secondary_url = shortUrl;
+          updatedCount++;
+        }
       }
-      await sleep(140);
+      if (prod.secondary_url) totalLinked++;
     }
     if (updatedCount > 0) {
       fs.writeFileSync(GADGET_CATALOG_PATH, JSON.stringify(catalog, null, 2) + '\n', 'utf8');
-      console.log(`✅ Đã gắn link so giá đa sàn cho ${updatedCount}/${(catalog.products || []).length} sản phẩm trong config/gadget-catalog.json!`);
     }
+    console.log(`✅ Tổng sản phẩm đã có link so giá đa sàn: ${totalLinked}/${(catalog.products || []).length} (vừa bổ sung thêm ${updatedCount})!`);
   }
 }
 
