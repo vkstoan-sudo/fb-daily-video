@@ -1,28 +1,28 @@
 {
-  "_huong_dan": "Dán link rút gọn Shopee Affiliate (https://s.shopee.vn/... hoặc https://collshp.com/...) của anh vào trường 'url' cho từng sản phẩm hoặc default_item của mỗi kênh. Hệ thống sẽ TỰ ĐỘNG khớp chủ đề video để chọn đúng sản phẩm phù hợp nhất, gắn vào Bình luận đầu tiên Facebook (giữ nguyên Reach, không dính spam) và Mô tả YouTube. Các mục để url rỗng '' sẽ tự động bỏ qua sạch sẽ.",
+  "_huong_dan": "18 link rút gọn Shopee Affiliate chính chủ cho toàn bộ 8 kênh. Hệ thống tự động chấm điểm khớp từ khóa chủ đề video để chọn đúng sản phẩm phù hợp nhất, gắn vào Bình luận đầu tiên Facebook (an toàn Reach) và Mô tả YouTube.",
   "channels": {
     "vf3": {
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_VF3",
       "default_item": {
-        "label": "Bộ sưu tập phụ kiện chuẩn form VinFast VF3 (giá tốt trên Shopee)",
-        "url": ""
+        "label": "Thảm lót sàn tràn viền bậc cửa chuẩn form VinFast VF3 (Bán chạy Shopee)",
+        "url": "https://s.shopee.vn/4B2bbFwo65"
       },
       "items": [
         {
-          "label": "Bộ sạc di động tại nhà & phụ kiện sạc an toàn cho VinFast VF3",
-          "keywords": ["sạc", "pin", "điện", "ổ cắm", "trạm sạc", "tiền điện", "chi phí nuôi", "hết pin", "dây sạc"],
-          "url": ""
+          "label": "Nắp cổng sạc chống nước chuẩn form VinFast VF3 (Shop Yêu thích)",
+          "keywords": ["sạc", "pin", "điện", "ổ cắm", "trạm sạc", "tiền điện", "chi phí nuôi", "hết pin", "dây sạc", "cổng sạc"],
+          "url": "https://s.shopee.vn/3LTUbcKPFO"
         },
         {
-          "label": "Thảm sàn đúc, bọc vô lăng & phụ kiện nội thất chuẩn form VF3",
-          "keywords": ["nội thất", "thảm", "sàn", "ghế", "vô lăng", "màn hình", "bọc ghế", "cốp", "tựa lưng", "gương"],
-          "url": ""
+          "label": "Thảm lót sàn tràn viền bậc cửa ICHINI chuẩn form VinFast VF3",
+          "keywords": ["nội thất", "thảm", "sàn", "ghế", "vô lăng", "màn hình", "bọc ghế", "cốp", "tựa lưng", "gương", "độ xe"],
+          "url": "https://s.shopee.vn/4B2bbFwo65"
         },
         {
-          "label": "Bơm lốp mini, cảm biến áp suất lốp & tấm che nắng cho VF3",
+          "label": "Máy bơm lốp ô tô không dây cầm tay ngắt tự động (5k+ đã bán)",
           "keywords": ["lốp", "bơm", "nắng", "cách nhiệt", "bảo dưỡng", "rửa xe", "mưa", "gạt mưa", "đường xa", "phụ tùng"],
-          "url": ""
+          "url": "https://s.shopee.vn/8VBalEOErs"
         }
       ]
     },
@@ -30,24 +30,24 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_AM_THUC",
       "default_item": {
-        "label": "Bộ gia vị nấu ăn ngon & dụng cụ nhà bếp bán chạy trên Shopee",
-        "url": ""
+        "label": "Nước Mắm Tĩn Nhãn Đỏ 40N Rin Nguyên Chất Truyền Thống (Hộp 2 Chai)",
+        "url": "https://s.shopee.vn/1D2diVltx"
       },
       "items": [
         {
-          "label": "Chảo chống dính đáy từ siêu bền & nồi chiên không dầu",
-          "keywords": ["chiên", "rán", "giòn", "chảo", "đậu phụ", "nem", "cánh gà", "cháy cạnh", "rang"],
-          "url": ""
+          "label": "Chảo sâu lòng Titanium Inox 316 chống dính tự nhiên đáy từ 7 lớp",
+          "keywords": ["chiên", "rán", "giòn", "chảo", "đậu phụ", "nem", "cánh gà", "cháy cạnh", "rang", "xào"],
+          "url": "https://s.shopee.vn/5qApaPaZ3B"
         },
         {
-          "label": "Nồi đất kho tộ & bộ gia vị nước mắm truyền thống đậm vị",
-          "keywords": ["kho", "rim", "tộ", "sốt", "nước mắm", "thịt kho", "cá kho", "nước màu", "ướp"],
-          "url": ""
+          "label": "Nước Mắm Tĩn Nhãn Đỏ 40N nguyên chất truyền thống (nấu kho sốt cực đậm vị)",
+          "keywords": ["kho", "rim", "tộ", "sốt", "nước mắm", "thịt kho", "cá kho", "nước màu", "ướp", "chua ngọt"],
+          "url": "https://s.shopee.vn/1D2diVltx"
         },
         {
-          "label": "Bộ dao thớt gỗ nghiến & dụng cụ sơ chế nhà bếp tiện lợi",
+          "label": "Bộ dao 5 trong 1 kèm thớt chống khuẩn Redchef tiện lợi nhà bếp",
           "keywords": ["thái", "sơ chế", "băm", "gọt", "rau", "thớt", "dao", "canh", "bún", "phở"],
-          "url": ""
+          "url": "https://s.shopee.vn/1D2dg6FXs"
         }
       ]
     },
@@ -55,19 +55,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_MEO_AI",
       "default_item": {
-        "label": "Phụ kiện làm việc laptop, chuột không dây & sách AI thực chiến",
-        "url": ""
+        "label": "Giá đỡ laptop nhôm gấp gọn tản nhiệt (4k+ đã bán trên Shopee)",
+        "url": "https://s.shopee.vn/115ZpZHf3W"
       },
       "items": [
         {
-          "label": "Giá đỡ laptop nhôm & bàn phím chuột không dây tăng hiệu suất",
-          "keywords": ["laptop", "văn phòng", "excel", "word", "làm việc", "năng suất", "tự động", "máy tính"],
-          "url": ""
+          "label": "Giá đỡ laptop bằng nhôm điều chỉnh độ cao, gấp gọn tản nhiệt Macbox",
+          "keywords": ["laptop", "văn phòng", "excel", "word", "làm việc", "năng suất", "tự động", "máy tính", "học tập"],
+          "url": "https://s.shopee.vn/115ZpZHf3W"
         },
         {
-          "label": "Giá đỡ điện thoại, micro thu âm & đèn livestream làm nội dung",
-          "keywords": ["video", "ảnh", "điện thoại", "tiktok", "reels", "content", "kiếm tiền", "bán hàng"],
-          "url": ""
+          "label": "Micro cài áo không dây 2 trong 1 TNW thu âm làm video & họp online",
+          "keywords": ["video", "ảnh", "điện thoại", "tiktok", "reels", "content", "kiếm tiền", "bán hàng", "giọng nói", "thu âm"],
+          "url": "https://s.shopee.vn/4B2bbTHXdc"
         }
       ]
     },
@@ -75,19 +75,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_PHAT_GIAO",
       "default_item": {
-        "label": "Trầm hương tự nhiên, chuỗi hạt bình an & sách Phật pháp chữa lành",
-        "url": ""
+        "label": "Nụ Trầm Hương Liên Hoa thượng hạng 40 viên tự nhiên (tĩnh tâm, thư giãn)",
+        "url": "https://s.shopee.vn/7VJ3ZZzxjF"
       },
       "items": [
         {
-          "label": "Nụ trầm hương tự nhiên thư giãn & xông nhà tĩnh tâm",
-          "keywords": ["tĩnh tâm", "thiền", "buông bỏ", "bình an", "an yên", "ngủ ngon", "lo âu", "phiền não"],
-          "url": ""
+          "label": "Nụ Trầm Hương Liên Hoa thượng hạng 40 viên tự nhiên xông nhà tĩnh tâm",
+          "keywords": ["tĩnh tâm", "thiền", "buông bỏ", "bình an", "an yên", "ngủ ngon", "lo âu", "phiền não", "thư giãn"],
+          "url": "https://s.shopee.vn/7VJ3ZZzxjF"
         },
         {
-          "label": "Bộ sách Lời Phật Dạy & Hiểu Về Trái Tim chính hãng",
-          "keywords": ["nhân quả", "nghiệp", "tu tâm", "phúc đức", "gia đình", "cha mẹ", "làm người", "đời người"],
-          "url": ""
+          "label": "Sách Hiểu Về Trái Tim - Thầy Minh Niệm (chữa lành & nuôi dưỡng tâm an)",
+          "keywords": ["nhân quả", "nghiệp", "tu tâm", "phúc đức", "gia đình", "cha mẹ", "làm người", "đời người", "trái tim", "yêu thương"],
+          "url": "https://s.shopee.vn/1W1qQb9YsY"
         }
       ]
     },
@@ -95,19 +95,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_LUAT",
       "default_item": {
-        "label": "Camera hành trình bảo vệ quyền lợi & sách Pháp luật đời sống",
-        "url": ""
+        "label": "Camera hành trình 70mai M310 Plus 2K ghi hình sắc nét bảo vệ quyền lợi",
+        "url": "https://s.shopee.vn/3g6L0cDhjv"
       },
       "items": [
         {
-          "label": "Camera hành trình ô tô/xe máy ghi hình sắc nét làm bằng chứng",
-          "keywords": ["giao thông", "phạt nguội", "csgt", "nồng độ cồn", "tai nạn", "xe máy", "ô tô", "bằng lái", "đèn đỏ"],
-          "url": ""
+          "label": "Camera hành trình 70mai M310 Plus 2K bản quốc tế (ghi bằng chứng rõ nét)",
+          "keywords": ["giao thông", "phạt nguội", "csgt", "nồng độ cồn", "tai nạn", "xe máy", "ô tô", "bằng lái", "đèn đỏ", "đường bộ"],
+          "url": "https://s.shopee.vn/3g6L0cDhjv"
         },
         {
-          "label": "Sổ tay Pháp luật Lao động, Đất đai & Dân sự mới nhất",
-          "keywords": ["đất đai", "sổ đỏ", "hợp đồng", "thừa kế", "lương", "bảo hiểm", "ly hôn", "nợ", "vay tiền", "hàng xóm"],
-          "url": ""
+          "label": "Sách Bộ luật Tố tụng Dân Sự (NXB Công An Nhân Dân) tra cứu chuẩn xác",
+          "keywords": ["đất đai", "sổ đỏ", "hợp đồng", "thừa kế", "lương", "bảo hiểm", "ly hôn", "nợ", "vay tiền", "hàng xóm", "dân sự", "tòa án"],
+          "url": "https://s.shopee.vn/8KsAZCiTP0"
         }
       ]
     },
@@ -115,19 +115,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_TRUYEN_MA",
       "default_item": {
-        "label": "Tai nghe êm tai nằm nghe truyện đêm khuya & đèn ngủ ánh vàng ấm",
-        "url": ""
+        "label": "Tai nghe ngủ vô hình B13 Bluetooth 5.3 đeo nằm nghe truyện êm tai không cấn",
+        "url": "https://s.shopee.vn/6L76BYbwUy"
       },
       "items": [
         {
-          "label": "Tai nghe Bluetooth siêu êm không đau tai khi nằm nghiêng nghe truyện",
-          "keywords": ["tai nghe", "đêm khuya", "thì thầm", "tiếng bước chân", "ngôi nhà", "nghĩa địa", "bóng đen", "ma"],
-          "url": ""
+          "label": "Tai nghe ngủ vô hình B13 Bluetooth 5.3 siêu êm cho hội nghe truyện đêm khuya",
+          "keywords": ["tai nghe", "đêm khuya", "thì thầm", "tiếng bước chân", "ngôi nhà", "nghĩa địa", "bóng đen", "ma", "rùng rợn"],
+          "url": "https://s.shopee.vn/6L76BYbwUy"
         },
         {
-          "label": "Đèn ngủ cảm biến ánh sáng vàng ấm & tinh dầu thư giãn dễ ngủ",
-          "keywords": ["mất ngủ", "căn phòng", "đèn dầu", "bóng tối", "giấc mơ", "lạnh gáy"],
-          "url": ""
+          "label": "Đèn ngủ DODUPO ánh sáng vàng ấm dễ ngủ, không ánh sáng xanh",
+          "keywords": ["mất ngủ", "căn phòng", "đèn dầu", "bóng tối", "giấc mơ", "lạnh gáy", "ánh đèn"],
+          "url": "https://s.shopee.vn/Lpt2XlJo0"
         }
       ]
     },
@@ -135,19 +135,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_8X",
       "default_item": {
-        "label": "Loa Bluetooth cổ điển, đèn ngủ ấm & trà thơm thư giãn đêm 8X",
-        "url": ""
+        "label": "Loa Bluetooth HM11 Mini phong cách Retro cổ điển nghe nhạc xưa & radio cực ấm",
+        "url": "https://s.shopee.vn/1LiQEPTEI5"
       },
       "items": [
         {
-          "label": "Loa Bluetooth phong cách cổ điển nghe nhạc xưa & radio cực ấm",
-          "keywords": ["radio", "cassette", "nhạc xưa", "tâm sự", "đêm khuya", "mưa", "hoài niệm", "tuổi 40", "tuổi 35"],
-          "url": ""
+          "label": "Loa Bluetooth HM11 Mini phong cách Retro cổ điển nghe radio đêm 8X",
+          "keywords": ["radio", "cassette", "nhạc xưa", "tâm sự", "đêm khuya", "mưa", "hoài niệm", "tuổi 40", "tuổi 35", "áp lực"],
+          "url": "https://s.shopee.vn/1LiQEPTEI5"
         },
         {
-          "label": "Combo quà vặt tuổi thơ 8X & sách tản văn ký ức xưa",
-          "keywords": ["tuổi thơ", "lưu bút", "mất điện", "quạt nan", "trường cũ", "mối tình đầu", "cơm mẹ", "quê nhà"],
-          "url": ""
+          "label": "Combo đồ ăn vặt tuổi thơ Vương Thần Long (10k+ lượt bán ôn lại ký ức 8X)",
+          "keywords": ["tuổi thơ", "lưu bút", "mất điện", "quạt nan", "trường cũ", "mối tình đầu", "cơm mẹ", "quê nhà", "ăn vặt", "tuổi học trò"],
+          "url": "https://s.shopee.vn/60UFn01EHK"
         }
       ]
     },
@@ -159,19 +159,19 @@
       "enabled": true,
       "env_fallback": "SHOPEE_LINK_BONG_DA",
       "default_item": {
-        "label": "Áo đấu CLB mùa mới, giày đá bóng sân cỏ nhân tạo & phụ kiện thể thao",
-        "url": ""
+        "label": "Quần áo bóng đá đội tuyển World Cup 2026 thun mè cao cấp (4k+ đã bán)",
+        "url": "https://s.shopee.vn/4fysCZoJL1"
       },
       "items": [
         {
-          "label": "Áo đấu Ngoại Hạng Anh & Champions League vải mè mát đẹp",
-          "keywords": ["ngoại hạng anh", "champions league", "man city", "arsenal", "liverpool", "chelsea", "man united", "real madrid", "barcelona", "newcastle", "tottenham"],
-          "url": ""
+          "label": "Quần áo bóng đá đội tuyển thun mè thoáng mát cao cấp (4k+ đã bán)",
+          "keywords": ["ngoại hạng anh", "champions league", "man city", "arsenal", "liverpool", "chelsea", "man united", "real madrid", "barcelona", "newcastle", "tottenham", "world cup", "đội tuyển"],
+          "url": "https://s.shopee.vn/4fysCZoJL1"
         },
         {
-          "label": "Giày đá bóng sân cỏ nhân tạo & bóng thi đấu chuẩn lực sút",
-          "keywords": ["đá bóng", "sân cỏ", "bàn thắng", "tiền đạo", "thủ môn", "dự đoán", "tỷ số"],
-          "url": ""
+          "label": "Giày đá bóng nam Vapor 16 Elite sân cỏ nhân tạo (Shop Yêu thích)",
+          "keywords": ["đá bóng", "sân cỏ", "bàn thắng", "tiền đạo", "thủ môn", "dự đoán", "tỷ số", "cầu thủ"],
+          "url": "https://s.shopee.vn/8AYkN2iZ8a"
         }
       ]
     }
