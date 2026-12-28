@@ -156,6 +156,20 @@
       "post_id": "122108008251587378",
       "state": "PUBLISHED",
       "published_at": "2026-12-28T00:49:12.808Z"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": "evening_deep",
+      "run_key": "meo-ai-chuyen-sau-2026-12-28",
+      "episode": 11,
+      "tutorial_id": "ai-excel-xlookup-vba-chatgpt-gemini",
+      "topic": "Dùng ChatGPT / Gemini viết công thức Excel phức tạp & tự động hóa báo cáo bằng VBA trong 2 phút",
+      "title": "THỰC HÀNH AI CHI TIẾT #11 (28/12/2026): Tự Động Hóa Báo Cáo Excel Cùng ChatGPT & Gemini",
+      "published_at": "2026-12-28T11:49:16.268Z",
+      "fb_poster_url": "https://www.facebook.com/1436910692848955_122108245221587378",
+      "fb_reel_url": "https://www.facebook.com/reel/1897782304560088",
+      "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1889303875415251",
+      "yt_video_url": "https://www.youtube.com/watch?v=E5Nh78L6wUg"
     }
   ]
 }
