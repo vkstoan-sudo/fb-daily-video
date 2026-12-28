@@ -23,6 +23,7 @@ import {
 } from './channel-utils.mjs';
 import { fetchTrendingViralStory } from './viral-data.mjs';
 import { resolveContextualImage } from './visual-engine.mjs';
+import { resolveStockMotionVideo } from './video-stock-engine.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -210,6 +211,19 @@ async function main() {
       scenes[i].image_source = `ExactStoryHero/${exactPhotos[0].fileName}`;
       console.log(`   [Cảnh ${i + 1}/${scenes.length}] ✅ Ảnh gốc chính (góc camera khác): ${exactPhotos[0].fileName}`);
     } else {
+      const motionClip = await resolveStockMotionVideo({
+        channelId: opts.channel,
+        sceneIndex: i,
+        stockKeywords: scenes[i].stock_keywords,
+        destMp4Path: path.join(assetsDir, `vid-${i}.mp4`),
+        state: imgState,
+      });
+      if (motionClip) {
+        scenes[i].video_path = `assets/${motionClip.fileName}`;
+        scenes[i].image_source = motionClip.source;
+        console.log(`   [Cảnh ${i + 1}/${scenes.length}] 🎬 Video chuyển động thật bổ trợ: ${motionClip.source} (${motionClip.mb}MB)`);
+        continue;
+      }
       const ctxImg = await resolveContextualImage({
         channelId: opts.channel,
         sceneIndex: i,

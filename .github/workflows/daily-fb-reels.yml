@@ -148,6 +148,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: node scripts/generate-daily.mjs --channel "${{ matrix.channel }}" --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: 2. Tạo giọng đọc Gemini 3.8 AI, trộn nhạc nền thật CC0 & thanh tiến độ (MP4 1080x1920)
@@ -199,12 +201,15 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_CLIENT_ID_2: ${{ secrets.YT_CLIENT_ID_2 }}
           YT_CLIENT_SECRET_2: ${{ secrets.YT_CLIENT_SECRET_2 }}
+          YT_CLIENT_ID_3: ${{ secrets.YT_CLIENT_ID_3 }}
+          YT_CLIENT_SECRET_3: ${{ secrets.YT_CLIENT_SECRET_3 }}
           YT_ALLOW_BOTH_SLOTS: ${{ secrets.YT_ALLOW_BOTH_SLOTS }}
           YT_REFRESH_TOKEN_MEO_AI: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
           YT_REFRESH_TOKEN_PHAT_GIAO: ${{ secrets.YT_REFRESH_TOKEN_PHAT_GIAO }}
           YT_REFRESH_TOKEN_LUAT: ${{ secrets.YT_REFRESH_TOKEN_LUAT }}
           YT_REFRESH_TOKEN_VF3: ${{ secrets.YT_REFRESH_TOKEN_VF3 }}
           YT_REFRESH_TOKEN_8X: ${{ secrets.YT_REFRESH_TOKEN_8X }}
+          YT_REFRESH_TOKEN_8X_P3: ${{ secrets.YT_REFRESH_TOKEN_8X_P3 }}
           YT_REFRESH_TOKEN_AM_THUC: ${{ secrets.YT_REFRESH_TOKEN_AM_THUC }}
           YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
         run: |

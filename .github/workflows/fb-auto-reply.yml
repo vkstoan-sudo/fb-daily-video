@@ -1,0 +1,82 @@
+name: Bot Tự Động Trả Lời Bình Luận & Gửi Link Chốt Đơn 12 Fanpage (Mỗi 2 tiếng VN)
+
+on:
+  schedule:
+    # Chạy 8 khung giờ vàng VN mỗi ngày: 08:30, 10:30, 12:30, 14:30, 16:30, 18:30, 20:30, 22:30 VN
+    - cron: '30 1,3,5,7,9,11,13,15 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ quét & in mẫu câu trả lời, không đăng thật)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  fb-auto-reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Quét & trả lời bình luận chốt đơn trên toàn bộ 12 Fanpage
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_PAGE_ID_PHAT_GIAO: ${{ secrets.FB_PAGE_ID_PHAT_GIAO }}
+          FB_PAGE_TOKEN_PHAT_GIAO: ${{ secrets.FB_PAGE_TOKEN_PHAT_GIAO }}
+          FB_PAGE_ID_LUAT: ${{ secrets.FB_PAGE_ID_LUAT }}
+          FB_PAGE_TOKEN_LUAT: ${{ secrets.FB_PAGE_TOKEN_LUAT }}
+          FB_PAGE_ID_VF3: ${{ secrets.FB_PAGE_ID_VF3 }}
+          FB_PAGE_TOKEN_VF3: ${{ secrets.FB_PAGE_TOKEN_VF3 }}
+          FB_PAGE_ID_TRUYEN_MA: ${{ secrets.FB_PAGE_ID_TRUYEN_MA }}
+          FB_PAGE_TOKEN_TRUYEN_MA: ${{ secrets.FB_PAGE_TOKEN_TRUYEN_MA }}
+          FB_PAGE_ID_8X: ${{ secrets.FB_PAGE_ID_8X }}
+          FB_PAGE_TOKEN_8X: ${{ secrets.FB_PAGE_TOKEN_8X }}
+          FB_PAGE_ID_BONG_DA: ${{ secrets.FB_PAGE_ID_BONG_DA }}
+          FB_PAGE_TOKEN_BONG_DA: ${{ secrets.FB_PAGE_TOKEN_BONG_DA }}
+          FB_PAGE_ID_AM_THUC: ${{ secrets.FB_PAGE_ID_AM_THUC }}
+          FB_PAGE_TOKEN_AM_THUC: ${{ secrets.FB_PAGE_TOKEN_AM_THUC }}
+          FB_PAGE_ID_LUA_DAO: ${{ secrets.FB_PAGE_ID_LUA_DAO }}
+          FB_PAGE_TOKEN_LUA_DAO: ${{ secrets.FB_PAGE_TOKEN_LUA_DAO }}
+          FB_PAGE_ID_VIRAL: ${{ secrets.FB_PAGE_ID_VIRAL }}
+          FB_PAGE_TOKEN_VIRAL: ${{ secrets.FB_PAGE_TOKEN_VIRAL }}
+          FB_PAGE_ID_TQ_VIRAL: ${{ secrets.FB_PAGE_ID_TQ_VIRAL }}
+          FB_PAGE_TOKEN_TQ_VIRAL: ${{ secrets.FB_PAGE_TOKEN_TQ_VIRAL }}
+          FB_PAGE_ID_DO_TIEN_ICH: ${{ secrets.FB_PAGE_ID_DO_TIEN_ICH }}
+          FB_PAGE_TOKEN_DO_TIEN_ICH: ${{ secrets.FB_PAGE_TOKEN_DO_TIEN_ICH }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/fb-auto-reply.mjs --dry-run
+          else
+            node scripts/fb-auto-reply.mjs
+          fi
+
+      - name: Lưu lịch sử bình luận đã phản hồi
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/replied-comments.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(auto-reply): cap nhat binh luan da tra loi 12 Fanpage"
+            git pull --rebase origin main
+            git push
+          fi

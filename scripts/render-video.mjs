@@ -345,6 +345,7 @@ function renderSceneClip({
   sceneIndex,
   channelId,
   imagePath,
+  videoPath = null,
   audioPath,
   sfxName,
   pauseAfterSec = 0.18,
@@ -368,12 +369,19 @@ function renderSceneClip({
   const escapedHeaderFile = headerFilePath ? escapeFilterPath(headerFilePath) : null;
   const escapedHookFile = hookHeadlineFilePath ? escapeFilterPath(hookHeadlineFilePath) : null;
   const escapedCtaFile = ctaFilePath ? escapeFilterPath(ctaFilePath) : null;
+  const hasVideo = videoPath && fs.existsSync(videoPath);
   const hasImage = imagePath && fs.existsSync(imagePath);
 
   const inputs = [];
   const filters = [];
 
-  if (hasImage) {
+  if (hasVideo) {
+    // Video chuyển động thật HD (Pixabay / Pexels MP4): chạy mượt 30fps, phủ kín khung 9:16 không méo hình!
+    inputs.push('-stream_loop', '-1', '-i', videoPath);
+    filters.push(
+      `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps},setsar=1[bg]`
+    );
+  } else if (hasImage) {
     // Ảnh nền thật: phủ kín khung 9:16 + chuyển động máy quay 4 hướng mượt mà theo từng cảnh (Zoom-in / Pan trái->phải / Zoom-out / Pan phải->trái)
     inputs.push('-loop', '1', '-i', imagePath);
     const motionMode = sceneIndex % 4;
@@ -391,9 +399,10 @@ function renderSceneClip({
       // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
       zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
     }
+    // Riêng kênh Ký Ức 8X áp màu phim nhựa Kodak 90s + hạt phim tinh tế + viền tối hoài niệm nhẹ!
     const filmGrade =
       channelId === 'ky-uc-8x'
-        ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86'
+        ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86,noise=alls=6:allf=t+u,vignette=PI/4.8'
         : '';
     filters.push(
       `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
@@ -701,14 +710,22 @@ async function main() {
       }
     }
 
+    let resolvedVideo = null;
+    if (scene.video_path) {
+      const candidateVid = path.isAbsolute(scene.video_path)
+        ? scene.video_path
+        : path.join(dayDir, scene.video_path);
+      if (fs.existsSync(candidateVid)) resolvedVideo = candidateVid;
+    }
+
     let resolvedImage = null;
-    if (scene.image_path) {
+    if (!resolvedVideo && scene.image_path) {
       const candidate = path.isAbsolute(scene.image_path)
         ? scene.image_path
         : path.join(dayDir, scene.image_path);
       if (fs.existsSync(candidate)) resolvedImage = candidate;
     }
-    if (!resolvedImage) {
+    if (!resolvedVideo && !resolvedImage) {
       for (const ext of ['jpg', 'png', 'jpeg', 'webp']) {
         const defaultImg = path.join(dayDir, `scene-${idx}.${ext}`);
         if (fs.existsSync(defaultImg)) {
@@ -741,12 +758,15 @@ async function main() {
     }
 
     console.log(
-      `  [${idx}/${scenes.length}] Render cảnh (${clipDur.toFixed(1)}s, ảnh: ${resolvedImage ? path.basename(resolvedImage) : 'nền dự phòng'})...`
+      `  [${idx}/${scenes.length}] Render cảnh (${clipDur.toFixed(1)}s, nguồn hình: ${
+        resolvedVideo ? `🎬 ${path.basename(resolvedVideo)}` : resolvedImage ? path.basename(resolvedImage) : 'nền dự phòng'
+      })...`
     );
     renderSceneClip({
       sceneIndex: i,
       channelId: opts.channel,
       imagePath: resolvedImage,
+      videoPath: resolvedVideo,
       audioPath,
       sfxName: sceneSfx,
       pauseAfterSec,

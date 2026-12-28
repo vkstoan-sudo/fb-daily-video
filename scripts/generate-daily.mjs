@@ -22,6 +22,7 @@ import {
   resolveHistoryPath,
 } from './channel-utils.mjs';
 import { resolveContextualImage } from './visual-engine.mjs';
+import { resolveStockMotionVideo } from './video-stock-engine.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -522,6 +523,20 @@ async function main() {
   for (let i = 0; i < generated.scenes.length; i++) {
     const scene = generated.scenes[i];
     const idx = i + 1;
+    // Ưu tiên Video chuyển động thật HD (Pixabay / Pexels MP4) cho các kênh Reels phổ thông (trừ vf3 & ky-uc-8x vốn dùng ảnh chụp thật đặc thù!)
+    const motionClip = await resolveStockMotionVideo({
+      channelId: opts.channel,
+      sceneIndex: i,
+      stockKeywords: scene.stock_keywords || contentConfig.page_name,
+      destMp4Path: path.join(dayDir, `scene-${idx}.mp4`),
+      state: imageState,
+    });
+    if (motionClip) {
+      scene.video_path = motionClip.fileName;
+      console.log(`🎬 [${idx}/${generated.scenes.length}] Video chuyển động thật từ ${motionClip.source} (${motionClip.mb} MB)`);
+      continue;
+    }
+
     console.log(`🎨 [${idx}/${generated.scenes.length}] Đang tạo ảnh minh họa 9:16...`);
     const fileName = await generateSceneImage({
       channelId: opts.channel,

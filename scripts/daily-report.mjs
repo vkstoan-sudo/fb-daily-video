@@ -237,6 +237,7 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
     let recentComments = 0;
     let recentShares = 0;
     let recentPostCount = 0;
+    let topVideos = [];
 
     try {
       const postsUrl = `https://graph.facebook.com/${graphVersion}/${encodeURIComponent(
@@ -259,6 +260,29 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
       // Không làm lỗi tổng nếu không đọc được feed chi tiết
     }
 
+    // Lấy lượt xem 5 video/Reels gần nhất để xếp hạng Top 3 Clip đang ăn đề xuất mạnh nhất!
+    try {
+      const vidUrl = `https://graph.facebook.com/${graphVersion}/${encodeURIComponent(
+        pageId
+      )}/videos?fields=id,title,description,views,permalink_url,created_time&limit=5&access_token=${encodeURIComponent(token)}`;
+      const vidRes = await fetch(vidUrl, { signal: AbortSignal.timeout(12000) });
+      const vidData = await vidRes.json();
+      if (vidRes.ok && Array.isArray(vidData.data)) {
+        topVideos = vidData.data
+          .map((v) => ({
+            id: v.id,
+            views: Number(v.views || 0),
+            title: String(v.title || v.description || 'Video Reels').split('\n')[0].trim().slice(0, 58),
+            url: v.permalink_url
+              ? v.permalink_url.startsWith('http')
+                ? v.permalink_url
+                : `https://www.facebook.com${v.permalink_url}`
+              : `https://www.facebook.com/${v.id}`,
+          }))
+          .filter((v) => v.views > 0);
+      }
+    } catch {}
+
     const igBiz = pageData.instagram_business_account || null;
     return {
       ok: true,
@@ -270,6 +294,7 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
       recentLikes,
       recentComments,
       recentShares,
+      topVideos,
       ig: igBiz?.id
         ? {
             id: igBiz.id,
@@ -281,6 +306,42 @@ async function fetchFacebookStats({ pageId, token, graphVersion, dateVN }) {
     };
   } catch (err) {
     return { ok: false, error: err.message };
+  }
+}
+
+async function fetchAccessTradeStats(dateVN) {
+  const apiKey = (process.env.ACCESSTRADE_API_KEY || '').trim();
+  if (!apiKey) return { available: false };
+  try {
+    const until = new Date().toISOString();
+    const since7d = new Date(Date.now() - 7 * 86400_000).toISOString();
+    const res = await fetch(
+      `https://api.accesstrade.vn/v1/order-list?since=${encodeURIComponent(since7d)}&until=${encodeURIComponent(until)}&limit=100`,
+      {
+        headers: { Authorization: `Token ${apiKey}`, 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(15000),
+      }
+    );
+    if (!res.ok) return { available: false, error: `HTTP ${res.status}` };
+    const data = await res.json();
+    const rows = Array.isArray(data.data) ? data.data : [];
+    let ordersToday = 0;
+    let commToday = 0;
+    let orders7d = rows.length;
+    let comm7d = 0;
+    for (const o of rows) {
+      const comm = Number(o.pub_commission || o.commission || 0);
+      const st = Number(o.status ?? 0);
+      if (st !== 2) comm7d += comm; // status 2 = hủy/rejected
+      const d = toDateVN(o.click_time || o.sales_time || o.confirmed_time);
+      if (d === dateVN) {
+        ordersToday++;
+        if (st !== 2) commToday += comm;
+      }
+    }
+    return { available: true, ordersToday, commToday, orders7d, comm7d };
+  } catch (err) {
+    return { available: false, error: err.message };
   }
 }
 
@@ -479,10 +540,15 @@ async function main() {
     alerts.push(`• Cloudflare Scheduler bất thường (${schedulerHealth.status || 'kiểm tra lại'})`);
   }
 
-  // Xếp hạng kênh có lượt xem YouTube cao nhất
+  // Xếp hạng kênh có lượt xem YouTube cao nhất + Top 3 video Facebook ăn đề xuất mạnh nhất + Doanh thu AccessTrade
+  const [atStats] = await Promise.all([fetchAccessTradeStats(opts.date)]);
   const topViewChannel = [...results]
     .filter((r) => r.yt.ok)
     .sort((a, b) => b.yt.views - a.yt.views)[0];
+  const top3FbVideos = results
+    .flatMap((r) => (r.fb.ok && Array.isArray(r.fb.topVideos) ? r.fb.topVideos.map((v) => ({ ...v, channelName: r.shortName })) : []))
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 3);
 
   // Lưu snapshot ngày hôm nay
   const todaySnapshot = {
@@ -531,6 +597,19 @@ async function main() {
     topViewChannel
       ? `• 🏆 Dẫn đầu lượt xem YT: <b>${escapeHtml(topViewChannel.shortName)}</b> (${fmtNum(topViewChannel.yt.views)} views)`
       : '',
+    atStats.available
+      ? `• 💰 AccessTrade (Tiki/CellphoneS/Lazada): hôm nay <b>${atStats.ordersToday} đơn</b> (${fmtNum(Math.round(atStats.commToday))}đ) | 7 ngày: <b>${atStats.orders7d} đơn</b> (${fmtNum(Math.round(atStats.comm7d))}đ)`
+      : '',
+    ...(top3FbVideos.length > 0
+      ? [
+          ``,
+          `🔥 <b>TOP ${top3FbVideos.length} CLIP FACEBOOK ĐANG ĂN ĐỀ XUẤT MẠNH NHẤT:</b>`,
+          ...top3FbVideos.map(
+            (v, idx) =>
+              `${idx + 1}. <b>${escapeHtml(v.channelName)}</b> — 👁️ <b>${fmtNum(v.views)} view</b>\n   <i>${escapeHtml(v.title)}</i>\n   🔗 ${v.url}`
+          ),
+        ]
+      : []),
     ``,
     `⚙️ <b>SỨC KHỎE CLOUD 24/7:</b>`,
     `• ⏰ Hẹn giờ VN (Cloudflare): ${schedulerHealth.ok ? `✅ Hoạt động (${schedulerHealth.scheduleCount} mốc giờ VN)` : `⚠️ ${escapeHtml(schedulerHealth.status || 'Lỗi')}`}`,

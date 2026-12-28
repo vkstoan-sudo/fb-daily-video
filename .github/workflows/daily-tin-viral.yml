@@ -96,6 +96,8 @@ jobs:
         if: steps.check_ready.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: node scripts/generate-viral.mjs --channel tin-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: 2. Dựng Thẻ Ảnh Tin Nóng 1080x1080 & Video Reels 9:16 (CapCut Captions + Hook 3s)
