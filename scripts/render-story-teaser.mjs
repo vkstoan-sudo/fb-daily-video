@@ -93,7 +93,11 @@ function main() {
   const badgeBox = is8x ? '#B45309' : '#991B1B';
   fs.writeFileSync(
     badgeFile,
-    sanitizeDisplayText(`${story.badge_title} | ${is8x ? 'TRÍCH ĐOẠN TÂM SỰ 8X' : 'TRÍCH ĐOẠN RÙNG RỢN'}`),
+    sanitizeDisplayText(
+      !is8x && story.source_badge
+        ? story.source_badge
+        : `${story.badge_title} | ${is8x ? 'TRÍCH ĐOẠN TÂM SỰ 8X' : 'TRÍCH ĐOẠN RÙNG RỢN'}`
+    ),
     'utf8'
   );
   fs.writeFileSync(titleFile, wrapLines(story.story_name.toUpperCase(), 19, 3), 'utf8');

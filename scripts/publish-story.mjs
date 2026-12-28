@@ -484,6 +484,8 @@ async function main() {
     run_key: runKey,
     date: opts.date,
     episode: story.episode,
+    ...(story.story_dossier_id ? { story_dossier_id: story.story_dossier_id } : {}),
+    ...(story.region ? { region: story.region } : {}),
     story_name: story.story_name,
     title: story.title,
     topic: story.topic,
@@ -502,6 +504,7 @@ async function main() {
   if (tgToken && tgChat) {
     const lines = [
       `🕯️ <b>${escapeHtml(contentConfig.page_name)}</b> (Tập #${String(story.episode).padStart(2, '0')})`,
+      ...(story.source_badge ? [`🌍 <b>${escapeHtml(story.source_badge)}</b>`] : []),
       `🎬 <b>${escapeHtml(story.title)}</b>`,
       `📖 Độ dài: ${story.total_words} từ (~${Math.round(story.total_words / 195)} phút nghe trọn bộ)`,
     ];

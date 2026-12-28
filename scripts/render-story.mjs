@@ -36,21 +36,28 @@ const FFMPEG_BIN =
 
 const SFX_DIR = path.join(ROOT_DIR, 'assets', 'sfx');
 const SFX_VOLUMES = {
-  thunder: 0.65,
-  creak: 0.62,
-  wind: 0.50,
-  bell: 0.52,
-  heartbeat: 0.72,
-  stinger: 0.58,
+  thunder: 0.74,
+  creak: 0.72,
+  wind: 0.58,
+  bell: 0.62,
+  heartbeat: 0.80,
+  stinger: 0.68,
+  knock: 0.86,
+  footsteps: 0.82,
+  clock: 0.72,
+  'violin-screech': 0.70,
+  musicbox: 0.66,
+  'whisper-ghost': 0.76,
   cassette: 0.58,
   'piano-chime': 0.52,
 };
 
 const PACE_PROFILES = {
-  slow: { rate: '-18%', pitch: '-10Hz' },
-  normal: { rate: '-10%', pitch: '-6Hz' },
-  tense: { rate: '-3%', pitch: '-4Hz' },
-  whisper: { rate: '-20%', pitch: '-13Hz' },
+  slow: { rate: '-16%', pitch: '-9Hz' },
+  normal: { rate: '-9%', pitch: '-6Hz' },
+  tense: { rate: '-2%', pitch: '-4Hz' },
+  whisper: { rate: '-19%', pitch: '-12Hz' },
+  climax: { rate: '-4%', pitch: '-8Hz' },
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -187,19 +194,20 @@ function makeSilenceWav(durationSec, outWav) {
 }
 
 // Lồng các hiệu ứng SFX đúng thời điểm vào track giọng kể của hồi + hậu kỳ giọng radio đêm khuya
-function masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav }) {
+function masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav, isHorror = false }) {
   // Lọc các SFX thực sự tồn tại trên đĩa
   const validEvents = sfxEvents
     .map((ev) => ({
       ...ev,
       file: path.join(SFX_DIR, `${ev.sfx}.wav`),
-      vol: SFX_VOLUMES[ev.sfx] || 0.55,
+      vol: SFX_VOLUMES[ev.sfx] || 0.62,
     }))
     .filter((ev) => fs.existsSync(ev.file));
 
-  // Chuỗi hậu kỳ nhẹ chuẩn phòng thu radio (giữ nguyên độ ấm tự nhiên của giọng Gemini 3.8, không tạo tiếng vang giả)
-  const voiceFilter =
-    '[0:a]highpass=f=65,lowpass=f=11500,equalizer=f=145:t=q:w=1.2:g=1.8,alimiter=limit=0.94,volume=1.08[voice]';
+  // Riêng Truyện Ma: tăng độ trầm ấm lồng ngực + sắc nét hơi thở thì thầm + vang phòng tối cực tinh tế (chuẩn MC Đình Soạn / Đất Đồng Radio)
+  const voiceFilter = isHorror
+    ? '[0:a]highpass=f=58,lowpass=f=11200,equalizer=f=115:t=q:w=1.1:g=2.8,equalizer=f=3600:t=q:w=1.3:g=1.4,aecho=0.86:0.84:55|130:0.15|0.08,alimiter=limit=0.94,volume=1.10[voice]'
+    : '[0:a]highpass=f=65,lowpass=f=11500,equalizer=f=145:t=q:w=1.2:g=1.8,alimiter=limit=0.94,volume=1.08[voice]';
 
   if (validEvents.length === 0) {
     runFfmpeg(
@@ -248,11 +256,13 @@ function wrapText(text, maxCharsPerLine = 22) {
   return lines.slice(0, 3).join('\n');
 }
 
-function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg, badgeBg = '#991B1B', titleColor = '#FEF08A', bgHex = '#09090B' }) {
+function renderThumbnail({ bgImage, storyName, badgeTitle, sourceBadge = '', fontPath, outJpg, badgeBg = '#991B1B', titleColor = '#FEF08A', bgHex = '#09090B' }) {
   const titleFile = `${outJpg}.title.txt`;
   const badgeFile = `${outJpg}.badge.txt`;
+  const srcFile = `${outJpg}.src.txt`;
   fs.writeFileSync(titleFile, wrapText(sanitizeDisplayText(storyName).toUpperCase(), 22), 'utf8');
   fs.writeFileSync(badgeFile, sanitizeDisplayText(badgeTitle), 'utf8');
+  if (sourceBadge) fs.writeFileSync(srcFile, sanitizeDisplayText(sourceBadge).toUpperCase(), 'utf8');
 
   const inputArgs = bgImage && fs.existsSync(bgImage)
     ? ['-i', bgImage]
@@ -260,21 +270,28 @@ function renderThumbnail({ bgImage, storyName, badgeTitle, fontPath, outJpg, bad
 
   const filters = [
     'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
-    'eq=brightness=-0.10:contrast=1.18:saturation=0.82',
-    'drawbox=x=0:y=0:w=1280:h=720:color=black@0.38:t=fill',
-    `drawbox=x=60:y=60:w=560:h=68:color=${badgeBg}@0.94:t=fill`,
+    'eq=brightness=-0.12:contrast=1.20:saturation=0.78',
+    'drawbox=x=0:y=0:w=1280:h=720:color=black@0.42:t=fill',
+    `drawbox=x=60:y=56:w=560:h=64:color=${badgeBg}@0.95:t=fill`,
   ];
+  if (sourceBadge) {
+    filters.push('drawbox=x=60:y=134:w=760:h=50:color=#0F172A@0.88:t=fill', 'drawbox=x=60:y=134:w=8:h=50:color=#FACC15:t=fill');
+  }
   if (fontPath) {
     const escFont = escapeFilterPath(fontPath);
     filters.push(
-      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=white:fontsize=30:x=84:y=78`,
-      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=${titleColor}:fontsize=68:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=220`
+      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(badgeFile)}':expansion=none:fontcolor=white:fontsize=29:x=84:y=73`,
+      ...(sourceBadge
+        ? [`drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(srcFile)}':expansion=none:fontcolor=#FDE047:fontsize=23:x=84:y=147`]
+        : []),
+      `drawtext=fontfile='${escFont}':textfile='${escapeFilterPath(titleFile)}':expansion=none:fontcolor=${titleColor}:fontsize=64:line_spacing=16:borderw=4:bordercolor=black:shadowcolor=black@0.9:shadowx=4:shadowy=4:x=64:y=${sourceBadge ? 230 : 215}`
     );
   }
 
   runFfmpeg([...inputArgs, '-vf', filters.join(','), '-frames:v', '1', '-q:v', '2', '-y', outJpg], 'thumbnail');
   fs.unlinkSync(titleFile);
   fs.unlinkSync(badgeFile);
+  if (fs.existsSync(srcFile)) fs.unlinkSync(srcFile);
 }
 
 async function buildStoryVideo() {
@@ -396,8 +413,9 @@ async function buildStoryVideo() {
     runFfmpeg(['-y', '-f', 'concat', '-safe', '0', '-i', audioListPath, '-c', 'copy', rawVoiceWav], `concat-ch${chIdx}`);
 
     // Hậu kỳ giọng radio trầm ấm + lồng SFX đúng dấu mốc thời gian
+    const isHorrorChannel = opts.channel === 'truyen-ma' && contentConfig.story_mode !== 'nostalgia_8x';
     const masteredAudioWav = path.join(workDir, `ch${chIdx}-master.wav`);
-    masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav: masteredAudioWav });
+    masterChapterAudioWithSfx({ rawVoiceWav, sfxEvents, outWav: masteredAudioWav, isHorror: isHorrorChannel });
 
     const chDur = getAudioDurationSec(masteredAudioWav);
     totalSec += chDur;
@@ -413,7 +431,10 @@ async function buildStoryVideo() {
     const titleFile = path.join(workDir, `ch${chIdx}-title.txt`);
     const chLabelFile = path.join(workDir, `ch${chIdx}-label.txt`);
 
-    fs.writeFileSync(badgeFile, sanitizeDisplayText(`${story.badge_title} | ${channelUpper}`), 'utf8');
+    const topLine = story.source_badge
+      ? `${story.badge_title}  |  ${story.source_badge}`
+      : `${story.badge_title} | ${channelUpper}`;
+    fs.writeFileSync(badgeFile, sanitizeDisplayText(topLine), 'utf8');
     fs.writeFileSync(titleFile, sanitizeDisplayText(story.story_name), 'utf8');
     fs.writeFileSync(chLabelFile, sanitizeDisplayText(ch.chapter_title), 'utf8');
 
@@ -530,6 +551,7 @@ async function buildStoryVideo() {
     bgImage: firstImg,
     storyName: story.story_name,
     badgeTitle: story.badge_title,
+    sourceBadge: story.source_badge || '',
     fontPath: thumbFontPath,
     outJpg: thumbPath,
     badgeBg: themeBadgeBg,

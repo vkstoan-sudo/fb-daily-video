@@ -52,7 +52,7 @@ export const CHANNEL_VOICE_PROFILES = {
   'truyen-ma': {
     geminiVoice: 'Charon',
     edgeVoice: 'vi-VN-NamMinhNeural',
-    tag: 'slow, deep, eerie, suspenseful',
+    tag: 'deep warm resonant baritone, Vietnamese late-night horror radio storyteller, haunting slow suspense, dramatic hushed pauses',
   },
   'ky-uc-8x': {
     geminiVoice: 'Orus',
@@ -98,12 +98,13 @@ export const CHANNEL_VOICE_PROFILES = {
 
 const PACE_TAGS = {
   hook: 'engaging, punchy',
-  normal: 'natural',
+  normal: 'natural, steady storytelling',
+  slow: 'hauntingly slow, ominous, cold solemn pause',
   emphatic: 'emphatic, clear',
   calm: 'calm, gentle',
-  whisper: 'whispering, hushed, eerie',
-  tense: 'tense, urgent, suspenseful',
-  climax: 'dramatic, intense',
+  whisper: 'bone-chilling soft whisper, eerie, close to microphone, hushed dread',
+  tense: 'breathless, urgent, creeping terror, racing pulse',
+  climax: 'intense chilling shock, sudden dread, dramatic gravity',
   reflective: 'softly, reflective, heartfelt',
 };
 
