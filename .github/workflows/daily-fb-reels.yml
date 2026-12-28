@@ -59,6 +59,7 @@ jobs:
         env:
           EVT: ${{ github.event_name }}
           INPUT_CH: ${{ github.event.inputs.channel }}
+          INPUT_SLOT: ${{ github.event.inputs.slot }}
           CH: ${{ matrix.channel }}
           DRY: ${{ github.event.inputs.dry_run }}
           TOK_AI: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
@@ -73,6 +74,10 @@ jobs:
           if [ "$CH" = "am-thuc" ] && [ "$INPUT_CH" != "am-thuc" ]; then
             READY="false"
             echo "⏭️ Bỏ qua kênh am-thuc trong ca chung (chạy theo lịch giờ vàng riêng 11:00 & 17:30 VN)."
+          # Kênh luat-doi-song buổi tối chạy riêng Chương trình Phân Tích Chuyên Sâu 6-9 phút + Reels 90s (daily-luat-chuyen-sau.yml lúc 19:05 VN)
+          elif [ "$CH" = "luat-doi-song" ] && [ "$INPUT_SLOT" = "evening" ] && [ "$INPUT_CH" != "luat-doi-song" ]; then
+            READY="false"
+            echo "⏭️ Bỏ qua luat-doi-song trong ca tối chung (đã nâng cấp sang daily-luat-chuyen-sau.yml 19:05 VN)."
           elif [ "$EVT" != "schedule" ] && [ -n "$INPUT_CH" ] && [ "$INPUT_CH" != "all" ] && [ "$INPUT_CH" != "$CH" ]; then
             READY="false"
             echo "⏭️ Bỏ qua kênh $CH (không nằm trong lựa chọn chạy thủ công: $INPUT_CH)."

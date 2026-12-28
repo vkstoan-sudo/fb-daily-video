@@ -1,22 +1,22 @@
 {
-  "_huong_dan": "Kho link đa sàn AccessTrade Vietnam (Tiki, CellphoneS, Lazada...) tự động tạo bằng API chính thức api.accesstrade.vn/v1/product_link/create. Tự động ghép song song với Shopee trên toàn bộ 12 kênh.",
-  "updated_at": "2026-12-27T15:10:56.734Z",
+  "_huong_dan": "Kho link đa sàn AccessTrade Vietnam (CellphoneS, NXB Kim Đồng, Lazada...) tự động tạo và XÁC THỰC SỐNG 200 OK end-to-end bằng api.accesstrade.vn/v1/product_link/create.",
+  "updated_at": "2026-12-28T07:10:01.003Z",
   "approved_stores": [
     "CellphoneS",
-    "Tiki"
+    "NXB Kim Đồng"
   ],
   "channels": {
     "meo-ai": {
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Phụ kiện Laptop & Giá đỡ tản nhiệt bán chạy",
-        "url": "https://shorten.asia/e1fHWpYn"
+        "label": "Phụ kiện Laptop, Chuột & Bàn phím văn phòng chính hãng",
+        "url": "https://shorten.asia/XQPBdT2E"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Phụ kiện Laptop & Giá đỡ tản nhiệt bán chạy",
+          "label": "Phụ kiện Laptop, Chuột & Bàn phím văn phòng chính hãng",
           "keywords": [
             "laptop",
             "văn phòng",
@@ -26,11 +26,11 @@
             "năng suất",
             "máy tính"
           ],
-          "url": "https://shorten.asia/e1fHWpYn"
+          "url": "https://shorten.asia/XQPBdT2E"
         },
         {
           "store": "CellphoneS",
-          "label": "Micro thu âm không dây làm video & họp online",
+          "label": "Micro thu âm không dây lọc ồn làm video & họp online",
           "keywords": [
             "video",
             "tiktok",
@@ -40,35 +40,21 @@
             "thu âm",
             "ai"
           ],
-          "url": "https://shorten.asia/JjkrT5ZV"
+          "url": "https://shorten.asia/ANtHxveB"
         }
       ]
     },
     "phat-giao": {
       "enabled": true,
       "default_item": {
-        "store": "Tiki",
-        "label": "Sách Hiểu Về Trái Tim & Sách Phật Pháp chữa lành (Tiki Trading)",
-        "url": "https://shorten.asia/rmvdQgXb"
+        "store": "CellphoneS",
+        "label": "Đèn LED thông minh ánh sáng dịu thư giãn & tĩnh tâm",
+        "url": "https://shorten.asia/HtbNa4kC"
       },
       "items": [
         {
-          "store": "Tiki",
-          "label": "Sách Hiểu Về Trái Tim & Sách Phật Pháp chữa lành (Tiki Trading)",
-          "keywords": [
-            "nhân quả",
-            "nghiệp",
-            "tu tâm",
-            "gia đình",
-            "cha mẹ",
-            "trái tim",
-            "yêu thương"
-          ],
-          "url": "https://shorten.asia/rmvdQgXb"
-        },
-        {
-          "store": "Tiki",
-          "label": "Nụ trầm hương tự nhiên thư giãn tĩnh tâm",
+          "store": "CellphoneS",
+          "label": "Đèn LED thông minh ánh sáng dịu thư giãn & tĩnh tâm",
           "keywords": [
             "tĩnh tâm",
             "thiền",
@@ -78,7 +64,21 @@
             "ngủ ngon",
             "thư giãn"
           ],
-          "url": "https://shorten.asia/9ZhyBYDe"
+          "url": "https://shorten.asia/HtbNa4kC"
+        },
+        {
+          "store": "CellphoneS",
+          "label": "Loa Bluetooth âm thanh êm dịu nghe pháp thoại & nhạc thiền",
+          "keywords": [
+            "nhân quả",
+            "nghiệp",
+            "tu tâm",
+            "gia đình",
+            "cha mẹ",
+            "trái tim",
+            "yêu thương"
+          ],
+          "url": "https://shorten.asia/kvUBcpMX"
         }
       ]
     },
@@ -86,13 +86,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Camera hành trình ô tô 2K chính hãng",
-        "url": "https://shorten.asia/z7YMaY8Z"
+        "label": "Camera hành trình ô tô, xe máy 4K chính hãng lưu bằng chứng",
+        "url": "https://shorten.asia/Na33PUEB"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Camera hành trình ô tô 2K chính hãng",
+          "label": "Camera hành trình ô tô, xe máy 4K chính hãng lưu bằng chứng",
           "keywords": [
             "giao thông",
             "phạt nguội",
@@ -102,11 +102,11 @@
             "ô tô",
             "xe máy"
           ],
-          "url": "https://shorten.asia/z7YMaY8Z"
+          "url": "https://shorten.asia/Na33PUEB"
         },
         {
-          "store": "Tiki",
-          "label": "Sách Bộ Luật Dân Sự & Pháp Luật Đời Sống (Tiki Chính Hãng)",
+          "store": "CellphoneS",
+          "label": "Camera an ninh WiFi 360 bảo vệ gia đình & tài sản chính hãng",
           "keywords": [
             "đất đai",
             "sổ đỏ",
@@ -115,9 +115,10 @@
             "lương",
             "bảo hiểm",
             "ly hôn",
-            "dân sự"
+            "hình sự",
+            "dữ liệu"
           ],
-          "url": "https://shorten.asia/6uCAdM1R"
+          "url": "https://shorten.asia/uYCAEr91"
         }
       ]
     },
@@ -125,13 +126,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Máy bơm lốp ô tô mini không dây & Phụ kiện xe hơi",
-        "url": "https://shorten.asia/jchqwfnD"
+        "label": "Phụ kiện ô tô & Đồ chơi xe hơi chính hãng cho VF3",
+        "url": "https://shorten.asia/9zJuCMyd"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Máy bơm lốp ô tô mini không dây & Phụ kiện xe hơi",
+          "label": "Phụ kiện ô tô & Đồ chơi xe hơi chính hãng cho VF3",
           "keywords": [
             "lốp",
             "bơm",
@@ -140,23 +141,23 @@
             "pin",
             "đường xa",
             "bảo dưỡng",
-            "vf3"
+            "vf3",
+            "nội thất"
           ],
-          "url": "https://shorten.asia/jchqwfnD"
+          "url": "https://shorten.asia/9zJuCMyd"
         },
         {
-          "store": "Tiki",
-          "label": "Thảm lót sàn & Phụ kiện nội thất ô tô",
+          "store": "CellphoneS",
+          "label": "Camera hành trình ô tô nét 4K chính hãng bảo hành uy tín",
           "keywords": [
-            "nội thất",
-            "thảm",
-            "sàn",
-            "ghế",
-            "vô lăng",
-            "màn hình",
+            "camera",
+            "hành trình",
+            "đỗ xe",
+            "an toàn",
+            "giao thông",
             "độ xe"
           ],
-          "url": "https://shorten.asia/FC8bVxV2"
+          "url": "https://shorten.asia/Na33PUEB"
         }
       ]
     },
@@ -181,8 +182,8 @@
           "url": "https://shorten.asia/ARfqEyUu"
         },
         {
-          "store": "Tiki",
-          "label": "Đèn ngủ ánh sáng vàng ấm bảo vệ mắt",
+          "store": "CellphoneS",
+          "label": "Đèn ngủ cảm biến ánh sáng vàng ấm bảo vệ mắt",
           "keywords": [
             "mất ngủ",
             "đèn ngủ",
@@ -190,7 +191,7 @@
             "giấc mơ",
             "căn phòng"
           ],
-          "url": "https://shorten.asia/a3uXYuCw"
+          "url": "https://shorten.asia/HtbNa4kC"
         }
       ]
     },
@@ -198,13 +199,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Loa Bluetooth phong cách Retro cổ điển nghe radio",
+        "label": "Loa Bluetooth âm ấm nghe Radio tâm sự đêm khuya",
         "url": "https://shorten.asia/kvUBcpMX"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Loa Bluetooth phong cách Retro cổ điển nghe radio",
+          "label": "Loa Bluetooth âm ấm nghe Radio tâm sự đêm khuya",
           "keywords": [
             "radio",
             "cassette",
@@ -217,17 +218,18 @@
           "url": "https://shorten.asia/kvUBcpMX"
         },
         {
-          "store": "Tiki",
-          "label": "Sách tản văn & Ký ức tuổi thơ thế hệ 8X (Tiki Chính Hãng)",
+          "store": "NXB Kim Đồng",
+          "label": "Tủ sách Văn học Việt Nam & Ký ức tuổi thơ (NXB Kim Đồng)",
           "keywords": [
             "tuổi thơ",
             "lưu bút",
             "trường cũ",
             "mối tình đầu",
             "cơm mẹ",
-            "quê nhà"
+            "quê nhà",
+            "sách"
           ],
-          "url": "https://shorten.asia/Swg3KWKR"
+          "url": "https://shorten.asia/hAAB3UUC"
         }
       ]
     },
@@ -235,13 +237,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Phụ kiện thể thao & Đồng hồ thông minh theo dõi vận động",
-        "url": "https://shorten.asia/W586epPv"
+        "label": "Đồng hồ thông minh Smartwatch theo dõi vận động thể thao",
+        "url": "https://shorten.asia/T5jqF8VP"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Phụ kiện thể thao & Đồng hồ thông minh theo dõi vận động",
+          "label": "Đồng hồ thông minh Smartwatch theo dõi vận động thể thao",
           "keywords": [
             "ngoại hạng anh",
             "champions league",
@@ -250,21 +252,21 @@
             "thể thao",
             "cầu thủ"
           ],
-          "url": "https://shorten.asia/W586epPv"
+          "url": "https://shorten.asia/T5jqF8VP"
         }
       ]
     },
     "am-thuc": {
       "enabled": true,
       "default_item": {
-        "store": "Tiki",
-        "label": "Chảo chống dính sâu lòng & Nồi chiên không dầu chính hãng",
-        "url": "https://shorten.asia/AFKqQBQN"
+        "store": "CellphoneS",
+        "label": "Nồi chiên không dầu chính hãng tiết kiệm điện cho gian bếp",
+        "url": "https://shorten.asia/5REtkjKt"
       },
       "items": [
         {
-          "store": "Tiki",
-          "label": "Chảo chống dính sâu lòng & Nồi chiên không dầu chính hãng",
+          "store": "CellphoneS",
+          "label": "Nồi chiên không dầu chính hãng tiết kiệm điện cho gian bếp",
           "keywords": [
             "chiên",
             "rán",
@@ -274,11 +276,11 @@
             "nướng",
             "bếp"
           ],
-          "url": "https://shorten.asia/AFKqQBQN"
+          "url": "https://shorten.asia/5REtkjKt"
         },
         {
-          "store": "Tiki",
-          "label": "Bộ dao thớt nhà bếp & Gia vị nấu ăn ngon",
+          "store": "CellphoneS",
+          "label": "Đồ gia dụng nhà bếp thông minh (Bếp từ, Nồi lẩu, Máy xay)",
           "keywords": [
             "kho",
             "rim",
@@ -287,9 +289,10 @@
             "sơ chế",
             "canh",
             "bún",
-            "phở"
+            "phở",
+            "lẩu"
           ],
-          "url": "https://shorten.asia/4g3P5ETb"
+          "url": "https://shorten.asia/FPABpChw"
         }
       ]
     },
@@ -297,13 +300,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Camera WiFi trong nhà xoay 360 EZVIZ chính hãng bảo vệ gia đình",
-        "url": "https://shorten.asia/kV7s5NJN"
+        "label": "Camera WiFi giám sát trong nhà xoay 360 chính hãng bảo vệ gia đình",
+        "url": "https://shorten.asia/uYCAEr91"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Camera WiFi trong nhà xoay 360 EZVIZ chính hãng bảo vệ gia đình",
+          "label": "Camera WiFi giám sát trong nhà xoay 360 chính hãng bảo vệ gia đình",
           "keywords": [
             "gia đình",
             "cha mẹ",
@@ -311,23 +314,24 @@
             "an ninh",
             "trộm",
             "shipper",
-            "camera"
+            "camera",
+            "lừa đảo"
           ],
-          "url": "https://shorten.asia/kV7s5NJN"
+          "url": "https://shorten.asia/uYCAEr91"
         },
         {
-          "store": "Tiki",
-          "label": "Sách Đọc Vị Bất Kỳ Ai & Kỹ Năng Chống Thao Túng Tâm Lý (Tiki)",
+          "store": "CellphoneS",
+          "label": "Thiết bị mạng WiFi bảo mật & Phụ kiện tiện ích chính hãng",
           "keywords": [
             "tâm lý",
             "thao túng",
-            "lừa đảo",
             "otp",
             "ngân hàng",
             "đầu tư",
-            "sàn ảo"
+            "sàn ảo",
+            "mạng"
           ],
-          "url": "https://shorten.asia/fcvazY1S"
+          "url": "https://shorten.asia/15upGHZZ"
         }
       ]
     },
@@ -335,13 +339,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Pin sạc dự phòng & Phụ kiện điện thoại bán chạy",
+        "label": "Pin sạc dự phòng dung lượng cao & Sạc nhanh chính hãng",
         "url": "https://shorten.asia/qRE27bFt"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Pin sạc dự phòng & Phụ kiện điện thoại bán chạy",
+          "label": "Pin sạc dự phòng dung lượng cao & Sạc nhanh chính hãng",
           "keywords": [
             "điện thoại",
             "công nghệ",
@@ -358,22 +362,23 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Đồ gia dụng thông minh & Phụ kiện công nghệ hot trend",
-        "url": "https://shorten.asia/2FBwSAs9"
+        "label": "Đồ gia dụng thông minh & Thiết bị nhà thông minh hot trend",
+        "url": "https://shorten.asia/FPABpChw"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Đồ gia dụng thông minh & Phụ kiện công nghệ hot trend",
+          "label": "Đồ gia dụng thông minh & Thiết bị nhà thông minh hot trend",
           "keywords": [
             "hài",
             "độc lạ",
             "ẩm thực",
             "đời sống",
             "gia dụng",
-            "clip"
+            "clip",
+            "mẹo"
           ],
-          "url": "https://shorten.asia/2FBwSAs9"
+          "url": "https://shorten.asia/FPABpChw"
         }
       ]
     },
@@ -381,13 +386,13 @@
       "enabled": true,
       "default_item": {
         "store": "CellphoneS",
-        "label": "Top đồ gia dụng thông minh & thiết bị nhà thông minh bán chạy",
+        "label": "Top đồ gia dụng & thiết bị nhà thông minh bán chạy chính hãng",
         "url": "https://shorten.asia/2FBwSAs9"
       },
       "items": [
         {
           "store": "CellphoneS",
-          "label": "Top đồ gia dụng thông minh & thiết bị nhà thông minh bán chạy",
+          "label": "Top đồ gia dụng & thiết bị nhà thông minh bán chạy chính hãng",
           "keywords": [
             "gia dụng",
             "thông minh",

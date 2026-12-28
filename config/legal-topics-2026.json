@@ -1,0 +1,380 @@
+{
+  "_huong_dan": "Kho 22 chuyên đề Pháp luật Việt Nam 2025-2026 xác thực (Bộ luật Hình sự 2026 - Luật số 36/2026/QH16 hiệu lực 01/03/2027, Nghị quyết 54/2026/QH16 áp dụng quy định có lợi từ 12/2026, Luật 86/2025/QH15, Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 hiệu lực 01/01/2026, Luật 118/2025/QH15, NĐ 168/2024/NĐ-CP & các tranh chấp đời sống thực tế). Tuyệt đối không bịa điều luật ngoài dữ liệu đã kiểm chứng.",
+  "updated_at": "2026-12-28",
+  "dossiers": [
+    {
+      "id": "blhs-2026-du-lieu-ca-nhan-dieu-280",
+      "category": "BLHS 2026 - Tội danh mới",
+      "headline": "Tội xâm phạm dữ liệu cá nhân (Điều 280 BLHS 2026): Bán SĐT, tung CCCD lên mạng nay đi tù thật!",
+      "law_ref": "Điều 280 & Điều 281 Bộ luật Hình sự 2026 (Luật số 36/2026/QH16) + Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15",
+      "effective_note": "Luật Bảo vệ dữ liệu cá nhân hiệu lực từ 01/01/2026; Bộ luật Hình sự 2026 (thông qua 20/11/2026) có hiệu lực toàn diện từ 01/03/2027.",
+      "core_facts": "Lần đầu tiên BLHS 2026 đưa dữ liệu cá nhân vào vùng đỏ hình sự bằng 2 tội danh độc lập: Điều 280 (Tội xâm phạm dữ liệu cá nhân) xử lý hành vi thu thập, mua bán, trao đổi, công khai hóa, chiếm đoạt hoặc cố ý làm lộ dữ liệu cá nhân quy mô lớn/thu lợi bất chính; và Điều 281 (Tội cản trở hoạt động bảo vệ dữ liệu cá nhân). Dùng trái phép dữ liệu cá nhân để mở tài khoản ngân hàng hoặc ví tài sản số của người khác còn là tình tiết định khung tăng nặng tại Điều 280.",
+      "old_vs_new": "Trước đây hầu hết vụ mua bán danh sách số điện thoại, lộ thông tin khách hàng, bóc phốt tung CCCD chủ yếu chỉ xử phạt hành chính hoặc gượng ép áp vào tội đưa thông tin trái phép trên mạng. Từ BLHS 2026 có hẳn tội danh chuyên biệt với chế tài hình sự trực diện.",
+      "debate_side_a": "Phe ủng hộ: Cực kỳ cần thiết để chặt đứt nguồn data rác đang tiếp tay cho hàng trăm nghìn vụ gọi điện lừa đảo, đòi nợ khủng bố và đánh cắp tài khoản mỗi năm.",
+      "debate_side_b": "Phe băn khoăn: Ranh giới giữa việc người dân bức xúc đăng cảnh báo kẻ quỵt nợ/lừa đảo trên Facebook với hành vi 'công khai hóa trái phép dữ liệu cá nhân' cần hướng dẫn thật rõ để người ngay không vô tình dính án.",
+      "protection_tips": [
+        "Tuyệt đối không mua bán, chia sẻ file danh sách khách hàng, CCCD hay số điện thoại nội bộ công ty",
+        "Không chụp ảnh CCCD, sổ hộ khẩu, địa chỉ nhà người khác tung lên mạng xã hội dù đang tranh cãi hay đòi nợ",
+        "Khi bị lộ dữ liệu, chụp vi bằng/ảnh màn hình và gửi yêu cầu xóa dữ liệu theo Luật 91/2025/QH15 hoặc trình báo Công an"
+      ],
+      "visual_keywords": ["cybersecurity data privacy", "smartphone personal data", "courtroom gavel law", "office computer database"]
+    },
+    {
+      "id": "blhs-2026-tai-san-ma-hoa-dieu-190",
+      "category": "BLHS 2026 - Tội danh mới",
+      "headline": "Tội về tài sản mã hóa (Điều 190 BLHS 2026): Lùa gà sàn ảo, phát hành coin chui phạt tù tới 7 năm!",
+      "law_ref": "Điều 190 (Tội vi phạm quy định về tài sản mã hóa & thị trường tài sản mã hóa) và Điều 316 (Tội rửa tiền) BLHS 2026",
+      "effective_note": "Thông qua 20/11/2026 trong Luật số 36/2026/QH16, hiệu lực từ 01/03/2027.",
+      "core_facts": "Lần đầu tiên Việt Nam có tội danh hình sự độc lập cho crypto/tài sản số tại Điều 190 BLHS 2026: xử lý hành vi chào bán/phát hành tài sản mã hóa trái phép, cung cấp dịch vụ sàn giao dịch không phép, giao dịch nội gián, thao túng giá hoặc làm trung gian giao dịch trái phép. Cá nhân vi phạm có thể bị phạt tù lên đến 07 năm; pháp nhân thương mại phạt tiền đến 20 tỷ đồng hoặc đình chỉ hoạt động vĩnh viễn. Đồng thời Điều 316 bổ sung hành vi rửa tiền thông qua ví số và dịch vụ tài sản mã hóa.",
+      "old_vs_new": "Trước đây thiếu hành lang hình sự riêng cho tài sản mã hóa nên nhiều đối tượng lập dự án coin rác, bơm thổi giá, làm sàn chui thường lách luật hoặc chỉ bị xử khi đã vỡ nợ thành án lừa đảo chiếm đoạt tài sản. Nay bản thân hành vi phát hành, môi giới, thao túng trái phép đã cấu thành tội độc lập.",
+      "debate_side_a": "Phe ủng hộ: Dọn sạch các đường dây đa cấp tiền ảo, đội nhóm 'đọc lệnh' lùa gà làm tan cửa nát nhà hàng chục nghìn gia đình, đồng thời tạo sân chơi minh bạch cho sàn được cấp phép.",
+      "debate_side_b": "Phe băn khoăn: Nhà đầu tư cá nhân nhỏ lẻ tự mua bán ngang hàng (P2P) cần được phân định rõ ràng với hành vi 'tổ chức, làm trung gian giao dịch trái phép' để tránh tâm lý hoang mang.",
+      "protection_tips": [
+        "Tuyệt đối không đứng ra kêu gọi vốn, phát hành token, làm đại lý hoặc trung gian mua bán cho sàn crypto chưa được cấp phép tại Việt Nam",
+        "Không cho mượn ví điện tử, ví crypto hoặc tài khoản ngân hàng nhận tiền hộ kẻo dính cả tội rửa tiền theo Điều 316",
+        "Chỉ giao dịch qua các tổ chức, nền tảng tài sản số nằm trong danh mục được cơ quan chức năng Việt Nam cấp phép"
+      ],
+      "visual_keywords": ["cryptocurrency trading chart", "bitcoin blockchain finance", "courtroom judge gavel", "handcuffs financial crime"]
+    },
+    {
+      "id": "blhs-2026-bao-ve-nguoi-tieu-dung",
+      "category": "BLHS 2026 - Tội danh mới",
+      "headline": "Tội mới BLHS 2026 về bảo vệ người tiêu dùng: Livestream gian dối, bán hàng dỏm quy mô lớn hết đường thoát!",
+      "law_ref": "Tội vi phạm quy định về bảo vệ quyền lợi người tiêu dùng — Bộ luật Hình sự 2026 (Luật số 36/2026/QH16)",
+      "effective_note": "Thông qua 20/11/2026, hiệu lực thi hành từ 01/03/2027.",
+      "core_facts": "BLHS 2026 bổ sung tội danh mới nhằm siết mạnh các hành vi gian dối quy mô lớn về chất lượng, nguồn gốc xuất xứ hàng hóa, quảng cáo sai sự thật nghiêm trọng và lừa dối khách hàng trên thương mại điện tử lẫn mạng xã hội. Không chỉ chủ xưởng sản xuất mà các bên cố tình tiếp tay gian dối có tổ chức nhằm thu lợi bất chính lớn từ người tiêu dùng đều đối mặt rủi ro truy cứu hình sự.",
+      "old_vs_new": "Trước đây nhiều phiên livestream bán hàng kém chất lượng, thổi phồng công dụng, đánh tráo nguồn gốc thường chỉ bị phạt hành chính vài chục triệu rồi 'xin lỗi là xong'. Tội danh mới nâng mức răn đe lên trách nhiệm hình sự đối với hành vi vi phạm quy mô lớn.",
+      "debate_side_a": "Phe ủng hộ: Bảo vệ hàng chục triệu người mua hàng online mỗi ngày, chấm dứt cảnh người nổi tiếng nhận booking quảng cáo sai sự thật xong phủi tay.",
+      "debate_side_b": "Phe băn khoăn: Cần xác định công bằng mức độ lỗi giữa người bán nhỏ lẻ bị nhà cung cấp lừa nhập phải hàng giả với kẻ cố tình sản xuất, tiếp tay gian dối.",
+      "protection_tips": [
+        "Người kinh doanh online & KOC/KOL bắt buộc lưu hồ sơ nguồn gốc, hóa đơn, công bố chất lượng trước khi livestream quảng bá",
+        "Người mua hàng luôn quay video mở hộp, lưu lại ảnh chụp màn hình lời cam kết quảng cáo làm chứng cứ khiếu nại",
+        "Khi phát hiện gian dối quy mô lớn, trình báo Cục Quản lý thị trường hoặc cơ quan Công an thay vì chỉ bình luận bức xúc"
+      ],
+      "visual_keywords": ["online shopping livestream", "warehouse packages delivery", "courtroom justice scales", "consumer protection law"]
+    },
+    {
+      "id": "blhs-2026-bo-tu-hinh-them-6-toi",
+      "category": "BLHS 2026 - Điểm mới chấn động",
+      "headline": "BLHS 2026 bỏ án tử hình thêm 6 tội, cả nước chỉ còn 4 tội giữ tử hình: Nhân đạo hay giảm răn đe?",
+      "law_ref": "Bộ luật Hình sự 2026 (Luật số 36/2026/QH16) & Nghị quyết 54/2026/QH16 (áp dụng quy định có lợi ngay từ 12/2026)",
+      "effective_note": "Quy định bỏ tử hình có lợi cho người phạm tội được áp dụng ngay từ tháng 12/2026 theo Nghị quyết 54/2026/QH16.",
+      "core_facts": "Sau khi Luật 86/2025/QH15 bỏ tử hình ở 8 tội danh từ 01/07/2025, Bộ luật Hình sự 2026 tiếp tục bỏ hình phạt tử hình thêm 06 tội danh nữa (gồm: Tội bạo loạn; Tội mua bán trái phép chất ma túy; Tội hiếp dâm người dưới 16 tuổi; Tội chống loài người; Tội phạm chiến tranh; Tội khủng bố nhằm chống chính quyền nhân dân). Hiện cả Bộ luật chỉ giữ án tử hình ở đúng 04 tội đặc biệt trọng yếu: Phản bội Tổ quốc, Giết người, Sản xuất trái phép chất ma túy và Khủng bố.",
+      "old_vs_new": "BLHS 2015 từng có 18 tội có mức án tử hình -> giảm còn 10 tội năm 2025 -> nay BLHS 2026 thu hẹp chỉ còn 04 tội, thay bằng hình phạt tù chung thân nghiêm khắc để cách ly vĩnh viễn khỏi xã hội.",
+      "debate_side_a": "Phe ủng hộ: Phù hợp xu hướng nhân đạo quốc tế, hạn chế tuyệt đối rủi ro oan sai không thể sửa chữa, thuận lợi cho dẫn độ tội phạm xuyên quốc gia và hợp tác quốc tế.",
+      "debate_side_b": "Phe băn khoăn: Rất nhiều người dân lo ngại việc bỏ án tử hình với Tội mua bán trái phép chất ma túy và Tội hiếp dâm người dưới 16 tuổi có thể làm giảm tính răn đe nếu chế độ giam chung thân không đủ nghiêm ngặt.",
+      "protection_tips": [
+        "Lưu ý: Bỏ án tử hình KHÔNG phải là tha bổng — người phạm tội đặc biệt nghiêm trọng vẫn đối mặt tù chung thân không xét giảm án",
+        "Hiểu đúng tinh thần cải cách tư pháp và theo dõi Nghị quyết 54/2026/QH16 về hiệu lực chuyển tiếp các quy định có lợi",
+        "Tranh luận văn minh dựa trên góc nhìn phòng ngừa tội phạm và bảo vệ nạn nhân"
+      ],
+      "visual_keywords": ["supreme court building", "scales of justice gavel", "prison bars shadow", "law books courtroom"]
+    },
+    {
+      "id": "blhs-2025-toi-su-dung-ma-tuy-dieu-256a",
+      "category": "Luật Hình sự 2025-2026",
+      "headline": "Điều 256a Tội sử dụng trái phép chất ma túy: Dùng 1 lần có đi tù ngay không hay chỉ 4 nhóm này?",
+      "law_ref": "Điều 256a Bộ luật Hình sự (bổ sung theo Luật số 86/2025/QH15, có hiệu lực từ 01/07/2025)",
+      "effective_note": "Đang có hiệu lực thi hành trực tiếp trên toàn quốc từ 01/07/2025 sang năm 2026.",
+      "core_facts": "Rất nhiều người hiểu nhầm rằng cứ dương tính ma túy lần đầu là đi tù ngay. Thực tế, Điều 256a quy định truy cứu trách nhiệm hình sự đối với người sử dụng trái phép chất ma túy khi họ đang thuộc 01 trong 04 diện quản lý đặc biệt: (1) Đang trong thời hạn cai nghiện hoặc điều trị thay thế; (2) Đang trong thời hạn quản lý sau cai nghiện; (3) Trong thời hạn 02 năm kể từ ngày hết quản lý sau cai hoặc đang bị quản lý người sử dụng ma túy; (4) Trong thời hạn 02 năm kể từ khi tự ý chấm dứt cai nghiện tự nguyện/điều trị thay thế.",
+      "old_vs_new": "Từ năm 2009 đến trước 01/07/2025, hành vi sử dụng trái phép chất ma túy chỉ bị xử phạt hành chính và đưa đi cai nghiện bắt buộc. Nay Điều 256a chính thức hình sự hóa hành vi tái sử dụng trong diện quản lý để cắt đứt nguồn cầu ma túy.",
+      "debate_side_a": "Phe ủng hộ: Cắt cầu ma túy tận gốc, ngăn chặn tình trạng người nghiện tái nghiện liên tục rồi gây án trộm cắp, cướp giật, ngáo đá gây nguy hiểm cho cộng đồng.",
+      "debate_side_b": "Phe băn khoăn: Người nghiện cũng là bệnh nhân lệ thuộc chất kích thích; nếu hình sự hóa cần đi kèm hệ thống hỗ trợ y tế và việc làm sau cai để họ thực sự tái hòa nhập.",
+      "protection_tips": [
+        "Gia đình có người đang cai nghiện tự nguyện hoặc quản lý sau cai phải nắm rõ mốc thời hạn 02 năm của Điều 256a",
+        "Không bao giờ thử các loại 'nước vui', pod chill, cỏ Mỹ hay chất kích thích lạ tại quán bar, tiệc tùng vì chỉ 1 lần tái dương tính trong diện quản lý có thể lĩnh án tù",
+        "Tuân thủ đầy đủ phác đồ điều trị thay thế, tuyệt đối không tự ý bỏ ngang"
+      ],
+      "visual_keywords": ["police siren night city", "courtroom legal hammer", "medical rehabilitation clinic", "justice law book"]
+    },
+    {
+      "id": "blhs-2026-tham-o-hoi-lo-thu-hoi-tai-san",
+      "category": "Luật Hình sự 2025-2026",
+      "headline": "Bỏ án tử hình với Tham ô & Nhận hối lộ: Nên tử hình làm gương hay chung thân buộc nộp lại 100% tiền?",
+      "law_ref": "Luật số 86/2025/QH15 sửa đổi BLHS (hiệu lực từ 01/07/2025) & tiếp tục kế thừa trong BLHS 2026",
+      "effective_note": "Đã có hiệu lực từ 01/07/2025 và đang áp dụng thực tế trong các đại án năm 2026.",
+      "core_facts": "Luật sửa đổi BLHS năm 2025 đã chính thức bãi bỏ hình phạt tử hình ở 8 tội danh, trong đó nổi bật nhất là Tội tham ô tài sản và Tội nhận hối lộ, thay bằng mức án tù chung thân không xét giảm án trừ khi người phạm tội chủ động nộp lại tối thiểu 3/4 tài sản tham ô/nhận hối lộ và hợp tác tích cực với cơ quan điều tra.",
+      "old_vs_new": "Trước đây vẫn giữ án tử hình trên luật nhưng thực tế nhiều vụ án lớn vẫn áp dụng cơ chế nộp lại 3/4 tài sản để không thi hành án tử hình. Quy định mới luật hóa minh bạch mục tiêu tối thượng là thu hồi tối đa tài sản cho Nhà nước và nhân dân.",
+      "debate_side_a": "Phe ủng hộ: Nếu tử hình mà tiền nghìn tỷ vẫn bị tẩu tán ra nước ngoài thì dân chịu thiệt; chuyển sang chung thân không giảm án gắn chặt với điều kiện hoàn trả tài sản giúp thu hồi tiền thực chất hơn và dễ dẫn độ tội phạm trốn ra nước ngoài.",
+      "debate_side_b": "Phe băn khoăn: Nhiều người dân lo tâm lý 'tham nhũng hàng trăm tỷ cùng lắm đi tù chung thân rồi tìm cách nộp lại tiền giữ mạng' sẽ không đủ sức răn đe bằng bản án cao nhất.",
+      "protection_tips": [
+        "Hiểu rõ: Tù chung thân không xét giảm án không đồng nghĩa với án nhẹ — muốn được xem xét giảm án phải khắc phục tối thiểu 3/4 tài sản chiếm đoạt",
+        "Mọi doanh nghiệp, cá nhân tuyệt đối không đưa hối lộ hay tiếp tay lập chứng từ khống vì cả người đưa lẫn người nhận đều bị xử lý hình sự",
+        "Phát hiện dấu hiệu nhũng nhiễu, vòi vĩnh trong thủ tục hành chính cần phản ánh qua Cổng Dịch vụ công Quốc gia hoặc đường dây nóng cơ quan thanh tra"
+      ],
+      "visual_keywords": ["courthouse columns architecture", "banknotes money corruption", "judge gavel courtroom", "legal documents folder"]
+    },
+    {
+      "id": "blhs-2026-toi-pham-co-to-chuc-dieu-18",
+      "category": "BLHS 2026 - Quy định mới",
+      "headline": "Điều 18 BLHS 2026: Rủ thêm người thứ 3 là thành 'Tội phạm có tổ chức' — Khung án tăng gấp bội!",
+      "law_ref": "Điều 18 Bộ luật Hình sự 2026 (Luật số 36/2026/QH16) về Phạm tội có tổ chức",
+      "effective_note": "Thông qua 20/11/2026, hiệu lực toàn diện 01/03/2027 (quy định có lợi áp dụng chuyển tiếp từ 12/2026).",
+      "core_facts": "Lần đầu tiên Điều 18 BLHS 2026 định lượng rõ ràng: Phạm tội có tổ chức là hình thức đồng phạm có sự câu kết chặt chẽ giữa những người cùng thực hiện tội phạm và BẮT BUỘC PHẢI CÓ TỪ 03 NGƯỜI TRỞ LÊN. Trong thực tế xét xử, chỉ cần dính tình tiết 'có tổ chức', khung hình phạt thường nhảy ngay lên khoản 2 (ví dụ từ khung cải tạo/tù dưới 3 năm nhảy vọt lên 2-7 năm hoặc 7-15 năm tù).",
+      "old_vs_new": "BLHS 2015 không ghi con số tối thiểu cụ thể trong Điều 17 nên thực tiễn có nơi 2 người bàn bạc kỹ vẫn tranh cãi là đồng phạm có tổ chức hay đồng phạm giản đơn. Điều 18 BLHS 2026 chốt dứt khoát ngưỡng tối thiểu 03 người, giúp phân hóa tội phạm thống nhất toàn quốc.",
+      "debate_side_a": "Phe ủng hộ: Bịt kín kẽ hở tranh cãi mỗi địa phương hiểu một kiểu, tránh áp nặng oan tình tiết 'có tổ chức' cho các vụ việc nhỏ chỉ có 2 người rủ nhau nhất thời.",
+      "debate_side_b": "Phe băn khoăn: Nếu 2 đối tượng cực kỳ tinh vi, phân công bài bản để lừa đảo hàng tỷ đồng qua mạng thì chỉ vì thiếu người thứ 3 mà không bị coi là có tổ chức liệu có nhẹ tay?",
+      "protection_tips": [
+        "Tuyệt đối không tham gia nhóm hội rủ rê đánh bạc, cho vay nặng lãi, đòi nợ thuê hay cá độ — chỉ cần ngồi trong nhóm từ 3 người có phân công vai trò đã cực dễ dính khung có tổ chức",
+        "Đừng bao giờ 'giúp sức nhỏ' như đứng cảnh giới, chở bạn đi đòi nợ hay cho mượn tài khoản vì pháp luật vẫn truy cứu vai trò đồng phạm",
+        "Hiểu rõ sự khác nhau giữa đồng phạm giản đơn và phạm tội có tổ chức để tự giữ mình tránh xa rắc rối"
+      ],
+      "visual_keywords": ["courtroom defense lawyer", "legal code book pages", "police investigation file", "scales of justice dark"]
+    },
+    {
+      "id": "blhs-2026-sandbox-mien-trach-nhiem-dieu-26-31",
+      "category": "BLHS 2026 - Bước ngoặt lịch sử",
+      "headline": "Điều 26 & 31 BLHS 2026: Miễn & tạm hoãn truy cứu hình sự cho thử nghiệm công nghệ — Đột phá hay kẽ hở?",
+      "law_ref": "Điều 26 (Loại trừ TNHS khi thử nghiệm có kiểm soát/đổi mới sáng tạo) & Điều 31 (Tạm hoãn truy cứu TNHS tối đa 2 năm) BLHS 2026",
+      "effective_note": "Thông qua 20/11/2026 trong Luật số 36/2026/QH16; các căn cứ miễn trách nhiệm có lợi áp dụng từ 12/2026 theo NQ 54/2026/QH16.",
+      "core_facts": "BLHS 2026 bổ sung 2 cơ chế mang tính bước ngoặt: (1) Điều 26 loại trừ trách nhiệm hình sự đối với thiệt hại phát sinh khi thử nghiệm có kiểm soát (sandbox) công nghệ, sản phẩm, mô hình kinh doanh mới nếu đã tuân thủ đúng quy trình và đổi mới sáng tạo trong công vụ; (2) Điều 31 cho phép tạm hoãn truy cứu trách nhiệm hình sự tối đa không quá 02 năm với một số vụ gây thiệt hại kinh tế nhưng vì lợi ích chung, không tư lợi/tham nhũng và có khả năng khắc phục hậu quả.",
+      "old_vs_new": "Trước đây ranh giới rủi ro nghiên cứu khoa học/đầu tư công nghệ còn hẹp khiến nhiều doanh nghiệp và cán bộ mang tâm lý 'sợ sai không dám làm'. Nay luật tạo tấm khiên pháp lý rõ ràng cho người dám đổi mới chân chính.",
+      "debate_side_a": "Phe ủng hộ: Cởi trói cho doanh nghiệp công nghệ, startup AI/Fintech và cán bộ dám nghĩ dám làm vì lợi ích chung, tránh hình sự hóa các rủi ro kinh doanh thuần túy.",
+      "debate_side_b": "Phe băn khoăn: Ai là người thẩm định rạch ròi giữa 'rủi ro sáng tạo vì lợi ích chung' với 'tắc trách, lợi ích nhóm tinh vi'? Nếu giám sát không chặt dễ bị lợi dụng làm bình phong thoát tội.",
+      "protection_tips": [
+        "Doanh nghiệp thử nghiệm mô hình mới muốn được bảo vệ bởi Điều 26 bắt buộc phải đăng ký cơ chế sandbox hợp pháp và lưu đầy đủ biên bản đánh giá rủi ro",
+        "Tuyệt đối minh bạch tài chính, không có yếu tố tư lợi cá nhân — hễ dính tham nhũng/tư lợi là mất ngay quyền áp dụng Điều 26 và Điều 31",
+        "Lưu hồ sơ quy trình thẩm định khách quan ở mọi quyết định đổi mới"
+      ],
+      "visual_keywords": ["technology innovation lab", "business meeting contract", "modern courthouse glass", "judge gavel wooden"]
+    },
+    {
+      "id": "blhs-2026-nang-dinh-luong-khoi-to",
+      "category": "BLHS 2026 - Quy định có lợi áp dụng ngay",
+      "headline": "BLHS 2026 nâng mức tiền tối thiểu để khởi tố Trộm cắp, Lừa đảo, Đánh bạc: Công bằng hay nới lỏng?",
+      "law_ref": "Bộ luật Hình sự 2026 (Luật số 36/2026/QH16) & Nghị quyết 54/2026/QH16 về hiệu lực hồi tố quy định có lợi",
+      "effective_note": "Theo Nghị quyết 54/2026/QH16, quy định nâng định lượng tài sản có lợi cho người phạm tội áp dụng ngay từ tháng 12/2026 cho vụ án đang xử lý!",
+      "core_facts": "Trải qua hơn một thập kỷ kể từ BLHS 2015, giá trị đồng tiền và thu nhập bình quân đã tăng mạnh (trước đây trộm cắp hay lừa đảo chỉ từ 2 triệu đồng, đánh bạc từ 5 triệu đồng đã bị khởi tố hình sự). BLHS 2026 đã điều chỉnh nâng mức định lượng giá trị tài sản/thiệt hại làm căn cứ xử lý hình sự ở nhiều tội xâm phạm sở hữu và trật tự công cộng để tập trung nguồn lực xử lý hành vi thực sự nguy hiểm.",
+      "old_vs_new": "Mức cũ 2 triệu đồng đặt từ năm 2015 nay có khi chưa bằng một chiếc điện thoại cũ giá rẻ, dẫn đến nhiều người phạm lỗi nhỏ lần đầu phải mang án tích suốt đời. Mức mới điều chỉnh theo mặt bằng kinh tế 2026, đồng thời hành vi dưới ngưỡng vẫn bị phạt hành chính nặng và nếu tái phạm vẫn khởi tố hình sự.",
+      "debate_side_a": "Phe ủng hộ: Phù hợp thực tế lạm phát, giảm tình trạng hình sự hóa lỗi nhỏ không đáng có, cho người lầm lỗi lần đầu cơ hội sửa sai mà không bị án tích hủy hoại tương lai.",
+      "debate_side_b": "Phe băn khoăn: Người lao động nghèo mất vài triệu đồng là cả tháng mồ hôi nước mắt; nếu nâng ngưỡng cao quá, kẻ trộm vặt chuyên nghiệp có thể 'căn ke' trộm dưới ngưỡng để chỉ nộp phạt hành chính?",
+      "protection_tips": [
+        "Lưu ý quan trọng: Dù tài sản dưới định lượng mới, kẻ tái phạm (đã bị phạt hành chính hoặc có án tích chưa xóa) hay gây ảnh hưởng xấu an ninh trật tự vẫn bị khởi tố hình sự bình thường",
+        "Người bị mất trộm dù giá trị nhỏ vẫn NÊN trình báo Công an để lập hồ sơ xử phạt hành chính — đó là căn cứ khóa chân kẻ gian nếu tái phạm",
+        "Các gia đình đang có vụ án liên quan nên trao đổi luật sư về quyền áp dụng quy định có lợi theo Nghị quyết 54/2026/QH16"
+      ],
+      "visual_keywords": ["vietnam currency banknotes", "security camera street", "courtroom scales justice", "legal consultation desk"]
+    },
+    {
+      "id": "blhs-2026-luat-su-khong-to-giac",
+      "category": "BLHS 2026 - Tranh luận đạo đức nghề luật",
+      "headline": "BLHS 2026 chốt 4 trường hợp Luật sư không tố giác thân chủ vẫn đi tù: Bảo mật hay bảo vệ xã hội?",
+      "law_ref": "Quy định về trách nhiệm hình sự của người bào chữa không tố giác tội phạm — Bộ luật Hình sự 2026 (Luật số 36/2026/QH16)",
+      "effective_note": "Thông qua 20/11/2026, hiệu lực thi hành từ 01/03/2027.",
+      "core_facts": "Một trong những chủ đề gây tranh luận sôi nổi nhất giới pháp lý nhiều năm qua là nghĩa vụ giữ bí mật thân chủ của luật sư. BLHS 2026 tiếp tục thu hẹp và quy định rạch ròi đúng 04 trường hợp đặc biệt nghiêm trọng mà người bào chữa vẫn phải chịu trách nhiệm hình sự nếu biết rõ thân chủ đang chuẩn bị, đang thực hiện hoặc đã thực hiện tội phạm đặc biệt nguy hiểm (như xâm phạm an ninh quốc gia, tội phạm đặc biệt nghiêm trọng đe dọa tính mạng/an toàn cộng đồng) mà không tố giác.",
+      "old_vs_new": "So với cách liệt kê rộng trước đây gây nhiều lo ngại trong giới luật sư, BLHS 2026 khoanh vùng chặt chẽ hơn vào 04 trường hợp đặc biệt nhất để vừa bảo đảm quyền bào chữa hiến định vừa bảo vệ an ninh quốc gia và tính mạng người dân.",
+      "debate_side_a": "Phe ủng hộ: Không thể nhân danh bí mật nghề nghiệp để làm ngơ khi biết thân chủ sắp thực hiện hành vi khủng bố hay sát hại người vô tội — sinh mạng con người và an ninh quốc gia phải đứng trên hết.",
+      "debate_side_b": "Phe băn khoăn: Nếu thân chủ sợ luật sư tố giác mình thì họ sẽ giấu sự thật, làm suy yếu bản chất nghề luật sư và quyền được bào chữa công bằng của công dân.",
+      "protection_tips": [
+        "Khi thuê luật sư tư vấn, công dân cần hiểu phạm vi bảo mật thông tin và các ngoại lệ bắt buộc theo luật định",
+        "Với các vụ án dân sự, kinh doanh, đất đai, hôn nhân hay tội ít nghiêm trọng, luật sư vẫn có nghĩa vụ tuyệt đối giữ bí mật thông tin thân chủ",
+        "Luôn ký hợp đồng dịch vụ pháp lý rõ ràng với tổ chức hành nghề luật sư có giấy phép"
+      ],
+      "visual_keywords": ["lawyer courtroom briefcase", "justice statue bronze", "law office bookshelves", "judge gavel decision"]
+    },
+    {
+      "id": "blhs-2026-gia-mao-he-thong-deepfake-dieu-273-277",
+      "category": "BLHS 2026 - Tội phạm công nghệ cao",
+      "headline": "Điều 273 & 277 BLHS 2026: Cài app nghe lén, dùng AI Deepfake giả mạo danh tính bị xử hình sự ra sao?",
+      "law_ref": "Điều 273 (Thu thập trái phép dữ liệu điện tử trên đường truyền), Điều 277 (Giả mạo liên quan đến hệ thống thông tin/phương tiện điện tử) & Điều 280 BLHS 2026",
+      "effective_note": "Thông qua 20/11/2026 trong Bộ luật Hình sự 2026, có hiệu lực từ 01/03/2027.",
+      "core_facts": "Trước làn sóng dùng AI ghép mặt Deepfake, giả mạo cổng dịch vụ công, đánh cắp gói tin OTP trên đường truyền mạng, BLHS 2026 bổ sung chặt chẽ Điều 273 (Thu thập trái phép dữ liệu điện tử trên đường truyền) và Điều 277 (Giả mạo liên quan đến hệ thống thông tin hoặc phương tiện điện tử). Các hành vi lợi dụng AI/Deepfake để lừa đảo, giả danh hoặc xâm phạm hệ thống thông tin bị truy cứu trực tiếp qua các điều luật công nghệ cao mới kèm tình tiết định khung tăng nặng.",
+      "old_vs_new": "Bịt kín khoảng trống pháp lý khi kẻ gian chỉ mới phát triển công cụ giả mạo giao diện ứng dụng, nghe lén đường truyền WiFi hoặc dùng phần mềm trích xuất dữ liệu điện tử mà chưa kịp rút tiền thành công.",
+      "debate_side_a": "Phe ủng hộ: Chặn đứng từ gốc nạn giả mạo app VNeID, app thuế, app ngân hàng và các dịch vụ bán phần mềm nghe lén điện thoại vợ/chồng nhan nhản trên mạng.",
+      "debate_side_b": "Phe băn khoăn: Công nghệ AI biến hóa từng tháng, nhiều người dùng công cụ ghép mặt chỉ để làm clip chế hài hước cũng cần phân định rạch ròi với hành vi cố ý giả mạo lừa đảo hoặc bôi nhọ.",
+      "protection_tips": [
+        "Tuyệt đối KHÔNG mua hoặc cài phần mềm theo dõi, định vị, đọc trộm tin nhắn điện thoại của vợ/chồng hay đối tác — chính người cài có thể bị khởi tố hình sự",
+        "Không dùng AI Deepfake ghép mặt người khác vào nội dung nhạy cảm, giả giọng vay tiền hay cắt ghép phát ngôn sai sự thật",
+        "Xác thực cuộc gọi video người thân vay tiền bằng cách gọi lại số điện thoại di động truyền thống và hỏi câu hỏi riêng tư chỉ 2 người biết"
+      ],
+      "visual_keywords": ["artificial intelligence security", "hacker laptop code", "smartphone cybersecurity lock", "courtroom gavel digital"]
+    },
+    {
+      "id": "blhs-2026-cho-thue-tai-khoan-rua-tien-dieu-316",
+      "category": "BLHS 2026 - Cạm bẫy phổ biến",
+      "headline": "Cho thuê tài khoản ngân hàng, nhận chuyển tiền hộ lấy 500 nghìn: Coi chừng vướng Tội rửa tiền Điều 316!",
+      "law_ref": "Điều 316 (Tội rửa tiền — bổ sung ví số & tài sản mã hóa) và Điều 280 BLHS 2026",
+      "effective_note": "Hành vi mua bán/cho thuê tài khoản ngân hàng hiện đã bị xử nghiêm theo pháp luật hiện hành và tiếp tục siết chặt thêm ví tài sản số trong BLHS 2026.",
+      "core_facts": "Rất nhiều sinh viên, người lao động ham vài trăm nghìn đến vài triệu đồng tiền công đã mở tài khoản ngân hàng hoặc ví điện tử/ví crypto rồi giao cho người lạ sử dụng, hoặc đứng ra 'nhận tiền rồi chuyển tiếp' để ăn hoa hồng. Khi dòng tiền chảy qua là tiền lừa đảo hoặc đánh bạc, chủ tài khoản có thể bị truy cứu vai trò đồng phạm lừa đảo, thu thập/mua bán thông tin tài khoản hoặc Tội rửa tiền (Điều 316 BLHS 2026 mở rộng sang cả ví tài sản số).",
+      "old_vs_new": "BLHS 2026 cập nhật trực tiếp các phương thức rửa tiền mới qua ví điện tử và ví tài sản mã hóa vào Điều 316, khiến chiêu 'đổi tiền lừa đảo sang USDT/crypto qua tài khoản trung gian' không còn là vùng xám.",
+      "debate_side_a": "Phe ủng hộ: Phải xử lý nghiêm cả người bán/cho thuê tài khoản thì mới triệt được dòng tiền của các băng nhóm lừa đảo xuyên biên giới.",
+      "debate_side_b": "Phe băn khoăn: Nhiều sinh viên, người vùng sâu thực sự thiếu hiểu biết pháp luật, chỉ vì cần vài trăm nghìn đóng tiền trọ mà vô tình thành mắt xích — nên phân hóa hình phạt giáo dục hay xử tù làm gương?",
+      "protection_tips": [
+        "Tuyệt đối không mở tài khoản ngân hàng, thẻ SIM chính chủ hay ví crypto đứng tên mình để bán, cho thuê hoặc cho người lạ mượn",
+        "Từ chối 100% lời mời 'nhận tiền chuyển khoản hộ rồi chuyển sang tài khoản khác hưởng hoa hồng'",
+        "Nếu lỡ từng giao thông tin tài khoản cho người lạ, ra ngay ngân hàng đóng tài khoản và trình báo Công an để được ghi nhận chủ động khắc phục"
+      ],
+      "visual_keywords": ["banking mobile transfer", "credit cards smartphone", "police interrogation room", "courtroom law scales"]
+    },
+    {
+      "id": "luat-2026-ghe-an-toan-tre-em-o-to",
+      "category": "Luật Giao thông 2026",
+      "headline": "Luật mới 2026: Trẻ dưới 10 tuổi & dưới 1,35m cấm ngồi ghế trước ô tô — An toàn tuyệt đối hay làm khó xe nhỏ?",
+      "law_ref": "Luật Trật tự, an toàn giao thông đường bộ & Luật số 118/2025/QH15 (mốc 01/01/2026 xe vận tải học sinh & 01/07/2026 xe cá nhân)",
+      "effective_note": "Xe kinh doanh vận tải chở học sinh áp dụng từ 01/01/2026; quy định cho xe ô tô cá nhân có hiệu lực từ 01/07/2026.",
+      "core_facts": "Theo quy định mới năm 2026, khi chở trẻ em dưới 10 tuổi và chiều cao dưới 1,35 mét trên xe ô tô cá nhân, người lái không được cho trẻ ngồi cùng hàng ghế với người lái (trừ xe chỉ có 01 hàng ghế) và bắt buộc sử dụng thiết bị an toàn phù hợp cho trẻ em (ghế trẻ em/đệm nâng). Với xe kinh doanh vận tải chở trẻ mầm non, học sinh tiểu học, quy định dây đai/ghế an toàn đã siết từ đầu năm 2026.",
+      "old_vs_new": "Trước đây tại Việt Nam rất phổ biến cảnh bố mẹ bế trẻ nhỏ ngồi ngay ghế phụ phía trước ô tô mà không hề có chế tài riêng. Từ 2026, chuẩn an toàn cho trẻ em được nâng ngang tầm các nước phát triển.",
+      "debate_side_a": "Phe ủng hộ: Khi xảy ra phanh gấp hoặc bung túi khí ghế phụ, trẻ nhỏ ngồi ghế trước hoặc được bế bằng tay có nguy cơ chấn thương chí mạng cực cao; mua chiếc ghế trẻ em rẻ hơn rất nhiều so với đánh đổi tính mạng con.",
+      "debate_side_b": "Phe băn khoăn: Nhiều gia đình đi xe hạng A nhỏ hoặc gọi taxi/xe công nghệ đột xuất sẽ khó xoay xở thiết bị ghế chuyên dụng, cần phân biệt linh hoạt giữa xe gia đình và xe dịch vụ ngắn chuyến.",
+      "protection_tips": [
+        "Gia đình có con dưới 10 tuổi và cao dưới 1,35m nên sắm sẵn ghế an toàn trẻ em hoặc đệm nâng (booster seat) đặt cố định ở hàng ghế sau",
+        "Tuyệt đối không cho trẻ thò đầu qua cửa sổ trời hoặc đứng giữa hai ghế trước khi xe đang di chuyển",
+        "Ghi nhớ ngoại lệ duy nhất: chỉ xe bán tải/xe tải có đúng 01 hàng ghế mới được miễn quy định không ngồi cùng hàng ghế lái, nhưng vẫn phải đảm bảo thiết bị an toàn"
+      ],
+      "visual_keywords": ["child car seat safety", "family driving car", "traffic police road vietnam", "car interior seatbelt"]
+    },
+    {
+      "id": "luat-2026-bao-ve-du-lieu-ca-nhan-doi-no",
+      "category": "Luật mới hiệu lực 01/01/2026",
+      "headline": "Luật Bảo vệ dữ liệu cá nhân 2026: Bị đòi nợ khủng bố, bóc phốt tung ảnh gia đình — Quyền kiện mới cực mạnh!",
+      "law_ref": "Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 & Nghị định 356/2025/NĐ-CP (hiệu lực từ 01/01/2026)",
+      "effective_note": "Đã chính thức có hiệu lực thi hành trên toàn quốc từ ngày 01/01/2026.",
+      "core_facts": "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 xác lập rõ các quyền pháp lý mạnh mẽ của công dân: quyền được biết, quyền đồng ý hoặc rút lại sự đồng ý, quyền yêu cầu truy cập, chỉnh sửa và YÊU CẦU XÓA DỮ LIỆU CÁ NHÂN. Đồng thời quy định chặt việc xử lý dữ liệu trong tài chính - ngân hàng, lao động, bảo hiểm và AI; cấm tuyệt đối hành vi dùng dữ liệu cá nhân của người thân không liên quan để khủng bố tinh thần hay bêu rếu.",
+      "old_vs_new": "Nâng cấp từ cấp Nghị định 13/2023 lên thành ĐẠO LUẬT của Quốc hội, ràng buộc doanh nghiệp phải có bộ phận/nhân sự chuyên trách bảo vệ dữ liệu và kết nối đồng bộ với chế tài hình sự của BLHS 2026.",
+      "debate_side_a": "Phe ủng hộ: Trao 'vũ khí pháp lý' thật sự cho người dân chống lại tình trạng app vay nặng lãi cắt ghép ảnh thờ gửi cho cả công ty và nạn mua bán danh sách phụ huynh, bệnh nhân tràn lan.",
+      "debate_side_b": "Phe băn khoăn: Người dân bình thường khi gửi yêu cầu xóa dữ liệu tới doanh nghiệp hoặc nền tảng xuyên biên giới cần cơ chế xử lý nhanh gọn chứ không phải chờ đợi thủ tục kéo dài.",
+      "protection_tips": [
+        "Khi bị spam gọi điện hoặc đăng ảnh bôi nhọ: ghi âm cuộc gọi, chụp màn hình link bài đăng và tên đơn vị thu hồi nợ",
+        "Gửi văn bản/email chính thức thực hiện quyền rút lại sự đồng ý và yêu cầu xóa dữ liệu theo Luật 91/2025/QH15",
+        "Đọc kỹ mục 'chấp thuận chia sẻ dữ liệu cho bên thứ ba' trước khi bấm Đồng ý trên app tài chính hoặc ứng dụng lạ"
+      ],
+      "visual_keywords": ["smartphone privacy shield", "person stressed phone call", "courtroom legal rights", "document signature pen"]
+    },
+    {
+      "id": "luat-giao-thong-nd-168-vuot-den-do",
+      "category": "Tranh luận Giao thông nóng nhất",
+      "headline": "Nghị định 168 phạt vượt đèn đỏ tới 20 triệu & trừ điểm bằng lái: Ý thức lên rõ nhưng mức phạt có quá sức?",
+      "law_ref": "Nghị định 168/2024/NĐ-CP quy định xử phạt vi phạm hành chính về trật tự, an toàn giao thông đường bộ",
+      "effective_note": "Đang áp dụng thực tế rộng rãi trên toàn quốc với cơ chế trừ 12 điểm Giấy phép lái xe.",
+      "core_facts": "Nghị định 168 tăng mạnh mức phạt đối với các lỗi cố ý gây tai nạn nghiêm trọng: vượt đèn đỏ bị phạt 18-20 triệu đồng với ô tô, 4-6 triệu đồng với xe máy, kèm trừ điểm GPLX; đi ngược chiều, leo vỉa hè, mở cửa xe gây tai nạn đều tăng gấp nhiều lần. Ngoài ra còn có cơ chế tiếp nhận hình ảnh phản ánh vi phạm từ người dân để phạt nguội.",
+      "old_vs_new": "Trước đây nhiều tài xế vẫn chấp nhận 'cố vượt vài giây đèn đỏ' vì mức phạt thấp. Sau khi Nghị định 168 áp dụng, hình ảnh dòng xe xếp hàng ngay ngắn trước vạch dừng tại Hà Nội, TP.HCM thay đổi ngoạn mục.",
+      "debate_side_a": "Phe ủng hộ: Không vi phạm thì chẳng mất một đồng nào! Đánh thẳng vào túi tiền là cách duy nhất xóa thói quen đi ẩu, cứu hàng nghìn sinh mạng khỏi tai nạn giao thông mỗi năm.",
+      "debate_side_b": "Phe băn khoăn: Mức phạt 4-6 triệu với xe máy bằng gần nửa tháng lương công nhân, đặc biệt gây ức chế ở những ngã tư đèn tín hiệu chập chờn nhảy đột ngột hoặc vạch kẻ mờ.",
+      "protection_tips": [
+        "Lắp camera hành trình trên ô tô để có bằng chứng đối chiếu nếu đèn tín hiệu lỗi hoặc phải nhường đường cho xe ưu tiên",
+        "Thấy đèn xanh còn 2-3 giây hãy chủ động giảm tốc dừng trước vạch thay vì tăng ga cố vượt",
+        "Luôn tra cứu phạt nguội định kỳ trên ứng dụng VNeTraffic hoặc website Cục CSGT trước khi đi đăng kiểm"
+      ],
+      "visual_keywords": ["traffic light city intersection", "vietnam traffic street", "dashboard camera car", "traffic law enforcement"]
+    },
+    {
+      "id": "tranh-luan-phong-ve-chinh-dang-trom-vao-nha",
+      "category": "Tranh luận Hình sự kinh điển",
+      "headline": "Trộm đột nhập nhà ban đêm, chủ nhà đánh trọng thương: Khi nào là Phòng vệ chính đáng, khi nào đi tù oan?",
+      "law_ref": "Chế định Phòng vệ chính đáng & Vượt quá giới hạn phòng vệ chính đáng trong Bộ luật Hình sự Việt Nam",
+      "effective_note": "Nguyên tắc cốt lõi luôn gây tranh cãi gay gắt nhất trong thực tiễn xét xử hình sự tại Việt Nam.",
+      "core_facts": "Pháp luật công nhận Phòng vệ chính đáng KHÔNG phải là tội phạm khi chủ nhà chống trả một cách CẦN THIẾT người đang có hành vi xâm phạm tính mạng, sức khỏe, tài sản của mình và gia đình. Tuy nhiên, nếu kẻ trộm đã bỏ chạy, đã bị trói khống chế hoặc mất khả năng chống cự mà chủ nhà vẫn tiếp tục truy đuổi đánh đập gây thương tích nặng hoặc tử vong, hành vi sẽ chuyển sang Vượt quá giới hạn phòng vệ chính đáng hoặc thậm chí Cố ý gây thương tích/Giết người.",
+      "old_vs_new": "Trong hoàn cảnh ban đêm hoảng loạn, chủ nhà không thể biết kẻ trộm có giấu dao hay hung khí không, nên tòa án khi xét xử phải đánh giá toàn diện bối cảnh, tương quan lực lượng, thời gian và tâm lý lúc đó chứ không chỉ nhìn vào hậu quả thương tích.",
+      "debate_side_a": "Phe ủng hộ mở rộng quyền chủ nhà: Kẻ trộm chủ động xâm phạm chỗ ở bất hợp pháp vào ban đêm thì chủ nhà phải được ưu tiên bảo vệ tối đa để bảo toàn tính mạng vợ con, không thể đòi hỏi lúc sinh tử phải cân đo đong đếm từng nhát gậy.",
+      "debate_side_b": "Phe thận trọng: Pháp luật vẫn phải có giới hạn để ngăn cảnh trói kẻ trộm lại đánh hội đồng đến chết sau khi nguy hiểm đã chấm dứt — công lý thuộc về tòa án chứ không phải luật rừng.",
+      "protection_tips": [
+        "Khi phát hiện trộm đột nhập: ưu tiên bật sáng đèn, hô hoán lớn cho hàng xóm và gọi ngay 113 để kẻ gian hoảng sợ tháo chạy",
+        "Nếu buộc phải tự vệ khi bị tấn công: chỉ dùng lực đủ để đẩy lùi hoặc khống chế, TUYỆT ĐỐI dừng ngay khi kẻ trộm đã bỏ chạy hoặc đã bị khống chế",
+        "Lắp camera an ninh có ghi âm trong nhà/sân để chứng minh rõ kẻ gian tấn công trước làm căn cứ chứng minh phòng vệ chính đáng"
+      ],
+      "visual_keywords": ["home security night door", "courtroom debate judge", "law gavel scales", "security camera house"]
+    },
+    {
+      "id": "tranh-luan-quay-clip-danh-ghen-boc-phot",
+      "category": "Pháp luật & Mạng xã hội",
+      "headline": "Quay clip đánh ghen, bóc phốt tung lên Facebook: Người ngoại tình sai trước nhưng ai mới là người đi tù?",
+      "law_ref": "Tội làm nhục người khác, Tội cố ý gây thương tích (BLHS) & Quyền bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15 + Điều 280 BLHS 2026)",
+      "effective_note": "Áp dụng trực tiếp năm 2026 với mức xử lý nghiêm hơn nhiều khi gắn thêm quy định về xâm phạm dữ liệu cá nhân.",
+      "core_facts": "Rất nhiều người tin rằng 'bắt quả tang ngoại tình thì có quyền đánh và quay clip bêu rếu cho chừa'. Nhưng trước pháp luật, hai hành vi tách bạch hoàn toàn: hành vi ngoại tình nếu vi phạm chế độ một vợ một chồng chủ yếu bị xử phạt hành chính (chỉ xử hình sự khi sống chung như vợ chồng gây hậu quả nghiêm trọng); còn hành vi lột đồ, cắt tóc, đánh đập, quay clip tung thông tin cá nhân lên mạng có thể khiến chính người vợ/chồng bị khởi tố ngay về Tội làm nhục người khác, Cố ý gây thương tích và vi phạm dữ liệu cá nhân.",
+      "old_vs_new": "Từ 2026, ngoài tội Làm nhục người khác, hành vi cố tình đăng tải CCCD, địa chỉ cơ quan, ảnh nhạy cảm của người thứ ba lên mạng còn vi phạm trực diện Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và đối mặt rủi ro theo Điều 280 BLHS 2026.",
+      "debate_side_a": "Phe ủng hộ xử nghiêm đánh ghen: Không ai được quyền tự xử bằng bạo lực hay làm nhục nhân phẩm người khác giữa phố, đặc biệt việc tung clip lên mạng còn làm tổn thương nặng nề chính con cái trong gia đình.",
+      "debate_side_b": "Phe băn khoăn: Mức phạt hành chính 3-5 triệu đồng cho hành vi ngoại tình quá nhẹ so với nỗi đau tan vỡ gia đình, khiến nhiều người bức xúc mới mất kiểm soát — cần tăng nặng chế tài với người ngoại tình!",
+      "protection_tips": [
+        "Nếu phát hiện bạn đời ngoại tình: bình tĩnh thu thập chứng cứ hợp pháp (lập vi bằng tin nhắn, hình ảnh, hóa đơn) để làm lợi thế khi ly hôn, chia tài sản và giành quyền nuôi con",
+        "Tuyệt đối không đánh đập, lột đồ, cắt tóc hoặc đăng clip bêu tên người thứ ba lên mạng xã hội",
+        "Gửi đơn tố cáo hành vi vi phạm chế độ hôn nhân một vợ một chồng tới UBND hoặc Công an nơi xảy ra sự việc thay vì tự xử"
+      ],
+      "visual_keywords": ["smartphone social media video", "couple argument silhouette", "courtroom gavel law", "legal lawyer advice"]
+    },
+    {
+      "id": "tranh-luan-vay-tien-qua-zalo-khong-giay",
+      "category": "Pháp luật Dân sự thực tế",
+      "headline": "Cho vay tiền qua tin nhắn Zalo & chuyển khoản không viết giấy: Ra Tòa có đòi lại được tiền không?",
+      "law_ref": "Bộ luật Dân sự 2015 & Bộ luật Tố tụng Dân sự về chứng cứ điện tử (dữ liệu điện tử, sao kê ngân hàng, vi bằng)",
+      "effective_note": "Tình huống phát sinh hàng nghìn vụ tranh chấp mỗi tháng tại Việt Nam.",
+      "core_facts": "Pháp luật KHÔNG bắt buộc hợp đồng vay tài sản phải lập thành văn bản có công chứng. Tin nhắn Zalo/SMS thể hiện rõ nội dung vay, số tiền, thời hạn trả kết hợp cùng sao kê chuyển khoản ngân hàng ĐƯỢC TÒA ÁN CÔNG NHẬN là nguồn chứng cứ hợp pháp. Tuy nhiên, rủi ro mất trắng xảy ra khi nội dung chuyển khoản để trống hoặc ghi mập mờ ('chuyển tiền', 'gửi anh'), người vay chối là tiền trả nợ cũ hoặc tài khoản Zalo không xác minh được chính chủ.",
+      "old_vs_new": "Thực tiễn tòa án hiện nay coi trọng quy trình lập Vi bằng Thừa phát lại ghi nhận chuỗi tin nhắn kèm sao kê có dấu đỏ ngân hàng để chặn đứng màn chối cãi hoặc thu hồi tin nhắn của con nợ.",
+      "debate_side_a": "Phe khuyên kiện dân sự ngay: Có đủ sao kê + tin nhắn nhận nợ + vi bằng thì tòa vẫn tuyên buộc trả gốc và lãi hợp pháp; còn nếu vay xong chặn liên lạc bỏ trốn hoặc dùng thủ đoạn gian dối ngay từ đầu có thể tố giác Tội lạm dụng tín nhiệm chiếm đoạt tài sản.",
+      "debate_side_b": "Phe thực tế lo ngại: Kể cả thắng kiện ra bản án nhưng con nợ không có tài sản đứng tên thì thi hành án kéo dài hàng năm trời — phòng ngừa lúc cho vay vẫn quan trọng hơn đi kiện!",
+      "protection_tips": [
+        "Khi chuyển khoản cho vay, BẮT BUỘC ghi rõ nội dung: 'Cho [Họ tên] vay tiền, hẹn trả ngày [dd/mm/yyyy]'",
+        "Nhắn xác nhận lại số tiền, lãi suất (nếu có) và ngày trả qua tin nhắn rồi chờ bên kia nhắn lại chữ 'OK đã nhận đủ' trước khi xóa lịch sử trò chuyện",
+        "Nếu bị chậm trả có dấu hiệu thu hồi tin nhắn, hãy đến văn phòng Thừa phát lại lập Vi bằng ngay khi tin nhắn còn nguyên trên máy"
+      ],
+      "visual_keywords": ["mobile banking transfer", "smartphone chat message", "legal contract documents", "courtroom judge desk"]
+    },
+    {
+      "id": "tranh-luan-dat-viet-tay-so-do-dien-tu-2026",
+      "category": "Luật Đất đai & Bất động sản 2026",
+      "headline": "Mua đất giấy viết tay, sổ đỏ điện tử 2026 & mua chung sổ: Vì sao ham rẻ vài trăm triệu dễ mất trắng cả nhà?",
+      "law_ref": "Luật Đất đai 2024 & Các quy định triển khai Sổ đỏ mẫu thống nhất (giấy và điện tử) năm 2026",
+      "effective_note": "Năm 2026 vận hành Sổ đỏ mẫu mới gắn mã QR, quản lý dữ liệu đất đai số hóa và siết chặt giao dịch trái phép.",
+      "core_facts": "Hợp đồng chuyển nhượng quyền sử dụng đất bắt buộc phải công chứng hoặc chứng thực (trừ một số ngoại lệ đặc biệt về chuyển tiếp cũ hoặc đã hoàn thành tối thiểu 2/3 nghĩa vụ trong điều kiện luật định). Mua bán bằng giấy viết tay hoặc lập 'vi bằng' thay công chứng KHÔNG làm phát sinh quyền sang tên Sổ đỏ. Khi giá đất tăng gấp đôi, bên bán dễ lật kèo đòi hủy hợp đồng vô hiệu hoặc đem sổ đi thế chấp ngân hàng.",
+      "old_vs_new": "Với hệ thống dữ liệu đất đai số hóa và Sổ đỏ gắn mã QR năm 2026, mọi tình trạng quy hoạch, tranh chấp hay thế chấp được minh bạch hóa nhanh hơn rất nhiều — nhưng người mua lách luật bằng giấy tay lại càng dễ trắng tay.",
+      "debate_side_a": "Phe ủng hộ siết chặt công chứng: Tránh cảnh một mảnh đất bán cho 3-4 người cùng lúc, bảo vệ an toàn pháp lý cho tài sản cả đời của người dân.",
+      "debate_side_b": "Phe băn khoăn: Rất nhiều người lao động thu nhập thấp chỉ đủ tiền mua đất nông nghiệp phân lô giấy tay để có chỗ chui ra chui vào, cần tháo gỡ thủ tục tách thửa/cấp sổ hợp lý thay vì chỉ cấm.",
+      "protection_tips": [
+        "Tuyệt đối KHÔNG tin lời cò đất nói 'lập vi bằng là chắc ăn như sổ đỏ' — vi bằng chỉ xác nhận hành vi giao tiền, KHÔNG có giá trị sang tên đất",
+        "Kiểm tra trực tiếp thông tin quy hoạch và tình trạng thế chấp tại Văn phòng Đăng ký đất đai trước khi đặt cọc",
+        "Mọi khoản tiền đặt cọc và thanh toán mua đất nên chuyển khoản ngân hàng ghi rõ số thửa, số tờ bản đồ"
+      ],
+      "visual_keywords": ["real estate house keys", "land contract signing", "architecture neighborhood vietnam", "legal stamp document"]
+    },
+    {
+      "id": "tranh-luan-chu-tro-cat-dien-nuoc-giu-do",
+      "category": "Pháp luật Đời sống & Thuê nhà",
+      "headline": "Chủ nhà trọ tự ý cắt điện nước, khóa cửa giữ đồ khi khách chậm tiền: Quyền chủ nhà hay vi phạm pháp luật?",
+      "law_ref": "Bộ luật Dân sự 2015, Luật Nhà ở & Quy định về quyền bất khả xâm phạm chỗ ở hợp pháp của công dân",
+      "effective_note": "Tranh chấp cực phổ biến tại Hà Nội, TP.HCM và các khu công nghiệp.",
+      "core_facts": "Khi hợp đồng thuê nhà đang có hiệu lực, phòng trọ là chỗ ở hợp pháp của người thuê. Dù người thuê chậm đóng tiền nhà, chủ trọ KHÔNG được tự ý phá khóa xông vào phòng, không được tự tiện giữ xe máy/laptop/giấy tờ tùy thân của khách (có thể bị xử lý về hành vi xâm phạm chỗ ở hoặc chiếm giữ trái phép tài sản) và không được tùy tiện cắt điện nước trái thỏa thuận hợp đồng để uy hiếp tinh thần.",
+      "old_vs_new": "Cách xử lý đúng luật là gửi thông báo nhắc nợ bằng văn bản/tin nhắn, đơn phương chấm dứt hợp đồng đúng thời hạn báo trước nếu vi phạm điều khoản, mời Công an khu vực/Tổ dân phố chứng kiến khi thu hồi phòng và khởi kiện đòi tiền thuê còn thiếu.",
+      "debate_side_a": "Phe bảo vệ người thuê: Chậm tiền nhà là tranh chấp dân sự, chủ nhà không thể dùng 'luật rừng' khóa trái cửa nhốt người hay thu giữ laptop cần câu cơm của sinh viên.",
+      "debate_side_b": "Phe thông cảm chủ nhà: Gặp khách 'Chí Phèo' ở lì 3-4 tháng không đóng tiền, nếu ra tòa khởi kiện mất nửa năm thì chủ nhà còn lỗ nặng tiền điện nước và vay ngân hàng — cần thủ tục thu hồi phòng nhanh hơn!",
+      "protection_tips": [
+        "Cả chủ trọ và người thuê bắt buộc ký hợp đồng ghi rõ: ngày đóng tiền, điều kiện chấm dứt sớm, cách xử lý tiền cọc và bàn giao tài sản",
+        "Người thuê luôn chụp ảnh hiện trạng phòng & đồng hồ điện nước ngày đầu nhận phòng, thanh toán tiền trọ qua chuyển khoản",
+        "Chủ trọ khi gặp khách bỏ trốn để lại đồ phải mời Công an phường hoặc Thừa phát lại lập biên bản mở cửa niêm phong đồ, tuyệt đối không tự bán đồ của khách"
+      ],
+      "visual_keywords": ["apartment keys door lock", "rental contract document", "urban apartment building", "legal dispute balance"]
+    },
+    {
+      "id": "tranh-luan-chia-tai-san-vo-chong-no-rieng",
+      "category": "Luật Hôn nhân & Gia đình",
+      "headline": "Nhà mua trước cưới nhưng đứng tên chung, chồng vay nợ cờ bạc vợ có phải trả không? 3 sự thật đắng lòng!",
+      "law_ref": "Luật Hôn nhân và Gia đình Việt Nam (Chế độ tài sản chung – riêng & Nghĩa vụ tài sản chung của vợ chồng)",
+      "effective_note": "Một trong những chủ đề được khán giả hỏi đáp và tranh luận nhiều nhất mọi thời đại.",
+      "core_facts": "Hai hiểu nhầm phổ biến nhất: (1) Tài sản hình thành TRONG thời kỳ hôn nhân dù chỉ đứng tên 1 người vẫn mặc nhiên là TÀI SẢN CHUNG (trừ khi chứng minh được nguồn gốc tặng cho riêng, thừa kế riêng hoặc mua hoàn toàn bằng tiền riêng trước cưới); (2) Nợ do một bên tự ý vay để đánh bạc, cá độ, tiêu xài riêng KHÔNG nhằm đáp ứng nhu cầu thiết yếu của gia đình là NỢ RIÊNG — vợ/chồng còn lại không có nghĩa vụ phải trả thay, dù chủ nợ có tới nhà đòi!",
+      "old_vs_new": "Pháp luật Việt Nam đã cho phép lập 'Thỏa thuận chế độ tài sản của vợ chồng trước khi kết hôn' (hợp đồng tiền hôn nhân) có công chứng — nhưng nhiều cặp đôi vẫn ngại mở lời vì sợ mất tình cảm.",
+      "debate_side_a": "Phe ủng hộ hợp đồng tiền hôn nhân & rạch ròi tài chính: Rõ ràng ngay từ lúc còn thương nhau giúp bảo vệ cả hai khỏi rủi ro nợ nần kinh doanh và tránh cảnh tranh giành đau lòng nếu chẳng may ly hôn.",
+      "debate_side_b": "Phe truyền thống: Chưa cưới đã tính chuyện chia của dễ làm rạn nứt lòng tin vợ chồng — giá trị gia đình nằm ở sự đồng cam cộng khổ.",
+      "protection_tips": [
+        "Tài sản bố mẹ tặng riêng cho con (đất, nhà, tiền) nên ghi rõ trong hợp đồng công chứng là 'tặng cho riêng' để tránh tranh chấp về sau",
+        "Khi vợ hoặc chồng dính nợ cờ bạc/tín dụng đen ngoài mục đích gia đình, tuyệt đối KHÔNG ký tên xác nhận nợ chung nếu không trực tiếp vay",
+        "Giữ sao kê chứng minh nguồn gốc tiền riêng trước khi kết hôn nếu dùng mua tài sản lớn sau khi cưới"
+      ],
+      "visual_keywords": ["wedding rings legal paper", "house mortgage family", "courtroom gavel marriage", "financial balance scales"]
+    },
+    {
+      "id": "tranh-luan-ep-viet-don-tu-nguyen-nghi-viec",
+      "category": "Luật Lao động & BHXH 2025-2026",
+      "headline": "Công ty ép viết 'đơn tự nguyện nghỉ việc' để né bồi thường: Ký 1 chữ mất trắng trăm triệu quyền lợi!",
+      "law_ref": "Bộ luật Lao động 2019 & Luật Bảo hiểm xã hội 2024 (hiệu lực từ 01/07/2025, áp dụng xuyên suốt 2026)",
+      "effective_note": "Tình huống nóng trong bối cảnh nhiều doanh nghiệp tái cơ cấu nhân sự 2025-2026.",
+      "core_facts": "Khi doanh nghiệp cắt giảm nhân sự hoặc muốn sa thải mà không đủ căn cứ pháp lý, chiêu quen thuộc là gây áp lực tâm lý để người lao động tự ký vào 'Đơn xin nghỉ việc tự nguyện'. Một khi đã ký, công ty thoát hoàn toàn trách nhiệm báo trước 30-45 ngày, thoát tiền bồi thường đơn phương chấm dứt hợp đồng trái luật (tối thiểu 2 tháng lương + tiền lương những ngày không được làm việc) và người lao động mất luôn thế đàm phán gói hỗ trợ thôi việc.",
+      "old_vs_new": "Luật BHXH 2024 (hiệu lực từ 01/07/2025) mở rộng mạnh quyền lợi an sinh và siết trách nhiệm đóng BHXH bắt buộc của người sử dụng lao động; người lao động càng cần nắm chắc quy trình bảo vệ chứng cứ lao động.",
+      "debate_side_a": "Phe bảo vệ người lao động: Không bao giờ ký đơn tự nguyện khi bản chất là công ty cho nghỉ — hãy yêu cầu công ty ra quyết định chấm dứt hợp đồng bằng văn bản hoặc thỏa thuận gói đền bù xứng đáng bằng văn bản.",
+      "debate_side_b": "Phe doanh nghiệp chia sẻ: Nhiều công ty nhỏ gặp khó khăn thực sự muốn thỏa thuận nghỉ êm đẹp để giữ hồ sơ đẹp cho nhân viên dễ xin việc mới chứ không muốn ghi kỷ luật sa thải.",
+      "protection_tips": [
+        "KHÔNG ký ngay bất kỳ biên bản hay đơn xin nghỉ nào trong phòng họp căng thẳng — có quyền xin mang về đọc kỹ trong 24 giờ",
+        "Lưu toàn bộ hợp đồng lao động, bảng lương, email giao việc, tin nhắn yêu cầu nghỉ việc và lịch sử đóng BHXH trên app VssID",
+        "Nếu bị đơn phương đuổi việc trái luật, gửi đơn yêu cầu hòa giải viên lao động cấp quận/huyện hoặc khởi kiện — án phí lao động người lao động được MIỄN 100%"
+      ],
+      "visual_keywords": ["office desk resignation paper", "corporate meeting negotiation", "labor law courtroom", "worker rights contract"]
+    }
+  ]
+}

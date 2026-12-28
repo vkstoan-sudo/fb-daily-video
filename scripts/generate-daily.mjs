@@ -56,12 +56,33 @@ function detectImageExt(buf) {
   return null;
 }
 
-function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics }) {
+function pickLegalDossier2026(posts) {
+  const dossierFile = path.join(ROOT_DIR, 'config', 'legal-topics-2026.json');
+  if (!fs.existsSync(dossierFile)) return null;
+  try {
+    const bank = JSON.parse(fs.readFileSync(dossierFile, 'utf8'));
+    const dossiers = Array.isArray(bank.dossiers) ? bank.dossiers : [];
+    if (dossiers.length === 0) return null;
+    const usedIds = new Set(posts.map((p) => String(p.dossier_id || '').trim()).filter(Boolean));
+    const usedTopicsLower = posts.map((p) => String(p.topic || '').toLowerCase());
+    const unused = dossiers.filter((d) => {
+      if (usedIds.has(d.id)) return false;
+      const headKey = String(d.headline || '').toLowerCase().slice(0, 32);
+      return !usedTopicsLower.some((t) => headKey && t.includes(headKey));
+    });
+    const pool = unused.length > 0 ? unused : dossiers;
+    return pool[posts.length % pool.length];
+  } catch {
+    return null;
+  }
+}
+
+function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null }) {
   const sceneCount = contentConfig.scene_count || 5;
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
   const epTag = `#${String(episodeNumber).padStart(2, '0')}`;
   const nextEpTag = `#${String(episodeNumber + 1).padStart(2, '0')}`;
-  const nextSlotText = slot === 'morning' ? '19:00 tối nay' : '08:00 sáng mai';
+  const nextSlotText = slot === 'morning' ? '19:30 tối nay' : '08:00 sáng mai';
   const hashtags = (contentConfig.default_hashtags || []).join(' ');
   const recentList =
     previousTopics.length > 0
@@ -71,6 +92,66 @@ function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousT
   const extraRulesBlock = contentConfig.extra_rules
     ? `\nQUY TẮC RIÊNG ĐẶC THÙ CỦA KÊNH NÀY (ƯU TIÊN TUÂN THỦ):\n${contentConfig.extra_rules}\n`
     : '';
+
+  if (legalDossier) {
+    return `Bạn là luật sư tranh tụng, chuyên gia bình luận hình sự và nhà báo pháp luật sắc bén hàng đầu Việt Nam.
+Hãy viết kịch bản **PHÂN TÍCH PHÁP LÝ CHUYÊN SÂU 8 CẢNH (~90-105 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
+
+HỒ SƠ PHÁP LÝ 2025-2026 ĐÃ KIỂM CHỨNG (BÁM SÁT 100%, TUYỆT ĐỐI KHÔNG BỊA THÊM SỐ ĐIỀU LUẬT NGOÀI HỒ SƠ):
+- Nhóm chuyên đề: ${legalDossier.category}
+- Chủ đề trọng tâm: ${legalDossier.headline}
+- Căn cứ văn bản: ${legalDossier.law_ref}
+- Mốc hiệu lực: ${legalDossier.effective_note}
+- Nội dung cốt lõi: ${legalDossier.core_facts}
+- So sánh Luật cũ vs Luật mới: ${legalDossier.old_vs_new}
+- Luồng tranh luận 1: ${legalDossier.debate_side_a}
+- Luồng tranh luận 2: ${legalDossier.debate_side_b}
+- Lời khuyên tự bảo vệ: ${(legalDossier.protection_tips || []).join(' | ')}
+${extraRulesBlock}
+YÊU CẦU ĐỘ DÀI & CHIỀU SÂU CHỐNG ĐƠN ĐIỆU:
+- PHẢI viết ĐÚNG **${sceneCount} cảnh** nối tiếp chặt chẽ như một phiên phân tích pháp lý kịch tính (tổng ~230-280 từ tiếng Việt, đọc ra khoảng **90-105 giây** — KHÔNG ĐƯỢC VIẾT CỤT LỦN 30 GIÂY!).
+- Mỗi cảnh có độ dài **26-38 từ tiếng Việt** sắc sảo, giàu lập luận, có ví dụ đời thực cụ thể, ngắt dấu phẩy/chấm tự nhiên để giọng nam đọc đĩnh đạc, truyền cảm.
+- Cấu trúc 8 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG GÂY SỐC"): Hook 3 giây cực mạnh đặt thẳng vào tình huống/câu hỏi đắt giá + mở vòng lặp (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "LUẬT CŨ VS THỰC TẾ"): Chỉ ra lỗ hổng hoặc hiểu nhầm phổ biến mà rất nhiều người đang mắc phải.
+  * Cảnh 3 (\`section_tag\`: "ĐIỂM MỚI LUẬT 2026"): Nêu chính xác căn cứ văn bản & quy định mới từ hồ sơ trên.
+  * Cảnh 4 (\`section_tag\`: "RANH GIỚI DÍNH ÁN"): Bóc tách rõ hành vi nào bị khởi tố/xử nặng, điều kiện cấu thành là gì.
+  * Cảnh 5 (\`section_tag\`: "CHẾ TÀI & HỆ LỤY"): Khung hình phạt, mức phạt hoặc hậu quả pháp lý thực tế đáng gờm.
+  * Cảnh 6 (\`section_tag\`: "GÓC NHÌN ỦNG HỘ"): Lập luận thuyết phục của phe đồng tình với quy định mới.
+  * Cảnh 7 (\`section_tag\`: "GÓC NHÌN PHẢN BIỆN"): Lập luận đối trọng sắc bén của phe còn băn khoăn trong thực tiễn.
+  * Cảnh 8 (\`section_tag\`: "TỰ BẢO VỆ & TRANH LUẬN"): 1-2 lời khuyên hành động thiết thực + câu hỏi chọn phe 1 hay 2 + câu kết giọng đọc: "Bấm Theo dõi kênh ngay để 19 giờ 30 tối nay đón xem bản Phân tích chuyên sâu dài hơn cực cuốn nhé!".
+- Mỗi cảnh BẮT BUỘC có:
+  * \`section_tag\`: Nhãn mục IN HOA ngắn gọn (3-5 từ tiếng Việt CÓ DẤU ĐẦY ĐỦ, KHÔNG emoji).
+  * \`key_fact\`: 1 câu chốt ý pháp lý đắt giá hiển thị nổi trên màn hình (tối đa 12 từ tiếng Việt CÓ DẤU ĐẦY ĐỦ, KHÔNG emoji).
+  * \`stock_keywords\`: 2-3 từ khóa tiếng Anh CỤ THỂ bám sát bối cảnh từng cảnh (gợi ý: ${(legalDossier.visual_keywords || []).join(', ')}) để tải video/ảnh thật đa dạng, không lặp hình.
+  * \`pace\`: luân phiên "hook" / "emphatic" / "normal" / "calm" cho có tiết tấu.
+  * \`sfx\`: luân phiên "gavel" (cảnh 1, 3, 5), "whoosh" (chuyển cảnh), "pop" (cảnh tranh luận), "ding" (cảnh chốt 8).
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${legalDossier.headline.replace(/"/g, "'")}",
+  "title": "${seriesPrefix} ${epTag}: Tiêu đề ngắn cực hút có tên tội/điều luật",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption phân tích sâu 4-5 câu tiếng Việt có căn cứ văn bản, câu hỏi tranh luận chọn 1 hay 2, nhắc đón xem bản dài 19:30 tối nay, dòng lưu ý tham khảo pháp luật và hashtags ${hashtags}",
+  "first_comment": "Câu hỏi tranh luận sắc bén dạng chọn 1 (Ủng hộ) hoặc 2 (Cần điều chỉnh) gắn đúng vấn đề trong tập này (2 câu tiếng Việt)",
+  "cta_banner": "CHỌN PHE 1 HAY 2? BÌNH LUẬN NGAY!",
+  "threads_post": "Bài đăng tranh luận pháp lý ngắn gọn chuẩn Threads (tối đa 360 ký tự, nêu 2 phe đối lập và đặt câu hỏi mở)",
+  "scenes": [
+    {
+      "section_tag": "TÌNH HUỐNG GÂY SỐC",
+      "key_fact": "Tóm tắt ý pháp lý nổi bật tối đa 12 từ",
+      "narration": "Lời đọc phân tích sâu 26-38 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "Cinematic editorial courtroom or modern Vietnam legal scene, vertical 9:16, no text",
+      "stock_keywords": "courtroom gavel law",
+      "pace": "hook",
+      "pause_after": 0.22,
+      "sfx": "gavel"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
 
   return `Bạn là chuyên gia sáng tạo nội dung Facebook Reels & YouTube Shorts viral bằng tiếng Việt chuyên kéo Follow tự nhiên.
 Hãy viết kịch bản cho kênh **${contentConfig.page_name || seriesPrefix}**, tập Series **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
@@ -497,12 +578,18 @@ async function main() {
   const previousTopics = posts.map((p) => p.topic).filter(Boolean);
   const episodeNumber = posts.length + 1;
 
+  const legalDossier = opts.channel === 'luat-doi-song' ? pickLegalDossier2026(posts) : null;
+  if (legalDossier) {
+    console.log(`⚖️ Chọn hồ sơ pháp lý 2026: [${legalDossier.id}] ${legalDossier.headline}`);
+  }
+
   const prompt = buildScriptPrompt({
     date: opts.date,
     slot: opts.slot,
     episodeNumber,
     contentConfig,
     previousTopics,
+    legalDossier,
   });
 
   console.log(
@@ -565,6 +652,7 @@ async function main() {
     slot: opts.slot,
     run_key: runKey,
     episode: episodeNumber,
+    dossier_id: legalDossier?.id || '',
     topic: generated.topic,
     title: generated.title,
     badge_title: generated.badge_title || `${seriesPrefix} ${epTag}`,

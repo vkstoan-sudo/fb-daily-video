@@ -340,7 +340,20 @@ function getMediaDuration(mediaPath) {
   return duration;
 }
 
-// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
+// Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + nhãn phân mục động + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
+function resolveSectionTagColor(sectionTag, sceneIndex) {
+  const s = String(sectionTag || '').toUpperCase();
+  if (/TÌNH HUỐNG|GÂY SỐC|CẢNH BÁO/.test(s)) return '#DC2626';
+  if (/LUẬT CŨ|THỰC TẾ/.test(s)) return '#475569';
+  if (/ĐIỂM MỚI|CĂN CỨ|BLHS|LUẬT 2026/.test(s)) return '#1D4ED8';
+  if (/CẤU THÀNH|RANH GIỚI|CHẾ TÀI|HÌNH PHẠT|HỆ LỤY/.test(s)) return '#B45309';
+  if (/ỦNG HỘ|CHIỀU 1/.test(s)) return '#047857';
+  if (/PHẢN BIỆN|CHIỀU 2|BĂN KHOĂN/.test(s)) return '#C2410C';
+  if (/BẢO VỆ|TRANH LUẬN|LỜI KHUYÊN/.test(s)) return '#6D28D9';
+  const fallback = ['#DC2626', '#1D4ED8', '#B45309', '#047857', '#C2410C', '#6D28D9'];
+  return fallback[sceneIndex % fallback.length];
+}
+
 function renderSceneClip({
   sceneIndex,
   channelId,
@@ -351,6 +364,9 @@ function renderSceneClip({
   pauseAfterSec = 0.18,
   narration = '',
   fallbackSubtitle = '',
+  sectionTagFilePath = null,
+  sectionTagColor = '#1D4ED8',
+  keyFactFilePath = null,
   hookHeadlineFilePath = null,
   workDir,
   headerFilePath,
@@ -367,6 +383,8 @@ function renderSceneClip({
   const totalFrames = Math.max(30, Math.ceil(durationSec * fps));
   const escapedFont = escapeFilterPath(fontPath);
   const escapedHeaderFile = headerFilePath ? escapeFilterPath(headerFilePath) : null;
+  const escapedSectionTagFile = sectionTagFilePath ? escapeFilterPath(sectionTagFilePath) : null;
+  const escapedKeyFactFile = keyFactFilePath ? escapeFilterPath(keyFactFilePath) : null;
   const escapedHookFile = hookHeadlineFilePath ? escapeFilterPath(hookHeadlineFilePath) : null;
   const escapedCtaFile = ctaFilePath ? escapeFilterPath(ctaFilePath) : null;
   const hasVideo = videoPath && fs.existsSync(videoPath);
@@ -438,13 +456,37 @@ function renderSceneClip({
     currentLabel = 'vhead';
   }
 
+  // Nhãn phân mục đổi màu theo từng giai đoạn phân tích (chống đơn điệu cho kênh Luật chuyên sâu!)
+  if (escapedSectionTagFile) {
+    const escExtra = escapeFilterPath(extraBoldFontPath || fontPath);
+    filters.push(
+      `[${currentLabel}]drawtext=fontfile='${escExtra}':textfile='${escapedSectionTagFile}':expansion=none:` +
+        `fontcolor=white:fontsize=34:` +
+        `x=(w-text_w)/2:y=252:` +
+        `box=1:boxcolor=${sectionTagColor}@0.95:boxborderw=14[vstag]`
+    );
+    currentLabel = 'vstag';
+  }
+
+  // Khung chốt ý pháp lý đắt giá (cảnh 2 trở đi) giúp người xem nắm ngay điều luật/mức phạt/2 phe
+  if (escapedKeyFactFile && sceneIndex > 0) {
+    filters.push(
+      `[${currentLabel}]drawtext=fontfile='${escapedFont}':textfile='${escapedKeyFactFile}':expansion=none:` +
+        `fontcolor=#FEF08A:fontsize=38:line_spacing=10:` +
+        `x=(w-text_w)/2:y=338:` +
+        `box=1:boxcolor=#0F172A@0.82:boxborderw=18:borderw=2:bordercolor=black@0.85[vkfact]`
+    );
+    currentLabel = 'vkfact';
+  }
+
   // Lớp Hook 3 giây đầu (chỉ ở Cảnh 1): Tiêu đề to đập thẳng vào mắt ngay frame 0 giữ chân người lướt!
   if (escapedHookFile && sceneIndex === 0) {
     const escExtra = escapeFilterPath(extraBoldFontPath || fontPath);
+    const hookY = escapedSectionTagFile ? 338 : 290;
     filters.push(
       `[${currentLabel}]drawtext=fontfile='${escExtra}':textfile='${escapedHookFile}':expansion=none:` +
         `fontcolor=#FEF08A:fontsize=54:line_spacing=14:` +
-        `x=(w-text_w)/2:y=290:` +
+        `x=(w-text_w)/2:y=${hookY}:` +
         `box=1:boxcolor=#0F172A@0.86:boxborderw=22:borderw=4:bordercolor=black@0.95:` +
         `enable='between(t,0,${Math.min(durationSec, 3.6).toFixed(2)})'[vhook]`
     );
@@ -701,6 +743,26 @@ async function main() {
     const audioDur = getMediaDuration(audioPath);
     const clipDur = audioDur + pauseAfterSec + 0.10;
 
+    let sectionTagFilePath = null;
+    let sectionTagColor = '#1D4ED8';
+    if (scene.section_tag) {
+      const stagClean = sanitizeDisplayText(`${idx}/${scenes.length} | ${scene.section_tag}`).toUpperCase();
+      if (stagClean) {
+        sectionTagFilePath = path.join(textDir, `stag-${idx}.txt`);
+        fs.writeFileSync(sectionTagFilePath, stagClean, 'utf8');
+        sectionTagColor = resolveSectionTagColor(scene.section_tag, i);
+      }
+    }
+
+    let keyFactFilePath = null;
+    if (scene.key_fact && i > 0) {
+      const kfWrapped = wrapVietnameseText(scene.key_fact, 25);
+      if (kfWrapped) {
+        keyFactFilePath = path.join(textDir, `kfact-${idx}.txt`);
+        fs.writeFileSync(keyFactFilePath, kfWrapped, 'utf8');
+      }
+    }
+
     let hookHeadlineFilePath = null;
     if (i === 0) {
       const hookShort = wrapVietnameseText(scene.subtitle || script.topic || '', 19);
@@ -772,6 +834,9 @@ async function main() {
       pauseAfterSec,
       narration: scene.narration,
       fallbackSubtitle: scene.subtitle || '',
+      sectionTagFilePath,
+      sectionTagColor,
+      keyFactFilePath,
       hookHeadlineFilePath,
       workDir: textDir,
       headerFilePath,
