@@ -71,6 +71,25 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-28-morning",
+      "date": "2026-12-28",
+      "slot": "morning",
+      "episode": 5,
+      "topic": "Mẹo đỗ xe và xử lý điểm mù chật hẹp cực hay cho chủ xe VinFast VF3",
+      "title": "VF3 THỰC TẾ #05: Mẹo đỗ xe chật và xử lý điểm mù đỉnh cao cho VF3",
+      "mode": "reels",
+      "video_id": "2760300761070436",
+      "post_id": "122143478439397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T00:58:08.743Z",
+      "tiktok_publish_id": "v_pub_file~v2-1.7724150575251818497",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
