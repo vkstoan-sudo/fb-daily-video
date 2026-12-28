@@ -74,25 +74,29 @@ export const CHANNEL_VISUAL_CONTEXT = {
     ],
   },
   'ky-uc-8x': {
-    anchor: 'vintage nostalgia',
+    anchor: 'Vietnam 1990s',
+    preferLocalCurated: true,
+    curatedDir: 'ky-uc-8x',
     fallbackQueries: [
-      'vintage audio cassette tape retro',
-      'old hanoi street alley Vietnam',
-      'vintage bicycle golden sunset',
-      'old wooden desk warm lamp light',
-      'rainy window evening nostalgic light',
-      'classic retro radio vintage',
+      'Vietnam 1993 street bicycle',
+      'Hanoi Old Quarter bicycle street Vietnam',
+      'Vietnam 1994 countryside village',
+      'Saigon cyclo street Vietnam',
+      'Hoi An old alley bicycle Vietnam',
+      'Vietnam morning market conical hat',
     ],
   },
   'ky-uc-8x-radio': {
-    anchor: 'vintage nostalgia',
+    anchor: 'Vietnam 1990s',
+    preferLocalCurated: true,
+    curatedDir: 'ky-uc-8x',
     fallbackQueries: [
-      'vintage radio night warm light',
-      'old hanoi street evening nostalgia',
-      'vintage audio cassette tape retro',
-      'rainy window city lights night',
-      'old bicycle village sunset Vietnam',
-      'warm coffee cup vintage table night',
+      'Hanoi Old Quarter bicycle street Vietnam',
+      'Vietnam 1994 countryside village',
+      'Vietnam 1993 street bicycle',
+      'Saigon cyclo street Vietnam',
+      'Hoi An old alley bicycle Vietnam',
+      'Vietnam morning market conical hat',
     ],
   },
   'am-thuc': {
@@ -169,8 +173,10 @@ function shortenQuery(raw, maxWords = 4) {
   return words.slice(0, maxWords).join(' ');
 }
 
-function pickLocalCuratedImage(channelId, sceneIndex, state) {
-  const dir = path.join(ROOT_DIR, 'assets', 'visuals', channelId);
+function pickLocalCuratedImage(channelId, sceneIndex, state, matchHint = '') {
+  const ctx = CHANNEL_VISUAL_CONTEXT[channelId] || {};
+  const folderName = ctx.curatedDir || channelId;
+  const dir = path.join(ROOT_DIR, 'assets', 'visuals', folderName);
   if (!fs.existsSync(dir)) return null;
   const files = fs
     .readdirSync(dir)
@@ -179,20 +185,69 @@ function pickLocalCuratedImage(channelId, sceneIndex, state) {
   if (files.length === 0) return null;
 
   if (!state.usedLocal) state.usedLocal = new Set();
-  // Tạo offset ngẫu nhiên theo ngày để mỗi tập có thứ tự góc xe khác nhau, không lặp cảnh trong cùng 1 video
   if (state.localSeedOffset === undefined) {
     state.localSeedOffset = Math.floor(Math.random() * files.length);
   }
 
+  // Nếu có gợi ý ngữ cảnh cảnh (VD: bếp củi, mẹ, trường học, áo dài, xe đạp, phố cổ Hà Nội, quê ngoại, bến đò...)
+  // chấm điểm khớp tên file tư liệu 19xx thật để cảnh nào lên đúng ảnh tư liệu đó, tuyệt đối không trùng trong cùng video!
+  const hint = String(matchHint || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+
+  const SEMANTIC_MAP = [
+    [/school|class|hoc sinh|truong|luu but|ao trang|ao dai|ban cung ban|moi tinh dau|tuoi hoc tro|youth|love|friends/, ['school', 'aodai', 'friends', 'youth', 'childhood']],
+    [/kitchen|cook|meal|rice|bep|com me|me nau|an vat|banh mi|pho|food|dinner|tea|coffee/, ['kitchen', 'mother', 'food', 'banh-mi', 'street-food', 'meal']],
+    [/village|rural|countryside|que|dong lua|mua he|mat dien|ba ngoai|ong ba|buffalo|rice/, ['countryside', 'village', 'rice', 'rural', 'ferry', 'grandmother']],
+    [/hanoi|ha noi|pho co|ngo nho|alley|street|old quarter|cyclo|xich lo/, ['hanoi', 'pho-co', 'alley', 'cyclo', 'street']],
+    [/saigon|sai gon|ho chi minh|cho|market|hang rong/, ['saigon', 'market', 'banh-mi', 'ganh-hang']],
+    [/bicycle|xe dap|phuong hoang|dap xe/, ['bicycle', 'xe-dap', 'cyclo']],
+    [/bus|train|xe khach|ben xe|di xa|chia tay|xa que|journey|farewell|road/, ['bus', 'station', 'road', 'train', 'ferry']],
+    [/river|boat|song|ben do|mien tay|mekong|can tho|cho noi/, ['river', 'ferry', 'boat', 'mekong', 'cantho']],
+  ];
+
+  const desiredTags = new Set();
+  for (const [re, tags] of SEMANTIC_MAP) {
+    if (re.test(hint)) tags.forEach((t) => desiredTags.add(t));
+  }
+
+  const unused = files.filter((f) => !state.usedLocal.has(f));
+  const pool = unused.length > 0 ? unused : files;
+
+  if (desiredTags.size > 0) {
+    let bestFile = null;
+    let bestScore = 0;
+    for (let i = 0; i < pool.length; i++) {
+      const f = pool[(state.localSeedOffset + i) % pool.length];
+      const lower = f.toLowerCase();
+      let score = 0;
+      for (const tag of desiredTags) {
+        if (lower.includes(tag)) score += 2;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestFile = f;
+      }
+    }
+    if (bestFile) {
+      state.usedLocal.add(bestFile);
+      const buf = fs.readFileSync(path.join(dir, bestFile));
+      const ext = detectImageExt(buf) || 'jpg';
+      return { buf, ext, source: `Curated19xx/${folderName}/${bestFile}` };
+    }
+  }
+
   for (let tries = 0; tries < files.length; tries++) {
-    const idx = (state.localSeedOffset + sceneIndex * 2 + tries) % files.length;
+    const idx = (state.localSeedOffset + sceneIndex * 3 + tries) % files.length;
     const chosen = files[idx];
     if (!state.usedLocal.has(chosen) || state.usedLocal.size >= files.length) {
       state.usedLocal.add(chosen);
       const fullPath = path.join(dir, chosen);
       const buf = fs.readFileSync(fullPath);
       const ext = detectImageExt(buf) || 'jpg';
-      return { buf, ext, source: `Curated/${channelId}/${chosen}` };
+      return { buf, ext, source: `Curated/${folderName}/${chosen}` };
     }
   }
   return null;
@@ -413,15 +468,20 @@ export async function resolveContextualImage({
     return { fileName: path.basename(filePath), filePath, source: res.source, kb: Math.round(res.buf.length / 1024) };
   };
 
-  // Tầng 1: Kênh đặc thù Việt Nam có bộ ảnh thật đã kiểm duyệt (như xe VinFast VF 3!)
-  // Dùng ảnh xe VF 3 thật cho các cảnh chính (cảnh 0, 1, 2, 4) hoặc xen kẽ ảnh sạc pin/nội thất từ Openverse ở cảnh 3 nếu từ khóa là nội thất/sạc!
+  // Tầng 1: Kênh đặc thù Việt Nam có bộ ảnh thật đã kiểm duyệt (như xe VinFast VF 3 & Ảnh tư liệu thật 19xx Ký Ức 8X!)
   if (ctx.preferLocalCurated) {
-    const isInteriorOrCharging = /charg|interior|dashboard|screen|cabin|battery|cable|wheel/i.test(
-      `${stockKeywords || ''} ${imagePrompt || ''}`
-    );
-    if (!isInteriorOrCharging || sceneIndex === 0 || sceneIndex === 4) {
-      const local = pickLocalCuratedImage(channelId, sceneIndex, state);
-      if (local) return saveResult(local);
+    if (channelId === 'ky-uc-8x' || channelId === 'ky-uc-8x-radio') {
+      // Kênh Ký Ức 8X ưu tiên 100% ảnh tư liệu thật thời kỳ 1989–1999 Việt Nam khớp đúng ngữ cảnh từng cảnh!
+      const local8x = pickLocalCuratedImage(channelId, sceneIndex, state, `${stockKeywords || ''} ${imagePrompt || ''}`);
+      if (local8x) return saveResult(local8x);
+    } else {
+      const isInteriorOrCharging = /charg|interior|dashboard|screen|cabin|battery|cable|wheel/i.test(
+        `${stockKeywords || ''} ${imagePrompt || ''}`
+      );
+      if (!isInteriorOrCharging || sceneIndex === 0 || sceneIndex === 4) {
+        const local = pickLocalCuratedImage(channelId, sceneIndex, state, `${stockKeywords || ''} ${imagePrompt || ''}`);
+        if (local) return saveResult(local);
+      }
     }
   }
 

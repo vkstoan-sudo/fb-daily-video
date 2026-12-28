@@ -139,7 +139,7 @@ Trả về DUY NHẤT một JSON object hợp lệ (không markdown):
       "chapter_title": "Phần 1: Tiêu đề gợi hoài niệm",
       "plot_summary": "Tóm tắt mạch tâm sự phần này (2-3 câu tiếng Việt)",
       "image_prompt": "Warm nostalgic 1990s Vietnam 35mm vintage film scene matching this chapter, golden amber light, strictly no text",
-      "stock_keywords": "2-3 simple English vintage nostalgia sunset rain coffee keywords"
+      "stock_keywords": "2-4 specific 1990s Vietnam scene keywords matching this chapter (choose from: hanoi street bicycle, saigon cyclo market, school ao dai friends, village countryside rice, kitchen mother meal, bus station farewell, river ferry boat, banh mi street food)"
     }
   ]
 }
@@ -309,6 +309,28 @@ async function fetchPicsumWidePhoto(seedText) {
 async function fetchChapterImage({ channelId, idx, imagePrompt, stockKeywords, dayDir, state }) {
   const baseName = `chapter-${idx}`;
 
+  // Tầng 0 (Kênh Ký Ức 8X): Ưu tiên 100% ảnh chụp tư liệu THẬT thời kỳ 1989–1999 Việt Nam
+  // (bỏ qua hoàn toàn ảnh AI vẽ giả để giữ trọn sự chân thật, chạm đúng ký ức thế hệ 8X!)
+  if (channelId === 'ky-uc-8x-radio' || channelId === 'ky-uc-8x') {
+    try {
+      const real8x = await resolveContextualImage({
+        channelId,
+        sceneIndex: idx - 1,
+        stockKeywords,
+        imagePrompt,
+        destBasePath: path.join(dayDir, baseName),
+        preferLandscape: true,
+        state,
+      });
+      if (real8x) {
+        console.log(`  [Ảnh hồi ${idx}] OK ảnh tư liệu 19xx thật từ ${real8x.source} (${real8x.fileName}, ${real8x.kb} KB)`);
+        return real8x.fileName;
+      }
+    } catch (err) {
+      console.warn(`  [Ảnh hồi ${idx}/8X] Lỗi: ${err.message}`);
+    }
+  }
+
   // Tầng 1: Pollinations AI 1280x720 (tự bỏ qua nếu 402/403)
   if (!state.pollinationsDisabled) {
     try {
@@ -464,8 +486,8 @@ async function main() {
     const imagePath = await fetchChapterImage({
       channelId: opts.channel,
       idx: chIndex,
-      imagePrompt: ch.image_prompt || contentConfig.visual_style,
-      stockKeywords: ch.stock_keywords || outline.thumbnail_keywords || 'dark night forest house',
+      imagePrompt: `${ch.chapter_title || ''} ${ch.plot_summary || ''} ${ch.image_prompt || contentConfig.visual_style}`,
+      stockKeywords: ch.stock_keywords || outline.thumbnail_keywords || 'Vietnam 1990s street bicycle',
       dayDir,
       state: imgState,
     });

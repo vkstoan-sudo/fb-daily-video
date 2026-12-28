@@ -335,11 +335,11 @@ async function generateSceneImage({
 }) {
   const baseName = `scene-${sceneIndex + 1}`;
 
-  // Tầng 0 (Kênh sản phẩm thực tế như VinFast VF3): Ưu tiên ảnh chụp THẬT của đúng chiếc xe VinFast VF 3
-  // thay vì để AI vẽ sai kiểu dáng xe hoặc ảnh ngẫu nhiên!
-  if (channelId === 'vf3') {
+  // Tầng 0 (Kênh cần ảnh chụp thực tế 100% như VinFast VF3 & Ảnh tư liệu thật 19xx Ký Ức 8X):
+  // Ưu tiên ảnh chụp THẬT đã kiểm duyệt thay vì để AI vẽ giả!
+  if (channelId === 'vf3' || channelId === 'ky-uc-8x') {
     try {
-      const realVf3 = await resolveContextualImage({
+      const realPhoto = await resolveContextualImage({
         channelId,
         sceneIndex,
         stockKeywords,
@@ -348,12 +348,12 @@ async function generateSceneImage({
         preferLandscape: false,
         state,
       });
-      if (realVf3) {
-        console.log(`  [Ảnh] OK ảnh thật VF3 từ ${realVf3.source} (${realVf3.fileName}, ${realVf3.kb} KB)`);
-        return realVf3.fileName;
+      if (realPhoto) {
+        console.log(`  [Ảnh] OK ảnh thật (${channelId}) từ ${realPhoto.source} (${realPhoto.fileName}, ${realPhoto.kb} KB)`);
+        return realPhoto.fileName;
       }
     } catch (err) {
-      console.warn(`  [Ảnh/VF3] Lỗi: ${err.message}`);
+      console.warn(`  [Ảnh/${channelId}] Lỗi: ${err.message}`);
     }
   }
 
@@ -526,7 +526,10 @@ async function main() {
     const fileName = await generateSceneImage({
       channelId: opts.channel,
       sceneIndex: i,
-      imagePrompt: scene.image_prompt || contentConfig.visual_style,
+      imagePrompt:
+        opts.channel === 'ky-uc-8x'
+          ? `${scene.narration || ''} ${scene.subtitle || ''} ${scene.image_prompt || contentConfig.visual_style}`
+          : scene.image_prompt || contentConfig.visual_style,
       stockKeywords: scene.stock_keywords || contentConfig.page_name,
       dayDir,
       geminiKey,

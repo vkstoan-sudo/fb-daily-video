@@ -391,9 +391,13 @@ function renderSceneClip({
       // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
       zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
     }
+    const filmGrade =
+      channelId === 'ky-uc-8x'
+        ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86'
+        : '';
     filters.push(
       `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
-        `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps},` +
+        `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps}${filmGrade},` +
         `setsar=1[bg]`
     );
   } else {

@@ -417,9 +417,12 @@ async function buildStoryVideo() {
     fs.writeFileSync(titleFile, sanitizeDisplayText(story.story_name), 'utf8');
     fs.writeFileSync(chLabelFile, sanitizeDisplayText(ch.chapter_title), 'utf8');
 
+    const isNostalgia8x = opts.channel === 'ky-uc-8x-radio' || contentConfig.story_mode === 'nostalgia_8x';
     const vfParts = [
       'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
-      'eq=brightness=-0.12:contrast=1.15:saturation=0.82',
+      isNostalgia8x
+        ? 'colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=brightness=-0.06:contrast=1.10:saturation=0.86'
+        : 'eq=brightness=-0.12:contrast=1.15:saturation=0.82',
       'drawbox=x=0:y=0:w=1280:h=86:color=black@0.68:t=fill',
       'drawbox=x=0:y=612:w=1280:h=108:color=black@0.76:t=fill',
       `drawbox=x=42:y=628:w=6:h=72:color=${themeBadgeBg}:t=fill`,
