@@ -187,6 +187,8 @@ function recordHistory({ historyPath, channel, date, slot, runKey, script, publi
     ...(script.dossier_id ? { dossier_id: script.dossier_id } : {}),
     ...(script.recipe_id ? { recipe_id: script.recipe_id } : {}),
     ...(script.tutorial_id ? { tutorial_id: script.tutorial_id } : {}),
+    ...(script.vf3_topic_id ? { vf3_topic_id: script.vf3_topic_id } : {}),
+    ...(script.zen_story_id ? { zen_story_id: script.zen_story_id } : {}),
     topic: script.topic,
     title: script.title,
     mode: publishResult.mode,

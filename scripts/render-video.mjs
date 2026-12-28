@@ -343,6 +343,16 @@ function getMediaDuration(mediaPath) {
 // Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + nhãn phân mục động + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
 function resolveSectionTagColor(sectionTag, sceneIndex) {
   const s = String(sectionTag || '').toUpperCase();
+  // Nhãn màu xe điện VF3 Thực Chiến
+  if (/TÌNH HUỐNG CHỦ XE|HỘI CHỦ XE/.test(s)) return '#0284C7';
+  if (/THỰC TẾ SỬ DỤNG|CHI PHÍ & HIỆU QUẢ/.test(s)) return '#0F766E';
+  if (/KINH NGHIỆM SỐ/.test(s)) return '#2563EB';
+  if (/BẢO HÀNH/.test(s)) return '#B45309';
+  // Nhãn màu thiền tịnh ấm áp cho kênh Tĩnh Tâm - Lời Phật Dạy
+  if (/KHỞI DUYÊN|GIEO DUYÊN/.test(s)) return '#B45309';
+  if (/CÂU CHUYỆN XƯA|BIẾN CỐ/.test(s)) return '#78350F';
+  if (/NGỘ RA|LỜI PHẬT DẠY/.test(s)) return '#92400E';
+  if (/THỰC HÀNH HÔM NAY/.test(s)) return '#047857';
   // Nhãn màu công nghệ thực chiến cho kênh Mẹo AI Mỗi Ngày
   if (/BÀI TOÁN|NỖI ĐAU/.test(s)) return '#DC2626';
   if (/CÔNG CỤ AI|MIỄN PHÍ/.test(s)) return '#0284C7';
@@ -417,7 +427,9 @@ function renderSceneClip({
     const foodGrade =
       channelId === 'am-thuc'
         ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
-        : '';
+        : channelId === 'phat-giao'
+          ? ',colorbalance=rs=0.04:gs=0.02:bs=-0.04,eq=contrast=1.05:saturation=1.08'
+          : '';
     inputs.push('-stream_loop', '-1', '-i', videoPath);
     filters.push(
       `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps}${foodGrade},setsar=1[bg]`
@@ -446,7 +458,9 @@ function renderSceneClip({
         ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86,noise=alls=6:allf=t+u,vignette=PI/4.8'
         : channelId === 'am-thuc'
           ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
-          : '';
+          : channelId === 'phat-giao'
+            ? ',colorbalance=rs=0.04:gs=0.02:bs=-0.04,eq=contrast=1.05:saturation=1.08'
+            : '';
     filters.push(
       `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
         `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps}${filmGrade},` +

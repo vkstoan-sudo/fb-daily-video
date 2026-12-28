@@ -122,7 +122,60 @@ function pickAiTutorial2026(posts) {
   }
 }
 
-function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null, cookingRecipe = null, aiTutorial = null }) {
+function pickVf3Topic2026(posts) {
+  const file = path.join(ROOT_DIR, 'config', 'vf3-topics-2026.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    const bank = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const topics = Array.isArray(bank.topics) ? bank.topics : [];
+    if (topics.length === 0) return null;
+    const usedIds = new Set(posts.map((p) => String(p.vf3_topic_id || '').trim()).filter(Boolean));
+    const usedTopics = posts.map((p) => String(p.topic || '').toLowerCase());
+    const unused = topics.filter((t) => {
+      if (usedIds.has(t.id)) return false;
+      const key = String(t.headline || '').toLowerCase().slice(0, 24);
+      return !usedTopics.some((u) => key && u.includes(key));
+    });
+    const pool = unused.length > 0 ? unused : topics;
+    return pool[0];
+  } catch {
+    return null;
+  }
+}
+
+function pickBuddhistStoryVn(posts) {
+  const file = path.join(ROOT_DIR, 'config', 'buddhist-stories-vn.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    const bank = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const stories = Array.isArray(bank.stories) ? bank.stories : [];
+    if (stories.length === 0) return null;
+    const usedIds = new Set(posts.map((p) => String(p.zen_story_id || '').trim()).filter(Boolean));
+    const usedTopics = posts.map((p) => String(p.topic || '').toLowerCase());
+    const unused = stories.filter((s) => {
+      if (usedIds.has(s.id)) return false;
+      const key = String(s.title || '').toLowerCase().slice(0, 24);
+      return !usedTopics.some((u) => key && u.includes(key));
+    });
+    const pool = unused.length > 0 ? unused : stories;
+    return pool[0];
+  } catch {
+    return null;
+  }
+}
+
+function buildScriptPrompt({
+  date,
+  slot,
+  episodeNumber,
+  contentConfig,
+  previousTopics,
+  legalDossier = null,
+  cookingRecipe = null,
+  aiTutorial = null,
+  vf3Topic = null,
+  zenStory = null,
+}) {
   const sceneCount = contentConfig.scene_count || 5;
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
   const epTag = `#${String(episodeNumber).padStart(2, '0')}`;
@@ -192,59 +245,6 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
       "pace": "hook",
       "pause_after": 0.22,
       "sfx": "gavel"
-    }
-  ]
-}
-Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
-  }
-
-  if (aiTutorial) {
-    return `Bạn là chuyên gia đào tạo ứng dụng AI thực chiến cầm tay chỉ việc hàng đầu Việt Nam (phong cách chi tiết, thực tế, dễ áp dụng ngay lập tức như các kênh AI triệu view Việt Nam 2026).
-Hãy viết kịch bản **HƯỚNG DẪN AI THỰC CHIẾN 8 CẢNH (~85-100 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
-
-GIÁO TRÌNH AI THỰC CHIẾN ĐÃ KIỂM CHỨNG HÔM NAY:
-- Nhóm kỹ năng: ${aiTutorial.category}
-- Chủ đề trọng tâm: ${aiTutorial.headline}
-- Công cụ thật 2026: ${aiTutorial.tools}
-- Nỗi đau làm thủ công: ${aiTutorial.pain_point}
-- Quy trình bấm từng bước cụ thể: ${(aiTutorial.steps || []).join(' | ')}
-- CÂU LỆNH PROMPT MẪU CHUẨN: ${aiTutorial.prompt_template}
-- 2 Lỗi sai 90% người mới hay mắc: ${(aiTutorial.common_mistakes || []).join(' | ')}
-- Kết quả Trước vs Sau: ${aiTutorial.before_after}
-${extraRulesBlock}
-YÊU CẦU CHIỀU SÂU & THỰC TIỄN (TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG 30 GIÂY):
-- PHẢI viết ĐÚNG **8 cảnh** chi tiết, tổng ~225-270 từ tiếng Việt (~85-100 giây), mỗi cảnh **26-36 từ** chỉ rõ TÊN CÔNG CỤ, NÚT BẤM, CÁCH DÁN PROMPT và CÁCH SỬA LỖI để người xem làm theo được ngay!
-- Cấu trúc 8 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "BÀI TOÁN THỰC TẾ", \`sfx\`: "pop"): Hook 3 giây đập thẳng vào nỗi đau tốn hàng giờ làm tay + kết quả làm xong trong 2-3 phút (KHÔNG chào hỏi!).
-  * Cảnh 2 (\`section_tag\`: "CÔNG CỤ AI MIỄN PHÍ", \`sfx\`: "whoosh"): Nêu chính xác tên công cụ/trang web miễn phí 2026 & ưu điểm vượt trội nhất.
-  * Cảnh 3 (\`section_tag\`: "BƯỚC 1: CHUẨN BỊ ĐẦU VÀO", \`sfx\`: "pop"): Hướng dẫn chuẩn bị file/ảnh/dữ liệu đầu vào đúng cách.
-  * Cảnh 4 (\`section_tag\`: "BƯỚC 2: CÂU LỆNH PROMPT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc rõ cấu trúc câu lệnh Prompt mẫu (Vai trò + Bối cảnh + Đầu ra) và ghi công thức Prompt rút gọn lên \`key_fact\` để người xem bấm Pause & Lưu!
-  * Cảnh 5 (\`section_tag\`: "BƯỚC 3: XUẤT KẾT QUẢ", \`sfx\`: "whoosh"): Chỉ rõ thao tác xuất file / tinh chỉnh vòng 2 cho hoàn chỉnh.
-  * Cảnh 6 (\`section_tag\`: "2 LỖI SAI CẦN TRÁNH", \`sfx\`: "pop"): Chỉ thẳng 2 lỗi khiến AI trả lời ngô nghê & cách khắc phục.
-  * Cảnh 7 (\`section_tag\`: "SO SÁNH TRƯỚC & SAU", \`sfx\`: "whoosh"): Nhấn mạnh lợi ích thực tế (tiết kiệm bao nhiêu giờ/tiền, tăng hiệu suất ra sao).
-  * Cảnh 8 (\`section_tag\`: "COPY PROMPT & LƯU NGAY", \`sfx\`: "ding"): Nhắc người xem bấm vào Bình luận đầu tiên để COPY NGUYÊN VĂN PROMPT MẪU + hỏi công việc muốn làm tập sau + câu kết giọng đọc: "Bấm Lưu video và Theo dõi Mẹo AI Mỗi Ngày ngay để 19 giờ tối nay đón xem bản Thực Hành Chi Tiết dài cực cuốn nhé!".
-- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh cụ thể (gợi ý: ${(aiTutorial.visual_keywords || []).join(', ')}).
-
-Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
-{
-  "topic": "${aiTutorial.headline.replace(/"/g, "'")}",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn có tên công cụ AI",
-  "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption thực chiến 4-5 câu tiếng Việt tóm tắt lợi ích + công cụ dùng + nhắc kéo xuống Bình luận đầu tiên để Copy trọn bộ Prompt mẫu + đón xem bản Thực Hành AI chi tiết 19:00 tối nay + hashtags ${hashtags}",
-  "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${aiTutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n💡 Công cụ: ${aiTutorial.tools.replace(/"/g, "'")}\\n👉 Bạn muốn tập sau mình làm hướng dẫn chi tiết cho việc gì (Excel, Bán hàng, Làm Video hay Tiếng Anh)? Bình luận bên dưới nhé!",
-  "cta_banner": "LƯU NGAY | COPY PROMPT Ở BÌNH LUẬN!",
-  "threads_post": "Bài chia sẻ mẹo AI thực chiến chuẩn Threads (tối đa 360 ký tự, nêu rõ công cụ + 3 bước làm nhanh + câu hỏi tương tác)",
-  "scenes": [
-    {
-      "section_tag": "BÀI TOÁN THỰC TẾ",
-      "key_fact": "Tóm tắt thao tác / công thức Prompt tối đa 12 từ",
-      "narration": "Lời hướng dẫn chi tiết 26-36 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
-      "image_prompt": "Modern crisp tech productivity workspace with laptop AI screen, vertical 9:16, no text",
-      "stock_keywords": "excel spreadsheet laptop office",
-      "pace": "hook",
-      "pause_after": 0.20,
-      "sfx": "pop"
     }
   ]
 }
@@ -355,6 +355,109 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
       "pace": "hook",
       "pause_after": 0.20,
       "sfx": "pop"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
+
+  if (vf3Topic) {
+    return `Bạn là chuyên gia đánh giá xe điện & thành viên kỳ cựu của cộng đồng chủ xe VinFast VF3 tại Việt Nam (phong cách thẳng thắn, thực tế, giàu trải nghiệm cầm lái thật, nói rõ ưu/nhược điểm khách quan giúp người đi xe đỡ tốn tiền oan).
+Hãy viết kịch bản **VF3 THỰC CHIẾN 7 CẢNH (~70-85 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
+
+HỒ SƠ KINH NGHIỆM THỰC TẾ HÔM NAY (BÁM SÁT 100%, TUYỆT ĐỐI KHÔNG BỊA GIÁ/THÔNG SỐ SAI):
+- Nhóm chủ đề: ${vf3Topic.group}
+- Chủ đề trọng tâm: ${vf3Topic.headline}
+- Góc Hook chủ xe: ${vf3Topic.hook_angle}
+- Các kinh nghiệm thực tế cốt lõi: ${(vf3Topic.core_points || []).join(' || ')}
+- Lưu ý bảo hành & an toàn: ${vf3Topic.warranty_note}
+- Hiệu quả & chi phí thực tế: ${vf3Topic.cost_roi}
+- Câu hỏi cộng đồng chủ xe: ${vf3Topic.debate_question}
+${extraRulesBlock}
+YÊU CẦU CHIỀU SÂU & THỰC TẾ:
+- PHẢI viết ĐÚNG **7 cảnh**, tổng ~195-240 từ tiếng Việt (~70-85 giây), mỗi cảnh **25-35 từ** gần gũi kiểu anh em chơi xe chia sẻ thật lòng!
+- Cấu trúc 7 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG CHỦ XE", \`sfx\`: "ev-chime"): Hook 3 giây đánh thẳng vào vấn đề anh em đi VF3 gặp mỗi ngày (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "THỰC TẾ SỬ DỤNG", \`sfx\`: "whoosh"): Phân tích rõ nguyên nhân / thực tế vận hành trên đường phố Việt Nam.
+  * Cảnh 3 (\`section_tag\`: "KINH NGHIỆM SỐ 1", \`sfx\`: "pop"): Nêu chi tiết giải pháp / kinh nghiệm thứ nhất dễ áp dụng ngay.
+  * Cảnh 4 (\`section_tag\`: "KINH NGHIỆM SỐ 2", \`sfx\`: "pop", \`pace\`: "emphatic"): Nêu chi tiết kinh nghiệm quan trọng nhất & chốt nguyên tắc rút gọn lên \`key_fact\` để chủ xe bấm Lưu!
+  * Cảnh 5 (\`section_tag\`: "LƯU Ý BẢO HÀNH", \`sfx\`: "pop"): Nhắc rõ lưu ý an toàn điện / bảo hành chính hãng / đăng kiểm để tránh mất tiền oan.
+  * Cảnh 6 (\`section_tag\`: "CHI PHÍ & HIỆU QUẢ", \`sfx\`: "whoosh"): Tổng kết chi phí dự kiến & hiệu quả thực tế sau khi áp dụng.
+  * Cảnh 7 (\`section_tag\`: "HỎI HỘI CHỦ XE VF3", \`sfx\`: "ding"): Đặt câu hỏi bình chọn (${vf3Topic.debate_question}) + câu kết giọng đọc: "Bấm Lưu lại và Theo dõi VF3 VietNam ngay để ${nextSlotText} đón xem tiếp tập ${seriesPrefix} ${nextEpTag} cực chất nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` ("VinFast VF3 electric car").
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${vf3Topic.headline.replace(/"/g, "'")}",
+  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn cho chủ xe VF3",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption gần gũi kiểu hội chủ xe VF3 4 câu tiếng Việt + tóm tắt nhanh điểm cần nhớ + câu hỏi kéo bình luận + hashtags ${hashtags}",
+  "first_comment": "🚗 ${vf3Topic.debate_question.replace(/"/g, "'")}",
+  "cta_banner": "CHỦ XE VF3 LƯU NGAY | BÌNH LUẬN BÊN DƯỚI!",
+  "threads_post": "Bài chia sẻ kinh nghiệm chạy VF3 thực tế chuẩn Threads (tối đa 360 ký tự + câu hỏi cho hội chủ xe)",
+  "scenes": [
+    {
+      "section_tag": "TÌNH HUỐNG CHỦ XE",
+      "key_fact": "Tóm tắt kinh nghiệm nổi bật tối đa 12 từ",
+      "narration": "Lời chia sẻ thực tế 25-35 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "VinFast VF3 compact electric SUV on Vietnam street, vertical 9:16, no text",
+      "stock_keywords": "VinFast VF3 electric car",
+      "pace": "hook",
+      "pause_after": 0.20,
+      "sfx": "ev-chime"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
+
+  if (zenStory) {
+    return `Bạn là người kể chuyện Phật pháp & Thiền định sâu lắng, trầm ấm, giàu lòng từ bi hàng đầu Việt Nam (phong cách chạm vào trái tim người nghe như các kênh Phật Pháp Nhiệm Màu & Lời Phật Dạy triệu view — kể chuyện thấm thía chứ KHÔNG giảng đạo lý khô khan!).
+Hãy viết kịch bản **CHUYỆN PHẬT PHÁP & NHÂN QUẢ 7 CẢNH (~80-95 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
+
+CÂU CHUYỆN THIỀN / NHÂN QUẢ HÔM NAY:
+- Chủ đề chữa lành: ${zenStory.theme}
+- Tên câu chuyện: ${zenStory.title}
+- Câu mở đầu chạm lòng: ${zenStory.hook}
+- Diễn biến câu chuyện: ${zenStory.story_arc}
+- Khoảnh khắc ngộ ra sâu sắc: ${zenStory.enlightenment}
+- Lời Phật dạy đúc kết: ${zenStory.buddha_lesson}
+- Thực hành nhỏ hôm nay: ${zenStory.daily_practice}
+- Lời chúc gieo duyên: ${zenStory.closing_blessing}
+${extraRulesBlock}
+YÊU CẦU CẢM XÚC & CHIỀU SÂU:
+- PHẢI viết ĐÚNG **7 cảnh** liền mạch như một câu chuyện ngắn có mở–thân–kết sâu lắng, tổng ~200-245 từ tiếng Việt (đọc chậm ấm \`-5%\` ra đúng **~80-95 giây**!), mỗi cảnh **26-36 từ**, có dấu phẩy và dấu ba chấm để giọng đọc trầm ấm thong thả.
+- Cấu trúc 7 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "KHỞI DUYÊN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Câu mở đầu chạm thẳng nỗi trăn trở lòng người (KHÔNG chào hỏi sáo rỗng!).
+  * Cảnh 2 (\`section_tag\`: "CÂU CHUYỆN XƯA", \`pace\`: "normal", \`sfx\`: "none"): Kể mở đầu câu chuyện giàu hình ảnh gần gũi.
+  * Cảnh 3 (\`section_tag\`: "BIẾN CỐ & TRĂN TRỞ", \`pace\`: "normal", \`sfx\`: "none"): Nút thắt, nỗi khổ hoặc câu hỏi bức bối của nhân vật trong truyện.
+  * Cảnh 4 (\`section_tag\`: "KHOẢNH KHẮC NGỘ RA", \`pace\`: "emphatic", \`sfx\`: "zen-chime"): Câu đáp sâu sắc, bất ngờ làm bừng tỉnh tâm trí của vị Thiền sư / Đức Phật.
+  * Cảnh 5 (\`section_tag\`: "LỜI PHẬT DẠY", \`pace\`: "calm", \`sfx\`: "none"): Đúc kết bài học Phật pháp thấm thía và ghi 1 câu châm ngôn đẹp tối đa 12 từ vào \`key_fact\` để người xem bấm Lưu!
+  * Cảnh 6 (\`section_tag\`: "THỰC HÀNH HÔM NAY", \`pace\`: "calm", \`sfx\`: "none"): Gợi ý 1 hành động nhỏ dịu dàng giúp người xem áp dụng ngay để lòng nhẹ nhõm.
+  * Cảnh 7 (\`section_tag\`: "GIEO DUYÊN BÌNH AN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Gửi lời chúc bình an, mời để lại 2 chữ "Bình An" ở bình luận + câu kết giọng đọc: "Hãy lưu lại lúc lòng bất an và bấm Theo dõi trang để ${nextSlotText} cùng lắng nghe tập ${seriesPrefix} ${nextEpTag} thật bình yên nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (2-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (câu chiêm nghiệm sâu sắc tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh thiên nhiên/thiền/chùa thanh tịnh (gợi ý: ${(zenStory.visual_keywords || []).join(', ')}).
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${zenStory.title.replace(/"/g, "'")}",
+  "title": "${seriesPrefix} ${epTag}: Tiêu đề sâu lắng chạm lòng người",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption trầm ấm sâu lắng 3-4 câu tiếng Việt tóm gọn thông điệp chữa lành + lời chúc bình an mời chia sẻ cho người thân + hashtags ${hashtags}",
+  "first_comment": "🙏 ${zenStory.closing_blessing.replace(/"/g, "'")}",
+  "cta_banner": "LƯU LẠI ĐỂ TÂM AN | CHÚC BẠN BÌNH AN",
+  "threads_post": "Bài chia sẻ chiêm nghiệm Phật pháp nhẹ nhàng chuẩn Threads (tối đa 360 ký tự + lời chúc bình an)",
+  "scenes": [
+    {
+      "section_tag": "KHỞI DUYÊN",
+      "key_fact": "Câu chiêm nghiệm sâu sắc tối đa 12 từ",
+      "narration": "Lời kể trầm ấm, sâu lắng 26-36 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "Serene misty golden buddhist temple lotus pond sunrise, vertical 9:16, no text",
+      "stock_keywords": "calm misty lake sunrise",
+      "pace": "calm",
+      "pause_after": 0.34,
+      "sfx": "zen-chime"
     }
   ]
 }
@@ -798,6 +901,14 @@ async function main() {
   if (aiTutorial) {
     console.log(`🤖 Chọn giáo trình AI Thực Chiến 2026: [${aiTutorial.id}] ${aiTutorial.headline}`);
   }
+  const vf3Topic = opts.channel === 'vf3' ? pickVf3Topic2026(posts) : null;
+  if (vf3Topic) {
+    console.log(`🚗 Chọn chủ đề VF3 Thực Chiến 2026: [${vf3Topic.id}] ${vf3Topic.headline}`);
+  }
+  const zenStory = opts.channel === 'phat-giao' ? pickBuddhistStoryVn(posts) : null;
+  if (zenStory) {
+    console.log(`🪷 Chọn Chuyện Phật Pháp & Nhân Quả: [${zenStory.id}] ${zenStory.title}`);
+  }
 
   const prompt = buildScriptPrompt({
     date: opts.date,
@@ -808,6 +919,8 @@ async function main() {
     legalDossier,
     cookingRecipe,
     aiTutorial,
+    vf3Topic,
+    zenStory,
   });
 
   console.log(
@@ -873,6 +986,8 @@ async function main() {
     dossier_id: legalDossier?.id || '',
     recipe_id: cookingRecipe?.id || '',
     tutorial_id: aiTutorial?.id || '',
+    vf3_topic_id: vf3Topic?.id || '',
+    zen_story_id: zenStory?.id || '',
     topic: generated.topic,
     title: generated.title,
     badge_title: generated.badge_title || `${seriesPrefix} ${epTag}`,
