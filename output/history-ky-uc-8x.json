@@ -55,6 +55,23 @@
       "post_id": "122100174081600325",
       "state": "PUBLISHED",
       "published_at": "2026-12-28T01:00:35.370Z"
+    },
+    {
+      "channel": "ky-uc-8x",
+      "run_key": "ky-uc-8x-2026-12-28-evening",
+      "date": "2026-12-28",
+      "slot": "evening",
+      "episode": 5,
+      "topic": "Nỗi nhớ những buổi chiều ngồi chờ cơm mẹ nấu bên hiên nhà thế hệ 8X",
+      "title": "KÝ ỨC 8X #05: Bếp củi khói lam chiều và tiếng mẹ gọi về ăn cơm",
+      "mode": "reels",
+      "video_id": "2517883755686177",
+      "post_id": "122100564855600325",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T12:02:27.218Z",
+      "youtube_video_id": "KCRMpLuFUDI",
+      "youtube_url": "https://youtube.com/shorts/KCRMpLuFUDI",
+      "youtube_privacy": "public"
     }
   ]
 }
