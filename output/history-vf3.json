@@ -90,6 +90,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-28-evening",
+      "date": "2026-12-28",
+      "slot": "evening",
+      "episode": 6,
+      "vf3_topic_id": "vf3-5-nhuoc-diem-that-va-cach-khac-phuc",
+      "topic": "5 nhược điểm thật của VinFast VF3 sau 6 tháng chạy & cách khắc phục gọn dưới 5 triệu",
+      "title": "VF3 THỰC CHIẾN #06: 5 Nhược Điểm Thật Sau 6 Tháng & Cách Sửa Cực Rẻ",
+      "mode": "reels",
+      "video_id": "1410630661036660",
+      "post_id": "122143575531397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T11:56:59.736Z",
+      "youtube_video_id": "2Xy9_xAKQTg",
+      "youtube_url": "https://youtube.com/shorts/2Xy9_xAKQTg",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7724322356767901717",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
