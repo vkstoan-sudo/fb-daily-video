@@ -64,6 +64,24 @@
       "post_id": "122101598619599529",
       "state": "PUBLISHED",
       "published_at": "2026-12-28T03:50:06.313Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-28-evening",
+      "date": "2026-12-28",
+      "slot": "evening",
+      "episode": 5,
+      "recipe_id": "thit-ba-chi-kho-tau-nuoc-dua",
+      "topic": "Thịt ba chỉ kho tàu nước dừa hột vịt mềm tan (Cơm nhà hao 3 bát)",
+      "title": "BẾP NGON MỖI NGÀY #05: Thịt ba chỉ kho tàu nước dừa hột vịt mềm tan",
+      "mode": "reels",
+      "video_id": "29216703141365089",
+      "post_id": "122101898019599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T10:28:56.259Z",
+      "youtube_video_id": "w-4RnDH2FBg",
+      "youtube_url": "https://youtube.com/shorts/w-4RnDH2FBg",
+      "youtube_privacy": "public"
     }
   ]
 }
