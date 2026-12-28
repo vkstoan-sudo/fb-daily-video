@@ -41,6 +41,20 @@
       "post_id": "122099664837600325",
       "state": "PUBLISHED",
       "published_at": "2026-12-27T11:59:03.329Z"
+    },
+    {
+      "channel": "ky-uc-8x",
+      "run_key": "ky-uc-8x-2026-12-28-morning",
+      "date": "2026-12-28",
+      "slot": "morning",
+      "episode": 4,
+      "topic": "Những tiếc nuối khi tìm lại cuốn lưu bút mực tím và chiếc xe đạp Phượng Hoàng cũ",
+      "title": "KÝ ỨC 8X #04: Cuốn lưu bút mực tím và bí mật chưa kể",
+      "mode": "reels",
+      "video_id": "1510467654367965",
+      "post_id": "122100174081600325",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T01:00:35.370Z"
     }
   ]
 }
