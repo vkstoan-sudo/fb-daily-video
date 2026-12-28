@@ -343,6 +343,15 @@ function getMediaDuration(mediaPath) {
 // Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + nhãn phân mục động + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
 function resolveSectionTagColor(sectionTag, sceneIndex) {
   const s = String(sectionTag || '').toUpperCase();
+  // Nhãn màu ẩm thực rực rỡ kích thích vị giác cho kênh Bếp Ngon Mỗi Ngày
+  if (/THÀNH PHẨM|GÂY THÈM/.test(s)) return '#DC2626';
+  if (/NGUYÊN LIỆU/.test(s)) return '#15803D';
+  if (/MẸO SƠ CHẾ|ĐẦU BẾP/.test(s)) return '#0369A1';
+  if (/TỶ LỆ SỐT|SỐT VÀNG|GIA VỊ/.test(s)) return '#D97706';
+  if (/CHỈNH LỬA|KỸ THUẬT/.test(s)) return '#EA580C';
+  if (/CƠM NÓNG|THƯỞNG THỨC/.test(s)) return '#9A3412';
+  if (/LƯU CÔNG THỨC/.test(s)) return '#B91C1C';
+  // Nhãn màu pháp lý chuyên sâu cho kênh Luật & Đời Sống
   if (/TÌNH HUỐNG|GÂY SỐC|CẢNH BÁO/.test(s)) return '#DC2626';
   if (/LUẬT CŨ|THỰC TẾ/.test(s)) return '#475569';
   if (/ĐIỂM MỚI|CĂN CỨ|BLHS|LUẬT 2026/.test(s)) return '#1D4ED8';
@@ -395,9 +404,14 @@ function renderSceneClip({
 
   if (hasVideo) {
     // Video chuyển động thật HD (Pixabay / Pexels MP4): chạy mượt 30fps, phủ kín khung 9:16 không méo hình!
+    // Riêng kênh Ẩm Thực áp màu ấm mọng vàng giòn kích thích vị giác chuẩn top video ẩm thực VN!
+    const foodGrade =
+      channelId === 'am-thuc'
+        ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
+        : '';
     inputs.push('-stream_loop', '-1', '-i', videoPath);
     filters.push(
-      `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps},setsar=1[bg]`
+      `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps}${foodGrade},setsar=1[bg]`
     );
   } else if (hasImage) {
     // Ảnh nền thật: phủ kín khung 9:16 + chuyển động máy quay 4 hướng mượt mà theo từng cảnh (Zoom-in / Pan trái->phải / Zoom-out / Pan phải->trái)
@@ -417,11 +431,13 @@ function renderSceneClip({
       // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
       zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
     }
-    // Riêng kênh Ký Ức 8X áp màu phim nhựa Kodak 90s + hạt phim tinh tế + viền tối hoài niệm nhẹ!
+    // Ký Ức 8X áp màu phim nhựa Kodak 90s; Ẩm Thực áp màu ấm mọng vàng giòn kích thích vị giác!
     const filmGrade =
       channelId === 'ky-uc-8x'
         ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86,noise=alls=6:allf=t+u,vignette=PI/4.8'
-        : '';
+        : channelId === 'am-thuc'
+          ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
+          : '';
     filters.push(
       `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
         `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps}${filmGrade},` +

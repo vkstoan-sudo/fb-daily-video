@@ -77,7 +77,31 @@ function pickLegalDossier2026(posts) {
   }
 }
 
-function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null }) {
+function pickTopVnCookingRecipe(posts, slot) {
+  const recipeFile = path.join(ROOT_DIR, 'config', 'cooking-recipes-vn-top.json');
+  if (!fs.existsSync(recipeFile)) return null;
+  try {
+    const bank = JSON.parse(fs.readFileSync(recipeFile, 'utf8'));
+    const recipes = Array.isArray(bank.recipes) ? bank.recipes : [];
+    if (recipes.length === 0) return null;
+    const usedIds = new Set(posts.map((p) => String(p.recipe_id || '').trim()).filter(Boolean));
+    const usedTopicsLower = posts.map((p) => String(p.topic || '').toLowerCase());
+    const unused = recipes.filter((r) => {
+      if (usedIds.has(r.id)) return false;
+      const key = String(r.dish_name || '').toLowerCase().slice(0, 22);
+      return !usedTopicsLower.some((t) => key && t.includes(key));
+    });
+    const pool = unused.length > 0 ? unused : recipes;
+    const prefSlot = slot === 'evening' ? 'evening' : 'morning';
+    const slotMatches = pool.filter((r) => r.slot_pref === prefSlot);
+    if (slotMatches.length > 0) return slotMatches[0];
+    return pool[posts.length % pool.length];
+  } catch {
+    return null;
+  }
+}
+
+function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null, cookingRecipe = null }) {
   const sceneCount = contentConfig.scene_count || 5;
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
   const epTag = `#${String(episodeNumber).padStart(2, '0')}`;
@@ -147,6 +171,63 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
       "pace": "hook",
       "pause_after": 0.22,
       "sfx": "gavel"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
+
+  if (cookingRecipe) {
+    const nextCookSlotText = slot === 'morning' ? '17 giờ 30 chiều nay' : '11 giờ trưa mai';
+    return `Bạn là đạo diễn ẩm thực & nhà sáng tạo video nấu ăn triệu view hàng đầu Việt Nam (học hỏi phong cách thành công nhất của Bếp Nhà Giang, Feedy, Cooky, Ẩm Thực Mẹ Làm trên Facebook Reels, Instagram Reels & YouTube Shorts).
+Hãy viết kịch bản **VIDEO NẤU ĂN HẤP DẪN 7 CẢNH (~60-72 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '11:00 trưa' : '17:30 chiều đi chợ'}):
+
+CÔNG THỨC MÓN VIỆT TRIỆU VIEW ĐÃ TUYỂN CHỌN HÔM NAY:
+- Nhóm món: ${cookingRecipe.group}
+- Tên món: ${cookingRecipe.dish_name}
+- Chi phí & thời gian: ${cookingRecipe.budget_time}
+- Góc Hook gây thèm: ${cookingRecipe.hook_angle}
+- Nguyên liệu chợ Việt Nam: ${cookingRecipe.ingredients}
+- Bí quyết sơ chế của đầu bếp: ${cookingRecipe.chef_secret}
+- TỶ LỆ SỐT VÀNG (QUAN TRỌNG NHẤT ĐỂ NGƯỜI XEM BẤM LƯU): ${cookingRecipe.golden_ratio}
+- Kỹ thuật chỉnh lửa & hoàn thiện: ${cookingRecipe.cooking_technique}
+- Câu hỏi kéo bình luận: ${cookingRecipe.debate_question}
+${extraRulesBlock}
+CÔNG THỨC TRIỆU VIEW BẮT BUỘC (HỌC TỪ TOP VIDEO NẤU ĂN VIỆT NAM):
+- PHẢI viết ĐÚNG **7 cảnh** nhịp nhanh, cuốn hút, tổng ~175-215 từ tiếng Việt (~60-72 giây), mỗi cảnh **22-32 từ** tả hương vị sống động nghe là chảy nước miếng!
+- Cấu trúc 7 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "THÀNH PHẨM GÂY THÈM", \`sfx\`: "sizzle"): TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG mở bằng cảnh rửa rau! Quăng thẳng độ ngon khó cưỡng + nỗi đau nấu ăn hay gặp + gài vòng lặp mở ("Bước số 4 mới là bí quyết vét sạch nồi cơm!").
+  * Cảnh 2 (\`section_tag\`: "NGUYÊN LIỆU CHỢ", \`sfx\`: "chop"): Liệt kê nhanh nguyên liệu bình dân chợ Việt Nam + nhấn chi phí/thời gian (${cookingRecipe.budget_time}).
+  * Cảnh 3 (\`section_tag\`: "MẸO SƠ CHẾ ĐẦU BẾP", \`sfx\`: "pop"): Bật mí rõ ràng bí quyết sơ chế (${cookingRecipe.chef_secret}) để món thơm, giòn hoặc mềm tan hơn hẳn cách làm thông thường.
+  * Cảnh 4 (\`section_tag\`: "TỶ LỆ SỐT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc chậm rõ từng thìa gia vị (${cookingRecipe.golden_ratio}) và đưa công thức rút gọn cực dễ chụp màn hình vào \`key_fact\` để người xem bấm LƯU video!
+  * Cảnh 5 (\`section_tag\`: "KỸ THUẬT CHỈNH LỬA", \`sfx\`: "sizzle"): Hướng dẫn kỹ thuật đảo chảo / nướng / kho lửa chuẩn (${cookingRecipe.cooking_technique}) để sốt keo bóng, thơm nức.
+  * Cảnh 6 (\`section_tag\`: "ĂN CÙNG CƠM NÓNG", \`sfx\`: "whoosh"): Tả khoảnh khắc thành phẩm vàng óng bốc khói, rưới sốt đậm đà lên bát cơm trắng nóng hổi nghe là đói bụng ngay!
+  * Cảnh 7 (\`section_tag\`: "LƯU CÔNG THỨC NGAY", \`sfx\`: "ding"): Đặt câu hỏi tương tác (${cookingRecipe.debate_question}) + câu kết giọng đọc: "Bấm Lưu công thức và Theo dõi Bếp ngay để ${nextCookSlotText} đón xem thực đơn tập ${seriesPrefix} ${nextEpTag} siêu hao cơm nhé!".
+- Mỗi cảnh BẮT BUỘC có:
+  * \`section_tag\`: Nhãn giai đoạn nấu ăn IN HOA (3-4 từ tiếng Việt CÓ DẤU, KHÔNG emoji).
+  * \`key_fact\`: Dòng chốt ngắn gọn hiển thị nổi bật trên màn hình (tối đa 12 từ tiếng Việt CÓ DẤU, KHÔNG emoji — riêng Cảnh 4 PHẢI ghi rõ tỷ lệ sốt rút gọn!).
+  * \`stock_keywords\`: 2-3 từ khóa tiếng Anh CỤ THỂ sát từng thao tác bếp (ưu tiên lấy từ danh sách: ${(cookingRecipe.visual_keywords || []).join(', ')}) để tải đúng clip quay nấu ăn thật HD trên Pixabay!
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${cookingRecipe.dish_name.replace(/"/g, "'")} (${cookingRecipe.group})",
+  "title": "${seriesPrefix} ${epTag}: ${cookingRecipe.dish_name.replace(/"/g, "'")}",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption ấm áp ngon miệng 3-4 câu tiếng Việt có tóm tắt nhanh bí quyết + câu hỏi tương tác + kêu gọi Lưu công thức & Follow đón xem lúc 11:00 trưa & 17:30 chiều + hashtags ${hashtags}",
+  "first_comment": "📝 CÔNG THỨC LƯU NHANH (${cookingRecipe.dish_name.replace(/"/g, "'")}):\\n• Tỷ lệ sốt vàng: ${cookingRecipe.golden_ratio.replace(/"/g, "'")}\\n• Mẹo đầu bếp: tóm tắt 1 câu gọn\\n👉 ${cookingRecipe.debate_question.replace(/"/g, "'")}",
+  "cta_banner": "LƯU CÔNG THỨC NGAY | 11H & 17H30",
+  "threads_post": "Bài chia sẻ công thức nấu ăn gọn gàng chuẩn Threads (tối đa 360 ký tự, nêu tỷ lệ sốt vàng + câu hỏi tương tác)",
+  "scenes": [
+    {
+      "section_tag": "THÀNH PHẨM GÂY THÈM",
+      "key_fact": "Tóm tắt công thức / mẹo nổi bật tối đa 12 từ",
+      "narration": "Lời đọc ấm áp, rộn ràng, ngon miệng 22-32 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "Mouth-watering Vietnamese home-cooking scene, warm golden kitchen lighting, vertical 9:16, no text",
+      "stock_keywords": "braised pork belly pot",
+      "pace": "hook",
+      "pause_after": 0.18,
+      "sfx": "sizzle"
     }
   ]
 }
@@ -582,6 +663,10 @@ async function main() {
   if (legalDossier) {
     console.log(`⚖️ Chọn hồ sơ pháp lý 2026: [${legalDossier.id}] ${legalDossier.headline}`);
   }
+  const cookingRecipe = opts.channel === 'am-thuc' ? pickTopVnCookingRecipe(posts, opts.slot) : null;
+  if (cookingRecipe) {
+    console.log(`🍳 Chọn công thức Top Việt Nam [${opts.slot}]: [${cookingRecipe.id}] ${cookingRecipe.dish_name}`);
+  }
 
   const prompt = buildScriptPrompt({
     date: opts.date,
@@ -590,6 +675,7 @@ async function main() {
     contentConfig,
     previousTopics,
     legalDossier,
+    cookingRecipe,
   });
 
   console.log(
@@ -653,6 +739,7 @@ async function main() {
     run_key: runKey,
     episode: episodeNumber,
     dossier_id: legalDossier?.id || '',
+    recipe_id: cookingRecipe?.id || '',
     topic: generated.topic,
     title: generated.title,
     badge_title: generated.badge_title || `${seriesPrefix} ${epTag}`,
