@@ -101,7 +101,28 @@ function pickTopVnCookingRecipe(posts, slot) {
   }
 }
 
-function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null, cookingRecipe = null }) {
+function pickAiTutorial2026(posts) {
+  const tutFile = path.join(ROOT_DIR, 'config', 'ai-tutorials-2026.json');
+  if (!fs.existsSync(tutFile)) return null;
+  try {
+    const bank = JSON.parse(fs.readFileSync(tutFile, 'utf8'));
+    const tutorials = Array.isArray(bank.tutorials) ? bank.tutorials : [];
+    if (tutorials.length === 0) return null;
+    const usedIds = new Set(posts.map((p) => String(p.tutorial_id || '').trim()).filter(Boolean));
+    const usedTopicsLower = posts.map((p) => String(p.topic || '').toLowerCase());
+    const unused = tutorials.filter((t) => {
+      if (usedIds.has(t.id)) return false;
+      const key = String(t.headline || '').toLowerCase().slice(0, 26);
+      return !usedTopicsLower.some((u) => key && u.includes(key));
+    });
+    const pool = unused.length > 0 ? unused : tutorials;
+    return pool[posts.length % pool.length];
+  } catch {
+    return null;
+  }
+}
+
+function buildScriptPrompt({ date, slot, episodeNumber, contentConfig, previousTopics, legalDossier = null, cookingRecipe = null, aiTutorial = null }) {
   const sceneCount = contentConfig.scene_count || 5;
   const seriesPrefix = contentConfig.series_prefix || 'MẸO AI';
   const epTag = `#${String(episodeNumber).padStart(2, '0')}`;
@@ -177,6 +198,59 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
   }
 
+  if (aiTutorial) {
+    return `Bạn là chuyên gia đào tạo ứng dụng AI thực chiến cầm tay chỉ việc hàng đầu Việt Nam (phong cách chi tiết, thực tế, dễ áp dụng ngay lập tức như các kênh AI triệu view Việt Nam 2026).
+Hãy viết kịch bản **HƯỚNG DẪN AI THỰC CHIẾN 8 CẢNH (~85-100 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
+
+GIÁO TRÌNH AI THỰC CHIẾN ĐÃ KIỂM CHỨNG HÔM NAY:
+- Nhóm kỹ năng: ${aiTutorial.category}
+- Chủ đề trọng tâm: ${aiTutorial.headline}
+- Công cụ thật 2026: ${aiTutorial.tools}
+- Nỗi đau làm thủ công: ${aiTutorial.pain_point}
+- Quy trình bấm từng bước cụ thể: ${(aiTutorial.steps || []).join(' | ')}
+- CÂU LỆNH PROMPT MẪU CHUẨN: ${aiTutorial.prompt_template}
+- 2 Lỗi sai 90% người mới hay mắc: ${(aiTutorial.common_mistakes || []).join(' | ')}
+- Kết quả Trước vs Sau: ${aiTutorial.before_after}
+${extraRulesBlock}
+YÊU CẦU CHIỀU SÂU & THỰC TIỄN (TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG 30 GIÂY):
+- PHẢI viết ĐÚNG **8 cảnh** chi tiết, tổng ~225-270 từ tiếng Việt (~85-100 giây), mỗi cảnh **26-36 từ** chỉ rõ TÊN CÔNG CỤ, NÚT BẤM, CÁCH DÁN PROMPT và CÁCH SỬA LỖI để người xem làm theo được ngay!
+- Cấu trúc 8 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "BÀI TOÁN THỰC TẾ", \`sfx\`: "pop"): Hook 3 giây đập thẳng vào nỗi đau tốn hàng giờ làm tay + kết quả làm xong trong 2-3 phút (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "CÔNG CỤ AI MIỄN PHÍ", \`sfx\`: "whoosh"): Nêu chính xác tên công cụ/trang web miễn phí 2026 & ưu điểm vượt trội nhất.
+  * Cảnh 3 (\`section_tag\`: "BƯỚC 1: CHUẨN BỊ ĐẦU VÀO", \`sfx\`: "pop"): Hướng dẫn chuẩn bị file/ảnh/dữ liệu đầu vào đúng cách.
+  * Cảnh 4 (\`section_tag\`: "BƯỚC 2: CÂU LỆNH PROMPT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc rõ cấu trúc câu lệnh Prompt mẫu (Vai trò + Bối cảnh + Đầu ra) và ghi công thức Prompt rút gọn lên \`key_fact\` để người xem bấm Pause & Lưu!
+  * Cảnh 5 (\`section_tag\`: "BƯỚC 3: XUẤT KẾT QUẢ", \`sfx\`: "whoosh"): Chỉ rõ thao tác xuất file / tinh chỉnh vòng 2 cho hoàn chỉnh.
+  * Cảnh 6 (\`section_tag\`: "2 LỖI SAI CẦN TRÁNH", \`sfx\`: "pop"): Chỉ thẳng 2 lỗi khiến AI trả lời ngô nghê & cách khắc phục.
+  * Cảnh 7 (\`section_tag\`: "SO SÁNH TRƯỚC & SAU", \`sfx\`: "whoosh"): Nhấn mạnh lợi ích thực tế (tiết kiệm bao nhiêu giờ/tiền, tăng hiệu suất ra sao).
+  * Cảnh 8 (\`section_tag\`: "COPY PROMPT & LƯU NGAY", \`sfx\`: "ding"): Nhắc người xem bấm vào Bình luận đầu tiên để COPY NGUYÊN VĂN PROMPT MẪU + hỏi công việc muốn làm tập sau + câu kết giọng đọc: "Bấm Lưu video và Theo dõi Mẹo AI Mỗi Ngày ngay để 19 giờ tối nay đón xem bản Thực Hành Chi Tiết dài cực cuốn nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh cụ thể (gợi ý: ${(aiTutorial.visual_keywords || []).join(', ')}).
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${aiTutorial.headline.replace(/"/g, "'")}",
+  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn có tên công cụ AI",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption thực chiến 4-5 câu tiếng Việt tóm tắt lợi ích + công cụ dùng + nhắc kéo xuống Bình luận đầu tiên để Copy trọn bộ Prompt mẫu + đón xem bản Thực Hành AI chi tiết 19:00 tối nay + hashtags ${hashtags}",
+  "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${aiTutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n💡 Công cụ: ${aiTutorial.tools.replace(/"/g, "'")}\\n👉 Bạn muốn tập sau mình làm hướng dẫn chi tiết cho việc gì (Excel, Bán hàng, Làm Video hay Tiếng Anh)? Bình luận bên dưới nhé!",
+  "cta_banner": "LƯU NGAY | COPY PROMPT Ở BÌNH LUẬN!",
+  "threads_post": "Bài chia sẻ mẹo AI thực chiến chuẩn Threads (tối đa 360 ký tự, nêu rõ công cụ + 3 bước làm nhanh + câu hỏi tương tác)",
+  "scenes": [
+    {
+      "section_tag": "BÀI TOÁN THỰC TẾ",
+      "key_fact": "Tóm tắt thao tác / công thức Prompt tối đa 12 từ",
+      "narration": "Lời hướng dẫn chi tiết 26-36 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "Modern crisp tech productivity workspace with laptop AI screen, vertical 9:16, no text",
+      "stock_keywords": "excel spreadsheet laptop office",
+      "pace": "hook",
+      "pause_after": 0.20,
+      "sfx": "pop"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
+
   if (cookingRecipe) {
     const nextCookSlotText = slot === 'morning' ? '17 giờ 30 chiều nay' : '11 giờ trưa mai';
     return `Bạn là đạo diễn ẩm thực & nhà sáng tạo video nấu ăn triệu view hàng đầu Việt Nam (học hỏi phong cách thành công nhất của Bếp Nhà Giang, Feedy, Cooky, Ẩm Thực Mẹ Làm trên Facebook Reels, Instagram Reels & YouTube Shorts).
@@ -228,6 +302,59 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
       "pace": "hook",
       "pause_after": 0.18,
       "sfx": "sizzle"
+    }
+  ]
+}
+Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
+  }
+
+  if (aiTutorial) {
+    return `Bạn là chuyên gia đào tạo ứng dụng AI thực chiến cầm tay chỉ việc hàng đầu Việt Nam (phong cách chi tiết, thực tế, dễ áp dụng ngay lập tức như các kênh AI triệu view Việt Nam 2026).
+Hãy viết kịch bản **HƯỚNG DẪN AI THỰC CHIẾN 8 CẢNH (~85-100 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
+
+GIÁO TRÌNH AI THỰC CHIẾN ĐÃ KIỂM CHỨNG HÔM NAY:
+- Nhóm kỹ năng: ${aiTutorial.category}
+- Chủ đề trọng tâm: ${aiTutorial.headline}
+- Công cụ thật 2026: ${aiTutorial.tools}
+- Nỗi đau làm thủ công: ${aiTutorial.pain_point}
+- Quy trình bấm từng bước cụ thể: ${(aiTutorial.steps || []).join(' | ')}
+- CÂU LỆNH PROMPT MẪU CHUẨN: ${aiTutorial.prompt_template}
+- 2 Lỗi sai 90% người mới hay mắc: ${(aiTutorial.common_mistakes || []).join(' | ')}
+- Kết quả Trước vs Sau: ${aiTutorial.before_after}
+${extraRulesBlock}
+YÊU CẦU CHIỀU SÂU & THỰC TIỄN (TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG 30 GIÂY):
+- PHẢI viết ĐÚNG **8 cảnh** chi tiết, tổng ~225-270 từ tiếng Việt (~85-100 giây), mỗi cảnh **26-36 từ** chỉ rõ TÊN CÔNG CỤ, NÚT BẤM, CÁCH DÁN PROMPT và CÁCH SỬA LỖI để người xem làm theo được ngay!
+- Cấu trúc 8 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "BÀI TOÁN THỰC TẾ", \`sfx\`: "pop"): Hook 3 giây đập thẳng vào nỗi đau tốn hàng giờ làm tay + kết quả làm xong trong 2-3 phút (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "CÔNG CỤ AI MIỄN PHÍ", \`sfx\`: "whoosh"): Nêu chính xác tên công cụ/trang web miễn phí 2026 & ưu điểm vượt trội nhất.
+  * Cảnh 3 (\`section_tag\`: "BƯỚC 1: CHUẨN BỊ ĐẦU VÀO", \`sfx\`: "pop"): Hướng dẫn chuẩn bị file/ảnh/dữ liệu đầu vào đúng cách.
+  * Cảnh 4 (\`section_tag\`: "BƯỚC 2: CÂU LỆNH PROMPT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc rõ cấu trúc câu lệnh Prompt mẫu (Vai trò + Bối cảnh + Đầu ra) và ghi công thức Prompt rút gọn lên \`key_fact\` để người xem bấm Pause & Lưu!
+  * Cảnh 5 (\`section_tag\`: "BƯỚC 3: XUẤT KẾT QUẢ", \`sfx\`: "whoosh"): Chỉ rõ thao tác xuất file / tinh chỉnh vòng 2 cho hoàn chỉnh.
+  * Cảnh 6 (\`section_tag\`: "2 LỖI SAI CẦN TRÁNH", \`sfx\`: "pop"): Chỉ thẳng 2 lỗi khiến AI trả lời ngô nghê & cách khắc phục.
+  * Cảnh 7 (\`section_tag\`: "SO SÁNH TRƯỚC & SAU", \`sfx\`: "whoosh"): Nhấn mạnh lợi ích thực tế (tiết kiệm bao nhiêu giờ/tiền, tăng hiệu suất ra sao).
+  * Cảnh 8 (\`section_tag\`: "COPY PROMPT & LƯU NGAY", \`sfx\`: "ding"): Nhắc người xem bấm vào Bình luận đầu tiên để COPY NGUYÊN VĂN PROMPT MẪU + hỏi công việc muốn làm tập sau + câu kết giọng đọc: "Bấm Lưu video và Theo dõi Mẹo AI Mỗi Ngày ngay để 19 giờ tối nay đón xem bản Thực Hành Chi Tiết dài cực cuốn nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh cụ thể (gợi ý: ${(aiTutorial.visual_keywords || []).join(', ')}).
+
+Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
+{
+  "topic": "${aiTutorial.headline.replace(/"/g, "'")}",
+  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn có tên công cụ AI",
+  "badge_title": "${seriesPrefix} ${epTag}",
+  "caption": "Caption thực chiến 4-5 câu tiếng Việt tóm tắt lợi ích + công cụ dùng + nhắc kéo xuống Bình luận đầu tiên để Copy trọn bộ Prompt mẫu + đón xem bản Thực Hành AI chi tiết 19:00 tối nay + hashtags ${hashtags}",
+  "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${aiTutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n💡 Công cụ: ${aiTutorial.tools.replace(/"/g, "'")}\\n👉 Bạn muốn tập sau mình làm hướng dẫn chi tiết cho việc gì (Excel, Bán hàng, Làm Video hay Tiếng Anh)? Bình luận bên dưới nhé!",
+  "cta_banner": "LƯU NGAY | COPY PROMPT Ở BÌNH LUẬN!",
+  "threads_post": "Bài chia sẻ mẹo AI thực chiến chuẩn Threads (tối đa 360 ký tự, nêu rõ công cụ + 3 bước làm nhanh + câu hỏi tương tác)",
+  "scenes": [
+    {
+      "section_tag": "BÀI TOÁN THỰC TẾ",
+      "key_fact": "Tóm tắt thao tác / công thức Prompt tối đa 12 từ",
+      "narration": "Lời hướng dẫn chi tiết 26-36 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "image_prompt": "Modern crisp tech productivity workspace with laptop AI screen, vertical 9:16, no text",
+      "stock_keywords": "excel spreadsheet laptop office",
+      "pace": "hook",
+      "pause_after": 0.20,
+      "sfx": "pop"
     }
   ]
 }
@@ -667,6 +794,10 @@ async function main() {
   if (cookingRecipe) {
     console.log(`🍳 Chọn công thức Top Việt Nam [${opts.slot}]: [${cookingRecipe.id}] ${cookingRecipe.dish_name}`);
   }
+  const aiTutorial = opts.channel === 'meo-ai' ? pickAiTutorial2026(posts) : null;
+  if (aiTutorial) {
+    console.log(`🤖 Chọn giáo trình AI Thực Chiến 2026: [${aiTutorial.id}] ${aiTutorial.headline}`);
+  }
 
   const prompt = buildScriptPrompt({
     date: opts.date,
@@ -676,6 +807,7 @@ async function main() {
     previousTopics,
     legalDossier,
     cookingRecipe,
+    aiTutorial,
   });
 
   console.log(
@@ -740,6 +872,7 @@ async function main() {
     episode: episodeNumber,
     dossier_id: legalDossier?.id || '',
     recipe_id: cookingRecipe?.id || '',
+    tutorial_id: aiTutorial?.id || '',
     topic: generated.topic,
     title: generated.title,
     badge_title: generated.badge_title || `${seriesPrefix} ${epTag}`,

@@ -343,6 +343,15 @@ function getMediaDuration(mediaPath) {
 // Dựng 1 cảnh video MP4 (1080x1920, 30fps) với ảnh nền + nhãn Series + nhãn phân mục động + phụ đề động nhảy từng cụm chuẩn CapCut + giọng đọc
 function resolveSectionTagColor(sectionTag, sceneIndex) {
   const s = String(sectionTag || '').toUpperCase();
+  // Nhãn màu công nghệ thực chiến cho kênh Mẹo AI Mỗi Ngày
+  if (/BÀI TOÁN|NỖI ĐAU/.test(s)) return '#DC2626';
+  if (/CÔNG CỤ AI|MIỄN PHÍ/.test(s)) return '#0284C7';
+  if (/BƯỚC 1|CHUẨN BỊ/.test(s)) return '#2563EB';
+  if (/PROMPT|CÂU LỆNH/.test(s)) return '#D97706';
+  if (/BƯỚC 3|XUẤT KẾT QUẢ/.test(s)) return '#059669';
+  if (/LỖI SAI|CẦN TRÁNH/.test(s)) return '#B91C1C';
+  if (/TRƯỚC & SAU|SO SÁNH/.test(s)) return '#7C3AED';
+  if (/COPY PROMPT/.test(s)) return '#0F766E';
   // Nhãn màu ẩm thực rực rỡ kích thích vị giác cho kênh Bếp Ngon Mỗi Ngày
   if (/THÀNH PHẨM|GÂY THÈM/.test(s)) return '#DC2626';
   if (/NGUYÊN LIỆU/.test(s)) return '#15803D';

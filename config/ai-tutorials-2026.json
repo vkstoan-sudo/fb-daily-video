@@ -1,0 +1,310 @@
+{
+  "_huong_dan": "Kho 24 bài hướng dẫn AI thực chiến 2026 (Văn phòng Excel/Slide/Báo cáo, Kinh doanh & Bán hàng Online, Làm Nội dung/Video/Thiết kế, Tự động hóa & Học tập) với tên công cụ thật 100%, từng bước thao tác cụ thể và câu lệnh Prompt mẫu copy dán chạy ngay!",
+  "updated_at": "2026-12-28",
+  "tutorials": [
+    {
+      "id": "ai-excel-xlookup-vba-chatgpt-gemini",
+      "category": "Văn phòng & Excel Thực Chiến",
+      "headline": "Dùng ChatGPT / Gemini viết công thức Excel phức tạp & tự động hóa báo cáo bằng VBA trong 2 phút",
+      "tools": "ChatGPT (chatgpt.com) hoặc Google Gemini (gemini.google.com) — Miễn phí",
+      "pain_point": "Mất cả buổi chiều dò lỗi #N/A, #REF khi ghép bảng XLOOKUP, SUMIFS hoặc lọc doanh số hàng nghìn dòng Excel bằng tay",
+      "steps": [
+        "Bước 1: Chụp màn hình bảng Excel (che số liệu mật, chỉ giữ dòng tiêu đề cột A, B, C...) hoặc gõ rõ tên từng cột và dòng bắt đầu",
+        "Bước 2: Tải ảnh lên ChatGPT/Gemini và dán câu lệnh Prompt mẫu yêu cầu xuất ĐÚNG công thức tương thích Excel bản đang dùng + giải thích từng tham số",
+        "Bước 3: Nếu cần làm lặp đi lặp lại mỗi tuần, gõ thêm 'Viết giúp tôi đoạn code VBA chạy 1 nút bấm' -> mở Excel nhấn Alt + F11 -> Insert Module -> dán code bấm F5 chạy ngay"
+      ],
+      "prompt_template": "Đóng vai chuyên gia Excel & VBA 15 năm kinh nghiệm. Bảng dữ liệu sheet 'BanHang' của tôi có cột A: Mã đơn, cột B: Nhân viên, cột C: Phòng ban, cột D: Doanh thu (từ dòng 2 đến 5000). Hãy viết: (1) Công thức SUMIFS/XLOOKUP tính tổng doanh thu từng phòng ban không bị lỗi #N/A; (2) Giải thích ngắn từng tham số; (3) Đoạn code VBA tự động tô màu các dòng dưới KPI và xuất bảng tổng hợp sang sheet mới chỉ bằng 1 click.",
+      "common_mistakes": [
+        "Không ghi rõ tọa độ cột/dòng (ví dụ A2:D5000) nên AI tự đoán sai ô phải sửa lại rất mất công",
+        "Không nói rõ dấu phân cách Excel trên máy mình là dấu phẩy (,) hay dấu chấm phẩy (;) khiến dán công thức bị báo lỗi"
+      ],
+      "before_after": "Thủ công lọc & dò lỗi mất 2-3 tiếng mỗi thứ Sáu -> Áp dụng quy trình này xong sạch trong 2 phút, chuẩn xác 100%",
+      "visual_keywords": ["excel spreadsheet laptop office", "typing computer data chart", "business analytics screen", "office worker smiling laptop"]
+    },
+    {
+      "id": "ai-notebooklm-doc-tai-lieu-khung-swot",
+      "category": "Nghiên cứu & Xử lý Tài liệu",
+      "headline": "Dùng Google NotebookLM đọc 200 trang PDF, hợp đồng & biến thành Podcast tiếng Việt nghe trong 5 phút",
+      "tools": "Google NotebookLM (notebooklm.google.com) — Miễn phí 100% chỉ cần Gmail",
+      "pain_point": "Sếp giao đọc chồng báo cáo PDF 150 trang, hợp đồng dày cộp hoặc tài liệu học tập tiếng Anh nhưng không có thời gian đọc hết mà sợ dùng ChatGPT thường bị AI bịa số liệu",
+      "steps": [
+        "Bước 1: Truy cập notebooklm.google.com bằng tài khoản Gmail -> bấm 'Tạo sổ tay mới' (Create New)",
+        "Bước 2: Tải lên tối đa 50 nguồn cùng lúc (file PDF, Google Docs, Slide, link báo, thậm chí link video YouTube dài 2 tiếng!)",
+        "Bước 3: Dán Prompt yêu cầu tóm tắt bảng ý chính có trích dẫn số trang gốc (bấm vào số trích dẫn là nhảy thẳng tới đoạn văn bản thật, 0% bịa đặt!), rồi bấm 'Tổng quan bằng âm thanh' để nghe dạng Podcast 2 MC thảo luận"
+      ],
+      "prompt_template": "Chỉ dựa 100% trên các tài liệu tôi vừa tải lên (tuyệt đối không suy diễn ngoài tài liệu): (1) Tóm tắt 5 điểm cốt lõi nhất theo dạng bảng dễ đọc; (2) Chỉ ra 3 rủi ro hoặc điểm bất lợi tiềm ẩn cần đặc biệt lưu ý kèm trích dẫn chính xác đoạn gốc; (3) Lập danh sách 5 câu hỏi quan trọng nhất tôi cần hỏi lại đối tác/cấp trên trong cuộc họp sắp tới.",
+      "common_mistakes": [
+        "Gộp quá nhiều tài liệu không liên quan vào chung 1 sổ tay làm câu trả lời bị loãng — hãy tạo mỗi dự án 1 sổ tay riêng",
+        "Chỉ bấm tóm tắt chung chung thay vì hỏi cụ thể theo mục tiêu công việc (tìm rủi ro, lập bảng so sánh, rút hành động)"
+      ],
+      "before_after": "Đọc và ghi chú 200 trang tài liệu mất 1-2 ngày -> NotebookLM bóc sạch ý chính có trích dẫn trang gốc trong 4 phút",
+      "visual_keywords": ["reading documents laptop coffee", "digital library tablet study", "headphones listening podcast desk", "research notes computer"]
+    },
+    {
+      "id": "ai-gamma-lam-slide-thuyet-trinh-3-phut",
+      "category": "Văn phòng & Thuyết trình",
+      "headline": "Cách làm bộ Slide PowerPoint 15 trang đẹp như Designer bằng Gamma AI chỉ trong 3 phút",
+      "tools": "Gamma AI (gamma.app) + ChatGPT/Gemini lên dàn ý — Có gói miễn phí 400 credit",
+      "pain_point": "Sắp tới giờ họp/báo cáo mà ngồi căn lề, chọn màu, tìm ảnh trên PowerPoint suốt 4 tiếng nhìn slide vẫn toàn chữ dày đặc xấu xí",
+      "steps": [
+        "Bước 1: Dùng ChatGPT/Gemini lên khung nội dung 10-12 slide súc tích (mỗi slide tối đa 3 gạch đầu dòng + 1 số liệu nổi bật)",
+        "Bước 2: Vào gamma.app -> chọn 'Tạo mới bằng AI' -> chọn 'Dán văn bản' -> dán dàn ý đã chuẩn bị, chọn ngôn ngữ Tiếng Việt và chọn số thẻ (Cards)",
+        "Bước 3: Chọn tông màu thương hiệu (Theme) -> bấm Generate -> sau 45 giây có ngay bộ Slide đủ biểu đồ, bố cục 2 cột, ảnh minh họa -> bấm 'Xuất sang PowerPoint (.pptx)' để chỉnh nhẹ lại nếu cần"
+      ],
+      "prompt_template": "Đóng vai Giám đốc Chiến lược trình bày trước Ban lãnh đạo. Hãy chuyển bài báo cáo sau thành dàn ý Slide PowerPoint gồm đúng 10 trang (tiếng Việt): Mỗi trang ghi rõ [Tiêu đề ngắn dưới 8 từ] + [Tối đa 3 ý cốt lõi dưới 15 từ/ý] + [1 con số/biểu đồ đề xuất minh họa] + [Ghi chú lời thuyết trình 2 câu cho người nói]. Giữ phong cách tối giản, súc tích, không viết đoạn văn dài lên slide.",
+      "common_mistakes": [
+        "Đổ nguyên văn bản dài 2.000 chữ vào Gamma mà không tách dàn ý trước khiến slide bị nhồi chữ chật cứng",
+        "Quên rà lại font tiếng Việt khi xuất sang PowerPoint (.pptx) — nên dùng font Be Vietnam Pro, Montserrat hoặc Arial để không nhảy chữ"
+      ],
+      "before_after": "Tự thiết kế 15 slide mất 4-5 tiếng thức khuya -> Ra trọn bộ Slide chuyên nghiệp xuất .pptx chỉ trong 3 phút",
+      "visual_keywords": ["presentation slides laptop meeting", "business pitch screen office", "modern design workspace computer", "team presentation conference room"]
+    },
+    {
+      "id": "ai-prompt-4-buoc-chuan-chuyen-gia",
+      "category": "Kỹ năng Nền tảng AI 2026",
+      "headline": "Công thức viết Prompt 4 lớp (R-C-T-F) biến ChatGPT & Gemini từ 'trả lời nhạt toẹt' thành trợ lý 100 triệu/tháng",
+      "tools": "Áp dụng cho mọi AI: ChatGPT, Gemini, Claude, DeepSeek",
+      "pain_point": "Hỏi AI kiểu 1 câu cộc lốc ('Viết bài bán hàng giúp tôi') nên AI trả lời sáo rỗng, văn mẫu, đọc phát biết ngay do máy viết",
+      "steps": [
+        "Bước 1 — R (Role / Vai trò): Gán cho AI 1 chức danh cụ thể thay vì để trống (ví dụ: 'Đóng vai chuyên gia Content chuyển đổi ngành mẹ & bé tại Việt Nam')",
+        "Bước 2 — C (Context / Bối cảnh): Nêu rõ khách hàng là ai, giá sản phẩm, điểm khác biệt và giọng văn mong muốn (gần gũi, không sáo rỗng)",
+        "Bước 3 — T (Task / Nhiệm vụ) & F (Format / Định dạng): Yêu cầu rõ cấu trúc đầu ra (bảng, gạch đầu dòng, giới hạn từ, cấm dùng từ sáo rỗng) + thêm câu 'Trước khi viết, hãy hỏi tôi 3 câu để làm rõ yêu cầu!'"
+      ],
+      "prompt_template": "[VAI TRÒ]: Đóng vai chuyên gia Marketing thực chiến 10 năm tại Việt Nam.\n[BỐI CẢNH]: Tôi đang bán [tên sản phẩm/dịch vụ], giá [mức giá], khách hàng mục tiêu là [độ tuổi/nỗi đau].\n[NHIỆM VỤ]: Viết 1 bài đăng Facebook thu hút khách nhắn tin hỏi mua mà không bị cảm giác quảng cáo thô.\n[ĐỊNH DẠNG]: Mở đầu 2 dòng chạm đúng nỗi đau, 3 lợi ích thực tế kèm bằng chứng, 1 lời kêu gọi hành động tự nhiên. CẤM dùng từ sáo rỗng như 'đột phá', 'hoàn hảo', 'chần chừ gì nữa'. Trước khi viết, hãy hỏi tôi 3 câu ngắn để bài viết sát thực tế nhất!",
+      "common_mistakes": [
+        "Viết yêu cầu quá chung chung và chấp nhận ngay câu trả lời đầu tiên mà không yêu cầu AI tinh chỉnh vòng 2",
+        "Quên cấm AI dùng các cụm từ văn mẫu dịch từ tiếng Anh ('Trong thế giới ngày nay...', 'Hãy cùng khám phá...')"
+      ],
+      "before_after": "Câu trả lời chung chung phải ngồi viết lại từ đầu -> Ra thẳng bản nháp đạt 90% chất lượng chuyên gia chỉ sau 2 lượt chat",
+      "visual_keywords": ["typing keyboard artificial intelligence", "person writing laptop office", "brainstorming workflow screen", "digital productivity workspace"]
+    },
+    {
+      "id": "ai-ban-hang-anh-san-pham-studio-0-dong",
+      "category": "Kinh doanh & Bán hàng Online",
+      "headline": "Chụp ảnh sản phẩm bằng điện thoại thường rồi dùng AI tách nền ghép Studio 5 sao bán Shopee/Facebook (0 đồng)",
+      "tools": "Canva Magic Studio (canva.com) + Photoroom AI (photoroom.com) + Gemini",
+      "pain_point": "Chủ shop nhỏ chụp sản phẩm trên nền gạch/bàn lộn xộn nhìn kém sang, khách lướt qua không buồn bấm vào xem, thuê studio chụp thì tốn 3-5 triệu/bộ",
+      "steps": [
+        "Bước 1: Đặt sản phẩm cạnh cửa sổ đủ ánh sáng tự nhiên, chụp thẳng góc rõ nét nhãn mác bằng điện thoại bình thường",
+        "Bước 2: Mở Photoroom hoặc Canva -> tải ảnh lên -> bấm 'Xóa nền' (1 giây) -> chọn 'Nền AI' (AI Backgrounds) và mô tả bối cảnh chuẩn ngành (bàn gỗ ấm, nền đá cẩm thạch tối giản có ánh nắng xiên, giọt nước tươi mát)",
+        "Bước 3: Bật đổ bóng tự nhiên (AI Shadow) cho sản phẩm 'ăn khớp' mặt bàn thật 100%, xuất ảnh vuông 1080x1080 gắn khung ưu đãi Shopee/TikTok Shop"
+      ],
+      "prompt_template": "Hãy viết giúp tôi 5 câu mô tả bối cảnh chụp ảnh sản phẩm bằng tiếng Anh (để dán vào Photoroom / Canva AI Background) cho sản phẩm [tên sản phẩm, ví dụ: lọ mật ong rừng / đôi giày thể thao]. Yêu cầu: ánh sáng studio tự nhiên sang trọng, nền sạch tối giản làm nổi bật sản phẩm ở trung tâm, độ sâu trường ảnh xóa phông nhẹ, giữ nguyên 100% sản phẩm gốc không biến dạng chữ trên bao bì.",
+      "common_mistakes": [
+        "Để AI ghép nền quá rối mắt nhiều chi tiết thừa làm chìm mất sản phẩm chính",
+        "Không kiểm tra lại phần chữ trên nhãn sản phẩm sau khi chỉnh AI (chỉ thay nền, KHÔNG cho AI vẽ lại vật thể chính!)"
+      ],
+      "before_after": "Thuê chụp ảnh studio tốn 3-5 triệu chờ 5 ngày -> Tự tạo bộ 10 ảnh sản phẩm lung linh như hãng lớn trong 15 phút với 0 đồng",
+      "visual_keywords": ["smartphone product photography", "ecommerce online shop laptop", "studio lighting camera desk", "graphic design screen editing"]
+    },
+    {
+      "id": "ai-napkin-bien-van-ban-thanh-so-do-infographic",
+      "category": "Thiết kế & Đào tạo",
+      "headline": "Biến đoạn chữ dài ngoằng thành Sơ đồ tư duy & Infographic đẹp mê ly trong 30 giây bằng Napkin AI",
+      "tools": "Napkin AI (napkin.ai) — Miễn phí tạo & xuất ảnh PNG/SVG/PDF sắc nét",
+      "pain_point": "Viết báo cáo, bài giảng, bài Facebook hay giáo trình toàn chữ chi chít khiến người đọc/sếp ngán ngẩm lướt qua ngay, tự vẽ sơ đồ trên Canva lại mất cả tiếng",
+      "steps": [
+        "Bước 1: Vào napkin.ai đăng nhập bằng Google -> bấm 'New Napkin' -> chọn 'Blank Napkin'",
+        "Bước 2: Dán đoạn nội dung tiếng Việt (quy trình 4 bước, so sánh ưu nhược điểm, sơ đồ lộ trình...) vào trang trắng",
+        "Bước 3: Bôi đen đoạn văn bản -> bấm vào biểu tượng tia sét xanh bên trái -> Napkin AI tự động đề xuất hơn 15 mẫu sơ đồ, phễu, biểu đồ mũi tên cực đẹp -> chọn màu thương hiệu và bấm Export PNG nền trong suốt dán thẳng vào Word/PowerPoint/Facebook!"
+      ],
+      "prompt_template": "Hãy rút gọn nội dung sau thành một quy trình gồm đúng 4 đến 5 bước nối tiếp nhau (mỗi bước gồm: [Tên bước tối đa 5 từ] + [Mô tả ngắn tối đa 14 từ]) để tôi dán trực tiếp vào Napkin AI tạo sơ đồ Infographic trực quan, rõ ràng và dễ nhớ cho người đọc.",
+      "common_mistakes": [
+        "Dán đoạn văn 500 chữ liền tù tì không xuống dòng khiến sơ đồ bị chi chít chữ khó đọc trên điện thoại",
+        "Quên chỉnh font hỗ trợ tiếng Việt trong phần Style của Napkin trước khi xuất ảnh"
+      ],
+      "before_after": "Ngồi vẽ từng khung mũi tên PowerPoint mất 1 tiếng -> Biến văn bản thành Infographic chuyên nghiệp trong 30 giây",
+      "visual_keywords": ["infographic chart screen laptop", "mind map diagram office", "designer working computer", "modern digital workspace"]
+    },
+    {
+      "id": "ai-hoc-tieng-anh-giao-tiep-mien-phi-gemini-live",
+      "category": "Học tập & Phát triển Bản thân",
+      "headline": "Biến điện thoại thành Gia sư Tiếng Anh bản xứ luyện nói 1-1 miễn phí 24/7 bằng Gemini Live / ChatGPT Voice",
+      "tools": "Google Gemini Live (app Gemini) & ChatGPT Voice Mode — Miễn phí trên điện thoại",
+      "pain_point": "Học tiếng Anh 10 năm vẫn 'câm điếc' khi gặp Tây vì ngại nói sai trước mặt người khác, còn thuê gia sư bản xứ thì tốn 300-500 nghìn/giờ",
+      "steps": [
+        "Bước 1: Mở app Gemini hoặc ChatGPT trên điện thoại, dán sẵn Prompt thiết lập kịch bản đóng vai trước (nhân viên phỏng vấn, lễ tân khách sạn, đối tác nước ngoài...)",
+        "Bước 2: Bấm biểu tượng sóng âm thanh (Live / Voice) -> bắt đầu nói chuyện tự nhiên như gọi điện thoại thật, có thể ngắt lời AI bất cứ lúc nào",
+        "Bước 3: Yêu cầu AI sau mỗi câu nói của bạn hãy: (1) Sửa nhẹ lỗi phát âm/ngữ pháp bằng tiếng Việt ngắn gọn; (2) Gợi ý 1 cách diễn đạt tự nhiên kiểu người bản xứ rồi mới hỏi tiếp câu sau!"
+      ],
+      "prompt_template": "Hãy đóng vai một người bạn bản xứ thân thiện đang trò chuyện với tôi bằng tiếng Anh ở trình độ giao tiếp cơ bản (A2-B1) về chủ đề [đi làm văn phòng / du lịch sân bay / phỏng vấn xin việc]. Quy tắc cực kỳ quan trọng: Mỗi lượt nói bạn chỉ nói 2-3 câu ngắn, chậm rãi rồi đặt 1 câu hỏi mở để tôi trả lời. Sau khi tôi trả lời, hãy nhẹ nhàng sửa 1 lỗi sai lớn nhất (giải thích ngắn bằng tiếng Việt) và gợi ý 1 câu tự nhiên hơn rồi tiếp tục cuộc hội thoại!",
+      "common_mistakes": [
+        "Bật Voice lên nói chuyện vu vơ mà không giao vai trò & trình độ cụ thể khiến AI nói quá nhanh và quá dài gây nản",
+        "Ngại nói câu ngắn — hãy đặt mục tiêu mỗi tối nói đúng 10 phút trước khi ngủ trong 30 ngày liên tục"
+      ],
+      "before_after": "Đóng học phí giao tiếp 10-15 triệu vẫn ngại mở miệng -> Luyện phản xạ nói 1-1 không áp lực mỗi ngày 15 phút với 0 đồng",
+      "visual_keywords": ["person headphones speaking phone", "learning english laptop coffee", "smartphone voice assistant", "student studying desk"]
+    },
+    {
+      "id": "ai-viet-kich-ban-video-ngan-trieu-view",
+      "category": "Sáng tạo Nội dung & Kiếm tiền",
+      "headline": "Quy trình 3 bước dùng AI viết kịch bản TikTok / Facebook Reels giữ chân người xem 3 giây đầu cực đỉnh",
+      "tools": "ChatGPT / Claude / Gemini + CapCut AI",
+      "pain_point": "Quay video rất có tâm nhưng đăng lên chỉ lẹt đẹt 200 view vì 3 giây đầu chào hỏi dài dòng, người xem vuốt qua ngay lập tức",
+      "steps": [
+        "Bước 1: Xác định đúng 1 nỗi đau nhức nhối của người xem trong ngách của bạn (không tham nhồi 5 chủ đề vào 1 video 60 giây!)",
+        "Bước 2: Dán Prompt mô hình Hook - Open Loop - 3 Giá Trị - CTA để AI sinh 5 phương án mở đầu 3 giây gây tò mò khác nhau rồi chọn câu sắc nhất",
+        "Bước 3: Yêu cầu AI tách thành bảng 3 cột [Giây] - [Lời đọc ngắn dễ nói] - [Gợi ý cảnh quay/Chữ trên màn hình] để cầm đọc quay thẳng trong 10 phút"
+      ],
+      "prompt_template": "Đóng vai đạo diễn video ngắn TikTok/Reels triệu view tại Việt Nam. Chủ đề video: [nhập chủ đề của bạn]. Khán giả: [người xem mục tiêu]. Hãy viết kịch bản dài 60 giây theo bảng 3 cột (Thời lượng | Lời đọc tự nhiên kiểu nói chuyện | Cảnh quay & Chữ nổi màn hình): (1) Cho trước 5 câu Hook 3 giây đầu đánh thẳng nỗi đau (CẤM chào 'Xin chào các bạn'); (2) Giữa video chia 3 ý sắc bén có ví dụ thực tế; (3) Cuối video đặt 1 câu hỏi chọn 1 hoặc 2 kéo bình luận + lý do bấm Lưu & Follow.",
+      "common_mistakes": [
+        "Để nguyên văn viết dài lê thê của AI lên đọc khiến nhịp video chậm rề — hãy yêu cầu mỗi câu nói dưới 15 từ, ngắt nhịp dứt khoát",
+        "Quên chèn câu hỏi tương tác 1 vs 2 ở cuối video để thuật toán đẩy phân phối thêm lượt xem"
+      ],
+      "before_after": "Bí ý tưởng cả tuần quay 1 clip 200 view -> Lên bộ 10 kịch bản giữ chân người xem cực chặt trong 15 phút",
+      "visual_keywords": ["smartphone tripod filming video", "content creator studio desk", "video editing timeline laptop", "social media growth screen"]
+    },
+    {
+      "id": "ai-tom-tat-cuoc-hop-bien-ban-tu-dong",
+      "category": "Văn phòng & Quản lý",
+      "headline": "Họp 2 tiếng không cần ghi chép tay: Cách dùng AI tự gỡ băng ghi âm & xuất Biên bản giao việc chi tiết trong 1 phút",
+      "tools": "Google AI Studio (aistudio.google.com) hoặc NotebookLM (hỗ trợ trực tiếp file ghi âm MP3/M4A tiếng Việt!)",
+      "pain_point": "Vừa nghe sếp họp vừa cắm cúi gõ biên bản nên sót hết ý quan trọng, họp xong lại mất thêm 1 tiếng nghe lại ghi âm tổng hợp đầu việc",
+      "steps": [
+        "Bước 1: Ghi âm cuộc họp bằng ứng dụng Ghi âm có sẵn trên điện thoại (lưu dạng .m4a hoặc .mp3)",
+        "Bước 2: Mở aistudio.google.com (hoặc notebooklm.google.com) -> bấm dấu '+' tải trực tiếp file ghi âm lên (Gemini đọc hiểu âm thanh tiếng Việt chuẩn cực cao!)",
+        "Bước 3: Dán Prompt mẫu yêu cầu xuất Biên bản họp chuẩn công ty gồm: Tóm tắt quyết định chính + Bảng giao việc [Ai làm - Làm gì - Hạn chót] + Email gửi toàn team!"
+      ],
+      "prompt_template": "Hãy nghe kỹ toàn bộ file ghi âm cuộc họp tiếng Việt này và xuất Biên bản họp chuyên nghiệp gồm đúng 4 mục: (1) Mục tiêu & Tóm tắt 5 quyết định đã thống nhất; (2) Bảng phân công hành động (Cột: Đầu việc | Người phụ trách | Thời hạn hoàn thành | Lưu ý); (3) Các vấn đề còn bỏ ngỏ cần chốt tiếp; (4) Viết sẵn 1 email ngắn gọn lịch sự để tôi gửi biên bản này cho toàn bộ thành viên tham dự.",
+      "common_mistakes": [
+        "Đặt điện thoại quá xa hoặc cạnh quạt gió lớn làm âm thanh bị rè — đặt gần giữa bàn họp sẽ nhận giọng chuẩn 98%",
+        "Gửi thẳng biên bản mà không đọc lướt lại tên riêng nhân viên và con số ngân sách (chỉ mất 1 phút kiểm tra lại)"
+      ],
+      "before_after": "Nghe lại ghi âm gõ biên bản mất 60-90 phút -> Xuất trọn bộ bảng giao việc + email gửi sếp chỉ trong 60 giây",
+      "visual_keywords": ["business meeting conference table", "voice recorder smartphone meeting", "office notes laptop checklist", "corporate team discussion"]
+    },
+    {
+      "id": "ai-perplexity-tra-cuu-nghien-cuu-co-nguon",
+      "category": "Nghiên cứu & Thị trường",
+      "headline": "Đừng tìm Google thủ công nữa! Dùng Perplexity AI tổng hợp báo cáo thị trường có link nguồn kiểm chứng trong 20 giây",
+      "tools": "Perplexity AI (perplexity.ai) — Miễn phí mỗi ngày, hỗ trợ tiếng Việt xuất sắc",
+      "pain_point": "Tìm số liệu thị trường trên Google phải mở 15 tab báo đầy quảng cáo rác, còn hỏi ChatGPT bản cũ thì dễ bị lỗi thời hoặc bịa số liệu",
+      "steps": [
+        "Bước 1: Vào perplexity.ai (không cần cài phần mềm, dùng ngay trên web hoặc app điện thoại)",
+        "Bước 2: Đặt câu hỏi cụ thể kèm mốc thời gian ('năm 2025-2026 tại Việt Nam') để Perplexity quét trực tiếp các trang báo, báo cáo mới nhất",
+        "Bước 3: Bấm trực tiếp vào các số trích dẫn [1] [2] [3] để mở nguồn gốc xác thực, sau đó bấm câu hỏi nối tiếp để xuất thành bảng so sánh đối thủ / xu hướng"
+      ],
+      "prompt_template": "Hãy nghiên cứu dữ liệu mới nhất năm 2025-2026 tại thị trường Việt Nam về ngành [tên ngành hàng của bạn]. Trình bày thành 3 phần có trích dẫn nguồn rõ ràng: (1) Quy mô & 3 xu hướng tăng trưởng nổi bật nhất; (2) Top 3 đối thủ dẫn đầu và điểm mạnh/yếu của họ theo đánh giá khách hàng; (3) 3 cơ hội ngách phù hợp cho người mới vốn nhỏ dưới 50 triệu.",
+      "common_mistakes": [
+        "Hỏi quá ngắn không ghi chữ 'tại Việt Nam năm 2026' khiến AI lấy nhầm số liệu thị trường Mỹ hoặc số liệu cũ năm 2021",
+        "Không bấm vào link nguồn trích dẫn để kiểm tra lại các con số quan trọng trước khi đưa vào slide báo cáo"
+      ],
+      "before_after": "Mở 20 tab Google lọc tin mất 2 tiếng -> Có ngay báo cáo tổng hợp kèm link nguồn kiểm chứng trong 20 giây",
+      "visual_keywords": ["search research analytics laptop", "market trends data screen", "coffee notebook business strategy", "person analyzing charts computer"]
+    },
+    {
+      "id": "ai-viet-email-cham-soc-khach-hang-chot-don",
+      "category": "Kinh doanh & Bán hàng Online",
+      "headline": "Xây bộ kịch bản tin nhắn Chăm sóc & Chốt đơn khách hàng bằng AI giúp tăng gấp đôi tỷ lệ phản hồi",
+      "tools": "ChatGPT / Claude / Gemini — Miễn phí",
+      "pain_point": "Khách hỏi giá xong 'đã xem' không trả lời, chủ shop nhắn lại kiểu 'Chị ơi mua đi ạ' vừa vô duyên vừa mất khách mãi mãi",
+      "steps": [
+        "Bước 1: Liệt kê 5 lý do phổ biến nhất khiến khách hàng của bạn hay im lặng hoặc chê đắt (so giá sàn, sợ không hợp, ngại phí ship, muốn suy nghĩ thêm...)",
+        "Bước 2: Dán Prompt mẫu yêu cầu AI viết bộ kịch bản trả lời mềm mại theo tâm lý khách Việt (đồng cảm -> nêu giá trị vượt trội -> câu hỏi mở nhẹ nhàng)",
+        "Bước 3: Lưu sẵn vào mục 'Tin nhắn nhanh' (Quick Replies) trên Zalo / Fanpage / Shopee Chat để nhân viên bấm gửi trong 3 giây!"
+      ],
+      "prompt_template": "Đóng vai chuyên gia bán hàng tư vấn tận tâm tại Việt Nam. Sản phẩm của tôi là [tên sản phẩm + mức giá]. Khách hàng vừa hỏi giá xong rồi im lặng / chê đắt hơn chỗ khác. Hãy viết giúp tôi 4 mẫu tin nhắn chăm sóc lại cực kỳ tự nhiên, ấm áp, tuyệt đối không chèo kéo (mỗi mẫu dưới 45 từ): (1) Nhắn hỏi thăm sau 2 tiếng; (2) Xử lý khi khách chê giá cao bằng điểm khác biệt bảo hành/chất lượng; (3) Nhắn tặng ưu đãi nhỏ sau 24 tiếng; (4) Câu hỏi chốt nhẹ giữ thiện cảm nếu khách chưa mua.",
+      "common_mistakes": [
+        "Viết tin nhắn chăm sóc dài cả trang giấy như bài văn khiến khách ngại đọc — tin nhắn Zalo/Messenger chuẩn chỉ nên 2-3 câu ngắn",
+        "Dùng giọng văn công nghiệp cứng nhắc thiếu tên gọi thân mật (anh/chị/bạn) và thiếu câu hỏi mở dễ trả lời"
+      ],
+      "before_after": "Mất trắng 70% khách hỏi giá xong im lặng -> Kéo lại đơn đều đặn mỗi ngày nhờ bộ tin nhắn nhanh có sẵn chỉ 3 giây/khách",
+      "visual_keywords": ["smartphone messaging customer service", "online store packaging desk", "sales team laptop chat", "small business owner phone"]
+    },
+    {
+      "id": "ai-canva-tao-hang-loat-50-anh-bai-dang",
+      "category": "Thiết kế & Marketing Thực Chiến",
+      "headline": "Tạo hàng loạt 30 ảnh Quote / Flash Sale trong 3 phút bằng tính năng Bulk Create trên Canva + ChatGPT",
+      "tools": "ChatGPT / Gemini + Canva (Tính năng Tạo hàng loạt - Bulk Create)",
+      "pain_point": "Quản lý Fanpage / Instagram mỗi ngày ngồi sửa chữ từng tấm ảnh bài đăng, mất nguyên buổi sáng chỉ để thiết kế 10 tấm hình tương tự nhau",
+      "steps": [
+        "Bước 1: Nhờ ChatGPT/Gemini tạo bảng 30 nội dung ngắn gồm 2 cột [Tiêu đề nổi bật] và [Nội dung/Giá ưu đãi] rồi xuất thành file CSV hoặc copy bảng",
+        "Bước 2: Mở Canva thiết kế ĐÚNG 1 mẫu khung ảnh thật đẹp (chọn sẵn font tiếng Việt, logo thương hiệu, màu sắc chuẩn)",
+        "Bước 3: Vào mục Ứng dụng -> chọn 'Tạo hàng loạt' (Bulk Create) -> dán bảng 30 dòng -> kết nối dữ liệu vào từng ô chữ trên mẫu -> bấm 'Tạo 30 trang' là xong trọn bộ 1 tháng bài đăng trong 10 giây!"
+      ],
+      "prompt_template": "Hãy tạo giúp tôi 1 bảng gồm đúng 20 bài đăng ngắn dạng mẹo nhanh / câu nói truyền cảm hứng cho Fanpage chủ đề [nhập ngách của bạn]. Bảng gồm đúng 3 cột để tôi dán vào Canva Bulk Create: Cột 1 (Nhãn chủ đề dưới 4 từ) | Cột 2 (Tiêu đề lớn dưới 10 từ gây chú ý) | Cột 3 (Ý giải thích ngắn dưới 20 từ). Văn phong tự nhiên, súc tích, không lặp ý.",
+      "common_mistakes": [
+        "Viết chữ ở các dòng dài ngắn chênh lệch quá nhiều làm khung chữ trên Canva bị tràn lề — hãy giới hạn chặt số từ trong Prompt",
+        "Quên bật khóa căn giữa (Center align) cho hộp văn bản mẫu trước khi bấm tạo hàng loạt"
+      ],
+      "before_after": "Thiết kế 30 ảnh bài đăng mất trọn 1 ngày làm việc -> Sinh tự động đồng bộ thương hiệu cả 30 tấm chỉ trong 3 phút",
+      "visual_keywords": ["graphic design templates screen", "social media content calendar laptop", "creative desk monitor design", "marketing workflow workspace"]
+    },
+    {
+      "id": "ai-phan-tich-hop-dong-tai-lieu-phap-ly",
+      "category": "Văn phòng & Bảo vệ Quyền lợi",
+      "headline": "Dùng AI soi nhanh điều khoản bất lợi trong Hợp đồng thuê nhà, Hợp đồng lao động trước khi đặt bút ký",
+      "tools": "Google Gemini (gemini.google.com) hoặc Claude (claude.ai) — Miễn phí tải ảnh/PDF",
+      "pain_point": "Cầm bản hợp đồng 8 trang chữ li ti toàn thuật ngữ khó hiểu, ngại đọc kỹ nên ký đại rồi tới lúc bị phạt cọc hoặc ép bồi thường mới tá hỏa",
+      "steps": [
+        "Bước 1: Chụp ảnh rõ từng trang hợp đồng (NHỚ CHE/XÓA số CCCD, số tài khoản ngân hàng, địa chỉ nhạy cảm để bảo mật dữ liệu cá nhân!)",
+        "Bước 2: Tải ảnh hoặc file PDF lên Gemini / Claude và dán câu lệnh Prompt rà soát điều khoản bất lợi theo góc nhìn người ký",
+        "Bước 3: Đọc bảng 5 điều khoản rủi ro AI chỉ ra, dùng ngay mẫu câu thương lượng lịch sự AI soạn sẵn để đề nghị bên kia chỉnh sửa trước khi ký (lưu ý chỉ tham khảo sơ bộ, hợp đồng giá trị lớn vẫn nên hỏi luật sư!)"
+      ],
+      "prompt_template": "Đóng vai cố vấn rà soát hợp đồng cẩn trọng (lưu ý mang tính tham khảo). Tôi là bên [người thuê nhà / người lao động / bên mua]. Hãy đọc kỹ hợp đồng đính kèm và trình bày thành 3 mục: (1) Tóm tắt quyền và nghĩa vụ chính của tôi trong 5 gạch đầu dòng; (2) Chỉ ra TẤT CẢ các điều khoản mơ hồ, phạt nặng bất thường hoặc bất lợi cho tôi (trích nguyên văn điều số mấy); (3) Soạn sẵn 3 câu đề xuất chỉnh sửa lịch sự, hợp lý để tôi thương lượng trước khi ký.",
+      "common_mistakes": [
+        "Tải nguyên bản hợp đồng còn nguyên số CCCD, mật khẩu hay thông tin bí mật kinh doanh lên AI công cộng mà chưa che mờ",
+        "Tin tuyệt đối 100% thay thế luật sư với giao dịch nhà đất hàng tỷ — AI giúp rà nhanh 85% bẫy chữ phổ biến để bạn hỏi đúng chỗ"
+      ],
+      "before_after": "Ký đại theo cảm tính dễ mất cọc hàng chục triệu -> Rà sạch các điều khoản bẫy chữ & có sẵn phương án thương lượng trong 3 phút",
+      "visual_keywords": ["signing contract pen desk", "reading legal document laptop", "magnifying glass paper document", "office paperwork review"]
+    },
+    {
+      "id": "ai-tao-cv-va-luyen-phong-van-xin-viec",
+      "category": "Sự nghiệp & Phỏng vấn",
+      "headline": "Cách dùng AI chỉnh CV vượt ải lọc hồ sơ (ATS) & luyện trả lời 10 câu hỏi xoáy của nhà tuyển dụng",
+      "tools": "ChatGPT / Claude / Gemini — Miễn phí",
+      "pain_point": "Rải 30 bộ CV nhưng không một công ty nào gọi phỏng vấn vì viết chung chung thiếu từ khóa JD, hoặc vào phỏng vấn bị hỏi mức lương/điểm yếu là lúng túng",
+      "steps": [
+        "Bước 1: Copy toàn bộ tin tuyển dụng (JD) của vị trí bạn muốn ứng tuyển + tải file CV hiện tại của bạn lên ChatGPT/Gemini",
+        "Bước 2: Dùng Prompt đối chiếu CV với JD để AI chấm điểm khớp bao nhiêu %, chỉ ra từ khóa còn thiếu và viết lại mục Kinh nghiệm theo công thức STAR có con số đo lường",
+        "Bước 3: Yêu cầu AI đóng vai Trưởng phòng Nhân sự khó tính hỏi xoáy từng câu (về khoảng trống CV, lý do nghỉ việc, thương lượng lương) và chấm điểm câu trả lời của bạn"
+      ],
+      "prompt_template": "Đóng vai Giám đốc Nhân sự có 12 năm tuyển dụng vị trí [tên vị trí]. Dưới đây là Mô tả công việc (JD) và CV hiện tại của tôi. Hãy: (1) Chấm độ phù hợp hiện tại trên thang 100 và chỉ rõ 5 từ khóa quan trọng trong JD mà CV tôi đang thiếu; (2) Viết lại 3 gạch đầu dòng kinh nghiệm yếu nhất trong CV theo công thức [Hành động + Con số kết quả cụ thể]; (3) Đặt 5 câu hỏi phỏng vấn hóc búa nhất mà nhà tuyển dụng chắc chắn sẽ hỏi từ CV này kèm khung trả lời ghi điểm.",
+      "common_mistakes": [
+        "Nhờ AI bịa ra kinh nghiệm mình chưa từng làm — khi vào phỏng vấn hỏi sâu sẽ lộ ngay; chỉ dùng AI để diễn đạt sắc bén hơn những việc thật bạn đã làm",
+        "Dùng chung 1 bản CV rải cho 20 công ty khác nhau thay vì chỉnh mất 2 phút cho khớp từng JD"
+      ],
+      "before_after": "Rải CV hàng loạt bị loại từ vòng gửi xe -> CV sắc nét khớp đúng từ khóa JD & tự tin trả lời trôi chảy mọi câu hỏi khó",
+      "visual_keywords": ["job interview laptop resume", "writing cv computer desk", "office career meeting", "confident worker laptop"]
+    },
+    {
+      "id": "ai-gemini-canvas-tao-web-cong-cu-khong-can-code",
+      "category": "Tự động hóa & Công nghệ 2026",
+      "headline": "Không biết 1 dòng Code vẫn tự tạo Web bán hàng, máy tính báo giá & ứng dụng quản lý thu chi trong 2 phút bằng Gemini Canvas / Claude Artifacts",
+      "tools": "Google Gemini Canvas (gemini.google.com) hoặc Claude Artifacts (claude.ai) — Miễn phí",
+      "pain_point": "Chủ shop/nhân viên muốn có 1 công cụ tính báo giá nhanh, quản lý đơn hàng mini hay trang giới thiệu sản phẩm nhưng thuê lập trình viên tốn cả chục triệu",
+      "steps": [
+        "Bước 1: Mở gemini.google.com bật chế độ 'Canvas' (hoặc claude.ai bật Artifacts) — đây là khung xem trước ứng dụng chạy trực tiếp ngay bên cạnh cửa sổ chat!",
+        "Bước 2: Mô tả bằng tiếng Việt rõ ràng các ô nhập liệu, công thức tính và nút bấm bạn muốn (ví dụ: bảng tính giá bán Shopee trừ đủ phí sàn + phí ship + lợi nhuận ròng)",
+        "Bước 3: Xem ứng dụng chạy sống ngay sau 30 giây, cần sửa màu/thêm nút chỉ việc nhắn thêm bằng tiếng Việt rồi bấm 'Chia sẻ' hoặc tải file HTML về mở trên mọi máy tính, điện thoại!"
+      ],
+      "prompt_template": "Hãy tạo cho tôi một ứng dụng web 1 trang hoàn chỉnh (HTML/CSS/JS chạy trực tiếp trên trình duyệt, giao diện tiếng Việt hiện đại, dùng tốt cả điện thoại) cho công việc: [Ví dụ: Máy tính giá bán & lợi nhuận Shopee/TikTok Shop]. Các tính năng cần có: (1) Ô nhập giá vốn, giá bán, % phí sàn, phí đóng gói, chi phí quảng cáo; (2) Tự động tính ngay Lợi nhuận ròng, % biên lợi nhuận và cảnh báo màu đỏ nếu đang bán lỗ; (3) Nút lưu lịch sử các sản phẩm đã tính ngay trên trình duyệt.",
+      "common_mistakes": [
+        "Yêu cầu nhồi quá nhiều tính năng phức tạp ngay lần đầu — hãy tạo bản cốt lõi chạy ngon trước rồi nhắn thêm từng tính năng nhỏ",
+        "Quên yêu cầu giao diện hỗ trợ tốt màn hình điện thoại (responsive mobile)"
+      ],
+      "before_after": "Loay hoay tính tay trên máy tính bỏ túi hay thuê code tốn 5-10 triệu -> Tự sở hữu công cụ web chuyên nghiệp của riêng mình trong 2 phút",
+      "visual_keywords": ["web interface laptop screen", "coding dashboard computer", "no code app builder screen", "entrepreneur working laptop"]
+    },
+    {
+      "id": "ai-google-sheets-tu-dong-phan-loai-du-lieu",
+      "category": "Văn phòng & Dữ liệu",
+      "headline": "Mẹo kết hợp Google Sheets & AI tự động phân loại hàng trăm bình luận khách hàng & lập bảng tổng hợp trong 3 phút",
+      "tools": "Google Sheets + Google Gemini (hoặc ChatGPT tải file Excel/CSV)",
+      "pain_point": "Có 500 dòng đánh giá khách hàng, đơn hàng hoặc chi tiêu lộn xộn cần phân loại (khen/chê/lỗi giao hàng/lỗi chất lượng) nhưng ngồi đọc từng dòng mất nửa ngày",
+      "steps": [
+        "Bước 1: Xuất danh sách dữ liệu từ Shopee/Facebook/Google Form thành file .xlsx hoặc .csv (giữ gọn các cột cần phân tích)",
+        "Bước 2: Tải thẳng file lên ChatGPT / Gemini -> dùng Prompt yêu cầu phân loại từng dòng theo đúng 4 nhãn cố định và thống kê tỷ lệ %",
+        "Bước 3: Yêu cầu AI xuất lại thành file Excel mới đã thêm cột 'Phân loại' & 'Gợi ý xử lý' để tải về báo cáo ngay!"
+      ],
+      "prompt_template": "Tôi vừa tải lên bảng dữ liệu phản hồi khách hàng. Hãy đọc toàn bộ các dòng và thực hiện 3 bước: (1) Gắn nhãn từng dòng vào đúng 1 trong 4 nhóm: [Khen ngợi | Khiếu nại chất lượng | Chậm giao hàng | Hỏi tư vấn]; (2) Lập bảng thống kê số lượng và % của từng nhóm; (3) Chỉ ra 3 vấn đề khách hàng phàn nàn nhiều nhất kèm giải pháp khắc phục cụ thể trong tuần này.",
+      "common_mistakes": [
+        "Không chốt trước tên các nhóm nhãn cố định khiến AI tự đặt ra 20 nhãn khác nhau rất khó tổng hợp biểu đồ",
+        "Quên xóa các dòng trống hoặc ký tự lỗi trước khi tải file lên"
+      ],
+      "before_after": "Đọc phân loại 500 dòng phản hồi mất cả buổi sáng -> Có bảng thống kê tỷ lệ & danh sách vấn đề cần sửa ngay trong 3 phút",
+      "visual_keywords": ["data analytics chart laptop", "spreadsheet table monitor", "office report statistics", "business dashboard computer"]
+    }
+  ]
+}

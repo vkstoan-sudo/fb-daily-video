@@ -87,8 +87,15 @@ const VN_SCHEDULES: readonly ScheduleEntry[] = [
 	},
 	{
 		hourVN: 18,
+		minuteVN: 35,
+		label: "Mẹo AI Mỗi Ngày - Hướng Dẫn AI Thực Chiến Chuyên Sâu 2026 (đăng ~19:00 VN)",
+		workflow: "daily-meo-ai-chuyen-sau.yml",
+		inputs: { dry_run: "false" },
+	},
+	{
+		hourVN: 18,
 		minuteVN: 45,
-		label: "Reels Tối 4 kênh (đăng ~19:00 VN)",
+		label: "Reels Tối 3 kênh (đăng ~19:00 VN)",
 		workflow: "daily-fb-reels.yml",
 		inputs: { channel: "all", dry_run: "false", slot: "evening" },
 	},

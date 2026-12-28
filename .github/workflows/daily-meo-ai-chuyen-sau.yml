@@ -1,0 +1,126 @@
+name: Tự động Mẹo AI Mỗi Ngày - Hướng Dẫn AI Thực Chiến Chuyên Sâu 2026 (19:00 VN hằng ngày)
+
+on:
+  # Hẹn giờ chuẩn xác bởi Cloudflare Worker (fb-daily-video-vn-scheduler.vkstoan.workers.dev)
+  # gọi workflow_dispatch lúc 18:35 VN hằng ngày để đăng trọn bộ lúc ~19:00 tối VN.
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Chạy thử (chỉ tạo Cheat-Sheet + Reels 90s + Video thực hành 6-8 phút, KHÔNG đăng thật)'
+        type: boolean
+        default: false
+      date:
+        description: 'Ngày tùy chọn (YYYY-MM-DD, để trống sẽ lấy ngày hôm nay giờ VN)'
+        type: string
+        default: ''
+      tutorial:
+        description: 'Mã bài học cụ thể (để trống tự chọn bài AI thực chiến chưa đăng)'
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  daily-meo-ai-chuyen-sau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Kiểm tra cấu hình kênh Mẹo AI Mỗi Ngày
+        id: check_ready
+        env:
+          DRY: ${{ github.event.inputs.dry_run }}
+          FB_TOK: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_TOK: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
+        run: |
+          if [ "$DRY" = "true" ] || [ -n "$FB_TOK" ] || [ -n "$YT_TOK" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "⏭️ Chưa cấu hình FB_PAGE_ACCESS_TOKEN hoặc YT_REFRESH_TOKEN_MEO_AI."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        if: steps.check_ready.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Cài đặt FFmpeg, Python edge-tts & dependencies
+        if: steps.check_ready.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          python3 -m pip install --break-system-packages -q edge-tts || true
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Xác định ngày chạy theo giờ Việt Nam
+        if: steps.check_ready.outputs.ready == 'true'
+        id: vn_date
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            RUN_DATE="${{ github.event.inputs.date }}"
+          else
+            RUN_DATE="$(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d)"
+          fi
+          echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
+
+      - name: 1. AI biên tập Giáo trình Thực Chiến 2026 + tải video/ảnh thật đúng ngữ cảnh
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "${{ github.event.inputs.tutorial }}" ]; then
+            EXTRA_ARGS="--tutorial ${{ github.event.inputs.tutorial }}"
+          fi
+          node scripts/generate-ai-deep.mjs --channel meo-ai --date "${{ steps.vn_date.outputs.date }}" $EXTRA_ARGS
+
+      - name: 2. Dựng Cheat-Sheet 1080x1080 + Reels 90s (8 cảnh) + Video Thực Hành 6-8 phút (16:9)
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/render-ai-deep.mjs --channel meo-ai --date "${{ steps.vn_date.outputs.date }}"
+
+      - name: 3. Đăng trọn bộ lên Facebook Page + YouTube @MeoAIMoiNgay247 + Telegram
+        if: steps.check_ready.outputs.ready == 'true'
+        env:
+          FB_GRAPH_VERSION: 'v22.0'
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN_MEO_AI: ${{ secrets.YT_REFRESH_TOKEN_MEO_AI }}
+          YT_PRIVACY_STATUS: ${{ secrets.YT_PRIVACY_STATUS || 'public' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            node scripts/publish-ai-deep.mjs --channel meo-ai --date "${{ steps.vn_date.outputs.date }}" --dry-run
+          else
+            node scripts/publish-ai-deep.mjs --channel meo-ai --date "${{ steps.vn_date.outputs.date }}"
+          fi
+
+      - name: 4. Lưu lịch sử bài học AI (output/history.json)
+        if: ${{ steps.check_ready.outputs.ready == 'true' && github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f output/history.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(meo-ai): cap nhat lich su thuc hanh AI chuyen sau ${{ steps.vn_date.outputs.date }}"
+            git pull --rebase origin main
+            git push
+          fi

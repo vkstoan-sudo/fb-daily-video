@@ -78,6 +78,10 @@ jobs:
           elif [ "$CH" = "luat-doi-song" ] && [ "$INPUT_SLOT" = "evening" ] && [ "$INPUT_CH" != "luat-doi-song" ]; then
             READY="false"
             echo "⏭️ Bỏ qua luat-doi-song trong ca tối chung (đã nâng cấp sang daily-luat-chuyen-sau.yml 19:05 VN)."
+          # Kênh meo-ai buổi tối chạy riêng Chương trình Thực Hành AI Chuyên Sâu 6-8 phút + Cheat-Sheet + Reels 90s (daily-meo-ai-chuyen-sau.yml lúc 18:35 VN)
+          elif [ "$CH" = "meo-ai" ] && [ "$INPUT_SLOT" = "evening" ] && [ "$INPUT_CH" != "meo-ai" ]; then
+            READY="false"
+            echo "⏭️ Bỏ qua meo-ai trong ca tối chung (đã nâng cấp sang daily-meo-ai-chuyen-sau.yml 18:35 VN)."
           elif [ "$EVT" != "schedule" ] && [ -n "$INPUT_CH" ] && [ "$INPUT_CH" != "all" ] && [ "$INPUT_CH" != "$CH" ]; then
             READY="false"
             echo "⏭️ Bỏ qua kênh $CH (không nằm trong lựa chọn chạy thủ công: $INPUT_CH)."

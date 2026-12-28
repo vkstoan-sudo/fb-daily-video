@@ -186,6 +186,7 @@ function recordHistory({ historyPath, channel, date, slot, runKey, script, publi
     episode: script.episode || history.posts.length + 1,
     ...(script.dossier_id ? { dossier_id: script.dossier_id } : {}),
     ...(script.recipe_id ? { recipe_id: script.recipe_id } : {}),
+    ...(script.tutorial_id ? { tutorial_id: script.tutorial_id } : {}),
     topic: script.topic,
     title: script.title,
     mode: publishResult.mode,
