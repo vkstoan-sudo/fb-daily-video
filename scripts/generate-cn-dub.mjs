@@ -175,21 +175,28 @@ async function analyzeAndDubWithGemini({ fileUri, sourceMeta, effectiveDur, cont
       ? `${(sourceMeta.views / 1_000_000).toFixed(1)} triệu`
       : `${Math.round(sourceMeta.views / 1000)} nghìn`;
 
-  const prompt = `Bạn là biên dịch viên & đạo diễn lồng tiếng Việt chuyên nghiệp hàng đầu cho kênh **${contentConfig.page_name}** (chuyên Việt hóa, Vietsub & lồng tiếng hài hước, duyên dáng các video viral Trung Quốc).
+  const vnTheme = sourceMeta.vn_theme || null;
+  const themeBlock = vnTheme
+    ? `- **GU NỘI DUNG VIỆT NAM ĐÃ CHỌN**: ${vnTheme.labelVi}\n- **PHONG CÁCH LỒNG TIẾNG BẮT BUỘC**: ${vnTheme.dubbingToneVi}\n`
+    : '';
+  const extraTags = vnTheme?.hashtags ? [...new Set([...(contentConfig.default_hashtags || []), ...vnTheme.hashtags])] : contentConfig.default_hashtags || [];
+
+  const prompt = `Bạn là biên dịch viên & đạo diễn lồng tiếng Việt chuyên nghiệp hàng đầu cho kênh **${contentConfig.page_name}** (chuyên Việt hóa, Vietsub & lồng tiếng CỰC ĐÚNG THỊ HIẾU NGƯỜI VIỆT NAM các video viral Trung Quốc).
 
 THÔNG TIN VIDEO TRUNG QUỐC GỐC:
-- Tiêu đề tiếng Trung: ${sourceMeta.zh_title}
+${themeBlock}- Tiêu đề tiếng Trung: ${sourceMeta.zh_title}
 - Mô tả gốc: ${sourceMeta.zh_desc || '(Không có)'}
 - Chủ đề: ${sourceMeta.category} | Lượt xem tại Trung Quốc: ${viewStr} view | Tác giả gốc: @${sourceMeta.author}
 - Tổng thời lượng video: ${effectiveDur.toFixed(1)} giây
 
 NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TIẾNG TRUNG TRONG VIDEO):
-1. Hiểu chính xác 100% chuyện gì đang xảy ra trong video + dịch chính xác mọi lời nói tiếng Trung hoặc chữ tiếng Trung xuất hiện trên màn hình!
+1. Hiểu chính xác 100% chuyện gì đang xảy ra trong video + dịch thoát ý chuẩn văn hóa Việt Nam (TUYỆT ĐỐI tránh lối dịch word-by-word cứng nhắc hay giữ lại tiếng lóng địa phương Trung Quốc khó hiểu)!
 2. Viết kịch bản **LỒNG TIẾNG VIỆT + VIETSUB** chia thành 5 đến 10 đoạn liên tiếp (segments) bám sát từng mốc thời gian (start_sec đến end_sec, phủ từ 0.0 đến ${Math.max(5, effectiveDur - 0.5).toFixed(1)} giây):
-   - Nếu nhân vật trong video đang nói tiếng Trung -> dịch thoát ý thật tự nhiên, dí dỏm như người Việt nói chuyện đời thường!
-   - Nếu là đoạn hành động / biểu cảm không có lời nói -> viết lời bình luận lồng tiếng ngắn gọn, bắt trúng khoảnh khắc gây cười/bất ngờ trên hình!
+   - Áp dụng triệt để **PHONG CÁCH LỒNG TIẾNG** ở trên cho đúng gu khán giả Việt Nam!
+   - Nếu nhân vật trong video đang nói tiếng Trung -> dịch thoát ý thật tự nhiên, đời thường như người Việt đang nói chuyện!
+   - Nếu là đoạn hành động / biểu cảm / phục chế / thú cưng / ẩm thực không có lời thoại -> viết lời bình luận hoặc đọc suy nghĩ cực cuốn bám sát từng giây hình ảnh!
    - **QUY TẮC VÀNG ĐỒNG BỘ TỐC ĐỘ**: Mỗi đoạn vi_dub dài tối đa khoảng **3.4 từ tiếng Việt cho mỗi giây** của đoạn đó (ví dụ đoạn dài 5 giây chỉ viết 12-17 từ tiếng Việt) để giọng lồng tiếng khớp mượt với hình ảnh, không bao giờ nói quá dài bị tràn sang cảnh sau!
-   - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."). **Đoạn cuối BẮT BUỘC chốt bằng 1 câu lồng tiếng kêu gọi Follow tự nhiên**, ví dụ: "Cười xỉu luôn! Bấm Theo dõi Trạm Vietsub ngay để mỗi ngày xem clip hot mới nhé!" để chuyển người xem thành người theo dõi thật!
+   - Đoạn đầu (0.0s) mở thẳng bằng câu Hook cực cuốn (KHÔNG chào "Xin chào các bạn..."). **Đoạn cuối BẮT BUỘC chốt bằng 1 câu lồng tiếng kêu gọi Follow tự nhiên**, ví dụ: "Quá đỉnh luôn! Bấm Theo dõi Trạm Vietsub ngay để mỗi ngày xem clip hot mới nhé!" để chuyển người xem thành người theo dõi thật!
 3. **QUY TẮC BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU THANH ĐIỆU ĐẦY ĐỦ**:
    - MỌI trường (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`) PHẢI viết tiếng Việt có đầy đủ dấu thanh điệu (sắc, huyền, hỏi, ngã, nặng, ă, â, đ, ê, ô, ơ, ư).
    - VÍ DỤ ĐÚNG: "Ăn vào là nghẹn ứ họng không thở nổi!"
@@ -198,9 +205,9 @@ NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TI�
 
 Trả về DUY NHẤT 1 JSON object hợp lệ:
 {
-  "vi_title": "Tiêu đề tiếng Việt hấp dẫn, tự nhiên cho YouTube Shorts & Facebook Reels (tối đa 85 ký tự)",
+  "vi_title": "Tiêu đề tiếng Việt hấp dẫn, tự nhiên đúng gu Việt cho YouTube Shorts & Facebook Reels (tối đa 85 ký tự)",
   "top_banner": "Tiêu đề Hook siêu ngắn in cực to phía trên video (tối đa 9 từ tiếng Việt CÓ DẤU, KHÔNG emoji)",
-  "caption": "Caption tiếng Việt cuốn hút đăng Facebook Reels & YouTube Shorts (2-3 câu + câu hỏi kéo bình luận + ghi 'Nguồn video: Bilibili @${sourceMeta.author}' + hashtags ${(contentConfig.default_hashtags || []).join(' ')})",
+  "caption": "Caption tiếng Việt cuốn hút đăng Facebook Reels & YouTube Shorts (2-3 câu + câu hỏi kéo bình luận + ghi 'Nguồn video: Bilibili @${sourceMeta.author}' + hashtags ${extraTags.join(' ')})",
   "first_comment": "Câu hỏi kéo bình luận cực hài hước/gợi tranh luận (1-2 câu tiếng Việt)",
   "cta_banner": "THÍCH & THEO DÕI XEM CLIP MỚI MỖI NGÀY!",
   "segments": [
@@ -284,13 +291,20 @@ async function main() {
 
   const histPath = resolveHistoryPath(cfg);
   const hist = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : { posts: [] };
-  const recentBvids = (Array.isArray(hist.posts) ? hist.posts : []).slice(-100).map((p) => p.bvid).filter(Boolean);
+  const postsArr = Array.isArray(hist.posts) ? hist.posts : [];
+  const recentBvids = postsArr.slice(-120).map((p) => p.bvid).filter(Boolean);
+  const recentThemeIds = postsArr.slice(-24).map((p) => p.vn_theme_id).filter(Boolean);
 
-  console.log(`🇨🇳 [1/3] Đang quét & tải video Trung Quốc viral triệu view từ Bilibili (${runKey})...`);
+  console.log(`🇨🇳➡️🇻🇳 [1/3] Đang săn video Trung Quốc đúng Bộ Lọc 6 Gu Việt Nam (${runKey})...`);
   const rawSourcePath = path.join(dayDir, 'source-raw.mp4');
-  const sourceMeta = await fetchTrendingChineseVideo({ recentBvids, outMp4Path: rawSourcePath });
+  const sourceMeta = await fetchTrendingChineseVideo({
+    recentBvids,
+    recentThemeIds,
+    slot: opts.slot,
+    outMp4Path: rawSourcePath,
+  });
   console.log(
-    `  ✅ Đã tải: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, ${sourceMeta.views.toLocaleString()} views)`
+    `  ✅ Đã tải [${sourceMeta.vn_theme?.labelVi || 'Viral'}]: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, ${sourceMeta.views.toLocaleString()} views)`
   );
   console.log(`     Tiêu đề gốc: ${sourceMeta.zh_title}`);
 

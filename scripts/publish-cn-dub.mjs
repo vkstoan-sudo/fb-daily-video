@@ -166,7 +166,7 @@ async function main() {
   const shopeeOffer = resolveShopeeOffer({
     channelId: opts.channel,
     title: dub.vi_title || '',
-    topic: `${dub.top_banner || ''} ${dub.source?.category || ''}`,
+    topic: `${dub.top_banner || ''} ${dub.source?.vn_theme?.shopeeHint || ''} ${dub.source?.category || ''}`,
     text: dub.caption || '',
   });
   const firstComment = appendShopeeToFirstComment(dub.first_comment || cfg.first_comment_fallback, shopeeOffer);
@@ -214,6 +214,8 @@ async function main() {
   hist.posts.push({
     date: opts.date,
     slot: opts.slot,
+    vn_theme_id: dub.source?.vn_theme?.id || '',
+    vn_theme_label: dub.source?.vn_theme?.labelVi || '',
     bvid: dub.source?.bvid || '',
     zh_title: dub.source?.zh_title || '',
     title: dub.vi_title || '',
@@ -228,9 +230,10 @@ async function main() {
   if (tgToken && tgChat && fs.existsSync(reelPath)) {
     const lines = [
       `🇨🇳➡️🇻🇳 <b>${escapeHtml(cfg.page_name)}</b> (${opts.slot === 'morning' ? '11:30 trưa' : '21:15 tối'})`,
+      dub.source?.vn_theme?.labelVi ? `🎯 Gu Việt Nam: <b>${escapeHtml(dub.source.vn_theme.labelVi)}</b>` : '',
       `🎙️ <b>${escapeHtml(dub.vi_title || '')}</b>`,
       `📺 Nguồn Bilibili: ${escapeHtml(dub.source?.bvid || '')} (${(dub.source?.views || 0).toLocaleString()} views)`,
-    ];
+    ].filter(Boolean);
     if (fbReel?.url) lines.push(`🎬 FB Reels: ${fbReel.url}`);
     if (ytShort?.url) lines.push(`⚡ YT Shorts: ${ytShort.url}`);
 
