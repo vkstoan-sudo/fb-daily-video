@@ -106,6 +106,24 @@
       "post_id": "122099090043601882",
       "state": "PUBLISHED",
       "published_at": "2026-12-28T00:52:08.133Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-28-evening",
+      "date": "2026-12-28",
+      "slot": "evening",
+      "episode": 8,
+      "zen_story_id": "zen-bat-nuoc-muoi-va-ho-nuoc",
+      "topic": "Nắm Muối Trong Cốc Nước & Nắm Muối Dưới Hồ Rộng — Bí Mật Hóa Giải Mọi Nỗi Khổ",
+      "title": "CHUYỆN PHẬT PHÁP #08: Nắm muối hóa giải mọi nỗi khổ tâm",
+      "mode": "reels",
+      "video_id": "1796728068078114",
+      "post_id": "122099493051601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T11:50:41.774Z",
+      "youtube_video_id": "7EPso7fUdR8",
+      "youtube_url": "https://youtube.com/shorts/7EPso7fUdR8",
+      "youtube_privacy": "public"
     }
   ]
 }
