@@ -198,14 +198,16 @@ function pickLocalCuratedImage(channelId, sceneIndex, state, matchHint = '') {
     .replace(/đ/g, 'd');
 
   const SEMANTIC_MAP = [
-    [/school|class|hoc sinh|truong|luu but|ao trang|ao dai|ban cung ban|moi tinh dau|tuoi hoc tro|youth|love|friends/, ['school', 'aodai', 'friends', 'youth', 'childhood']],
-    [/kitchen|cook|meal|rice|bep|com me|me nau|an vat|banh mi|pho|food|dinner|tea|coffee/, ['kitchen', 'mother', 'food', 'banh-mi', 'street-food', 'meal']],
-    [/village|rural|countryside|que|dong lua|mua he|mat dien|ba ngoai|ong ba|buffalo|rice/, ['countryside', 'village', 'rice', 'rural', 'ferry', 'grandmother']],
-    [/hanoi|ha noi|pho co|ngo nho|alley|street|old quarter|cyclo|xich lo/, ['hanoi', 'pho-co', 'alley', 'cyclo', 'street']],
-    [/saigon|sai gon|ho chi minh|cho|market|hang rong/, ['saigon', 'market', 'banh-mi', 'ganh-hang']],
-    [/bicycle|xe dap|phuong hoang|dap xe/, ['bicycle', 'xe-dap', 'cyclo']],
-    [/bus|train|xe khach|ben xe|di xa|chia tay|xa que|journey|farewell|road/, ['bus', 'station', 'road', 'train', 'ferry']],
-    [/river|boat|song|ben do|mien tay|mekong|can tho|cho noi/, ['river', 'ferry', 'boat', 'mekong', 'cantho']],
+    [/\b(ao dai|moi tinh dau|tinh dau|ao trang)\b/, ['aodai', 'love', 'youth', 'school']],
+    [/\b(school|class|hoc sinh|truong|luu but|ban cung ban|tuoi hoc tro|tuoi tho|khan quang)\b/, ['school', 'childhood', 'friends', 'youth']],
+    [/\b(kitchen|cook|bep cui|bep|com me|me nau|meal|mother|khoi lam chieu)\b/, ['kitchen', 'mother', 'meal', 'home']],
+    [/\b(banh mi|an vat|via he|quan an|bun pho|an pho|street food|snack)\b/, ['banh-mi', 'street-food', 'snack']],
+    [/\b(bus|train|xe khach|ben xe|di xa|chia tay|xa que|lap nghiep|journey|farewell)\b/, ['bus', 'station', 'farewell', 'road', 'train']],
+    [/\b(hanoi|ha noi|pho co|ngo nho|old quarter|cyclo|xich lo)\b/, ['hanoi', 'pho-co', 'cyclo', 'alley']],
+    [/\b(saigon|sai gon|ho chi minh|cho que|market|ganh hang|hang rong)\b/, ['saigon', 'market', 'ganh-hang', 'banh-mi']],
+    [/\b(bicycle|xe dap|phuong hoang|dap xe)\b/, ['bicycle', 'xe-dap']],
+    [/\b(river|boat|song|ben do|mien tay|mekong|can tho|cho noi|ferry)\b/, ['ferry', 'river', 'boat', 'mekong', 'cantho']],
+    [/\b(village|rural|countryside|que ngoai|dong lua|duong lang|mua he|mat dien|ba ngoai)\b/, ['countryside', 'village', 'rice', 'rural', 'grandmother']],
   ];
 
   const desiredTags = new Set();
