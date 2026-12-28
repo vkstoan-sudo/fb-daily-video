@@ -142,6 +142,20 @@
       "youtube_video_id": "DIRFF2o-dHo",
       "youtube_url": "https://youtube.com/shorts/DIRFF2o-dHo",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-28-morning",
+      "date": "2026-12-28",
+      "slot": "morning",
+      "episode": 10,
+      "topic": "Dùng AI chuyển sơ đồ tư duy thành trang web thương mại điện tử hoàn chỉnh trong vài phút",
+      "title": "MẸO AI #10: Biến sơ đồ tư duy thành website bán hàng tự động",
+      "mode": "reels",
+      "video_id": "1603621955118389",
+      "post_id": "122108008251587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-28T00:49:12.808Z"
     }
   ]
 }
