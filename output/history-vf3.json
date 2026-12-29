@@ -113,6 +113,26 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-29-morning",
+      "date": "2026-12-29",
+      "slot": "morning",
+      "episode": 7,
+      "vf3_topic_id": "vf3-quy-tac-sac-pin-lfp-ben-10-nam",
+      "topic": "Quy tắc sạc pin LFP trên VF3 giúp pin bền 10 năm: Hiểu sai mốc 100% là tự làm giảm tuổi thọ pin!",
+      "title": "VF3 THỰC CHIẾN #07: Quy tắc sạc pin LFP giúp pin bền 10 năm",
+      "mode": "reels",
+      "video_id": "2066399814764825",
+      "post_id": "122143681569397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-29T01:10:19.092Z",
+      "tiktok_publish_id": "v_pub_file~v2-1.7724526681943427092",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
