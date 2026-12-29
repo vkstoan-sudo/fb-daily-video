@@ -120,6 +120,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/1955930482449128",
       "fb_video_url": "https://www.facebook.com/162510560270792/videos/2957051384660263",
       "yt_video_url": "https://www.youtube.com/watch?v=UQYSU8lgnHg"
+    },
+    {
+      "channel": "luat-doi-song",
+      "run_key": "luat-doi-song-2026-12-29-morning",
+      "date": "2026-12-29",
+      "slot": "morning",
+      "episode": 9,
+      "dossier_id": "blhs-2026-luat-su-khong-to-giac",
+      "topic": "BLHS 2026 chốt 4 trường hợp Luật sư không tố giác thân chủ vẫn đi tù: Bảo mật hay bảo vệ xã hội?",
+      "title": "PHÂN TÍCH LUẬT 2026 #09: Luật sư không tố giác thân chủ vẫn đi tù?",
+      "mode": "reels",
+      "video_id": "3119564315102601",
+      "post_id": "122315601392078223",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-29T01:05:22.708Z",
+      "youtube_video_id": "hEIExyaIdSw",
+      "youtube_url": "https://youtube.com/shorts/hEIExyaIdSw",
+      "youtube_privacy": "public"
     }
   ]
 }
