@@ -170,6 +170,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/1897782304560088",
       "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1889303875415251",
       "yt_video_url": "https://www.youtube.com/watch?v=E5Nh78L6wUg"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-29-morning",
+      "date": "2026-12-29",
+      "slot": "morning",
+      "episode": 12,
+      "tutorial_id": "ai-phan-tich-hop-dong-tai-lieu-phap-ly",
+      "topic": "Dùng AI soi nhanh điều khoản bất lợi trong Hợp đồng thuê nhà, Hợp đồng lao động trước khi đặt bút ký",
+      "title": "MẸO AI THỰC CHIẾN #12: Soi nhanh bẫy hợp đồng với Google Gemini",
+      "mode": "reels",
+      "video_id": "1525799682812112",
+      "post_id": "122108438955587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-29T00:50:19.288Z",
+      "youtube_video_id": "8k28w1H4DcQ",
+      "youtube_url": "https://youtube.com/shorts/8k28w1H4DcQ",
+      "youtube_privacy": "public"
     }
   ]
 }
