@@ -133,6 +133,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-29-evening",
+      "date": "2026-12-29",
+      "slot": "evening",
+      "episode": 8,
+      "vf3_topic_id": "vf3-3-mon-phu-kien-phi-tien-vs-3-mon-dang-tien",
+      "topic": "3 món phụ kiện VF3 mua về chỉ tổ chật xe vs 3 món lắp xong sướng cả đời!",
+      "title": "VF3 THỰC CHIẾN #08: Tránh 3 món phí tiền, chọn 3 món sướng cả đời",
+      "mode": "reels",
+      "video_id": "1229086673392194",
+      "post_id": "122143759917397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-29T11:55:38.282Z",
+      "youtube_video_id": "Rxx5mr0Y-nY",
+      "youtube_url": "https://youtube.com/shorts/Rxx5mr0Y-nY",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7724692988903000072",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
