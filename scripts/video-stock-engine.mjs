@@ -62,12 +62,15 @@ async function searchPixabayVideo(query, apiKey, state) {
   for (const v of hits) {
     const uid = `px_${v?.id}`;
     if (!v?.id || state.usedVideoIds.has(uid)) continue;
-    // Ưu tiên chất lượng medium/small (720p-1080p tải siêu nhanh & sắc nét trên màn hình điện thoại)
-    const fileObj = v.videos?.medium?.url
-      ? v.videos.medium
-      : v.videos?.small?.url
-        ? v.videos.small
-        : v.videos?.large;
+    // Ưu tiên chất lượng Full HD / HD sắc nét (large >= 1920p hoặc medium >= 1280p, tránh small 640p bị mờ bể!)
+    const candidates = [v.videos?.large, v.videos?.medium, v.videos?.small].filter(
+      (f) => f?.url && Number(f.width || 0) >= 960
+    );
+    const fileObj =
+      candidates.find((f) => Number(f.size || 0) > 0 && Number(f.size) <= 24 * 1024 * 1024) ||
+      candidates[0] ||
+      v.videos?.medium ||
+      v.videos?.large;
     if (!fileObj?.url) continue;
     try {
       const dl = await fetch(fileObj.url, { signal: AbortSignal.timeout(35000) });

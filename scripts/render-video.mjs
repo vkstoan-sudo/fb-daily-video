@@ -26,6 +26,7 @@ import {
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
+import { buildSmartPortraitBgFilter } from './media-frame-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -421,51 +422,55 @@ function renderSceneClip({
   const inputs = [];
   const filters = [];
 
-  if (hasVideo) {
-    // Video chuyển động thật HD (Pixabay / Pexels MP4): chạy mượt 30fps, phủ kín khung 9:16 không méo hình!
-    // Riêng kênh Ẩm Thực áp màu ấm mọng vàng giòn kích thích vị giác chuẩn top video ẩm thực VN!
-    const foodGrade =
-      channelId === 'am-thuc'
-        ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
+  const channelGrade =
+    channelId === 'ky-uc-8x'
+      ? 'colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86,noise=alls=5:allf=t+u,vignette=PI/4.8'
+      : channelId === 'am-thuc'
+        ? 'eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
         : channelId === 'phat-giao'
-          ? ',colorbalance=rs=0.04:gs=0.02:bs=-0.04,eq=contrast=1.05:saturation=1.08'
+          ? 'colorbalance=rs=0.04:gs=0.02:bs=-0.04,eq=contrast=1.05:saturation=1.08'
           : '';
-    inputs.push('-stream_loop', '-1', '-i', videoPath);
-    filters.push(
-      `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps}${foodGrade},setsar=1[bg]`
-    );
-  } else if (hasImage) {
-    // Ảnh nền thật: phủ kín khung 9:16 + chuyển động máy quay 4 hướng mượt mà theo từng cảnh (Zoom-in / Pan trái->phải / Zoom-out / Pan phải->trái)
-    inputs.push('-loop', '1', '-i', imagePath);
-    const motionMode = sceneIndex % 4;
-    let zpExpr;
-    if (motionMode === 0) {
-      // Cảnh 1, 5: Zoom-in mượt vào trung tâm
-      zpExpr = `z='min(zoom+0.0009,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
-    } else if (motionMode === 1) {
-      // Cảnh 2: Pan nhẹ từ trái sang phải giữ góc nhìn rộng 1.09x
-      zpExpr = `z='1.09':x='(iw-iw/zoom)*on/${totalFrames}':y='ih/2-(ih/zoom/2)'`;
-    } else if (motionMode === 2) {
-      // Cảnh 3: Zoom-out điện ảnh từ 1.13x về 1.01x
-      zpExpr = `z='max(1.13-0.0008*on,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`;
-    } else {
-      // Cảnh 4: Pan nhẹ từ phải sang trái giữ góc nhìn rộng 1.09x
-      zpExpr = `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
-    }
-    // Ký Ức 8X áp màu phim nhựa Kodak 90s; Ẩm Thực áp màu ấm mọng vàng giòn kích thích vị giác!
-    const filmGrade =
-      channelId === 'ky-uc-8x'
-        ? ',colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=contrast=1.08:saturation=0.86,noise=alls=6:allf=t+u,vignette=PI/4.8'
+  const frameBorderColor =
+    channelId === 'vf3'
+      ? '#38BDF8@0.90'
+      : channelId === 'phat-giao' || channelId === 'ky-uc-8x'
+        ? '#FDE68A@0.85'
         : channelId === 'am-thuc'
-          ? ',eq=contrast=1.08:saturation=1.22:brightness=0.02,colorbalance=rs=0.04:gs=0.01:bs=-0.04'
-          : channelId === 'phat-giao'
-            ? ',colorbalance=rs=0.04:gs=0.02:bs=-0.04,eq=contrast=1.05:saturation=1.08'
-            : '';
-    filters.push(
-      `[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,` +
-        `zoompan=${zpExpr}:d=${totalFrames}:s=1080x1920:fps=${fps}${filmGrade},` +
-        `setsar=1[bg]`
-    );
+          ? '#FB923C@0.90'
+          : '#F8FAFC@0.85';
+
+  if (hasVideo) {
+    // Khung Cinema thông minh: video dọc HD -> tràn viền sắc nét; video ngang 16:9 -> khung giữa 1004x680 nét 1:1 trên nền mờ sang trọng!
+    inputs.push('-stream_loop', '-1', '-i', videoPath);
+    const smart = buildSmartPortraitBgFilter({
+      filePath: videoPath,
+      isVideo: true,
+      fps,
+      totalFrames,
+      sceneIndex,
+      gradeFilter: channelGrade,
+      borderColor: frameBorderColor,
+      maxFrameW: 1004,
+      maxFrameH: 620,
+      centerY: 816,
+    });
+    filters.push(smart.filterStr);
+  } else if (hasImage) {
+    // Ảnh ngang / ảnh 8X 600px / ảnh VF3 1280x634: giữ nguyên 100% chủ thể sắc nét trong Khung Cinema (không phóng 4-6x làm to & bể ảnh!)
+    inputs.push('-loop', '1', '-t', durationSec.toFixed(2), '-i', imagePath);
+    const smart = buildSmartPortraitBgFilter({
+      filePath: imagePath,
+      isVideo: false,
+      fps,
+      totalFrames,
+      sceneIndex,
+      gradeFilter: channelGrade,
+      borderColor: frameBorderColor,
+      maxFrameW: 1004,
+      maxFrameH: 620,
+      centerY: 816,
+    });
+    filters.push(smart.filterStr);
   } else {
     // Nền dark modern đa sắc dự phòng nếu cảnh không có ảnh
     const palette = ['0x0f172a', '0x1e1b4b', '0x0c4a6e', '0x172554', '0x1e293b'];
@@ -479,8 +484,8 @@ function renderSceneClip({
   // Lớp phủ nhẹ giúp ảnh nền sáng rõ trong khi phụ đề động chuẩn CapCut bật nổi bật ở vùng an toàn trung tâm-dưới
   let currentLabel = 'bg';
   filters.push(
-    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.10:t=fill,` +
-      `drawbox=x=0:y=ih*0.58:w=iw:h=ih*0.26:color=black@0.28:t=fill[vdim]`
+    `[${currentLabel}]drawbox=x=0:y=0:w=iw:h=ih:color=black@0.08:t=fill,` +
+      `drawbox=x=0:y=ih*0.605:w=iw:h=ih*0.24:color=black@0.28:t=fill[vdim]`
   );
   currentLabel = 'vdim';
 

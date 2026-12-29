@@ -25,6 +25,7 @@ import {
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
+import { buildSmartPortraitBgFilter } from './media-frame-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -283,21 +284,9 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
       : `${caseData.source_label || 'Hồ sơ cảnh báo có thật'} | CẢNH GIÁC 24/7`
   );
 
-  // Chuyển động camera 4 hướng động Ken Burns tối ưu tốc độ trên Cloud (giống render-video.mjs)
+  // Khung ảnh bằng chứng thông minh đặt gọn giữa nhãn trên (y=296) & hộp phân tích (y=835), không phóng vỡ hạt!
   const fps = 20;
   const frames = Math.max(20, Math.ceil(dur * fps));
-  const motionMode = sceneIdx % 4;
-  let motionFilter;
-  if (motionMode === 0) {
-    motionFilter = `scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,zoompan=z='min(1.14,1+0.12*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1080x1920:fps=${fps}`;
-  } else if (motionMode === 1) {
-    motionFilter = `scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,zoompan=z='1.10':x='(iw-iw/zoom)*on/${frames}':y='ih/2-(ih/zoom/2)':d=${frames}:s=1080x1920:fps=${fps}`;
-  } else if (motionMode === 2) {
-    motionFilter = `scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,zoompan=z='max(1.0,1.14-0.12*on/${frames})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1080x1920:fps=${fps}`;
-  } else {
-    motionFilter = `scale=1188:2112:force_original_aspect_ratio=increase,crop=1188:2112,zoompan=z='1.10':x='(iw-iw/zoom)*(1-on/${frames})':y='ih/2-(ih/zoom/2)':d=${frames}:s=1080x1920:fps=${fps}`;
-  }
-
   const accentBar = sceneIdx === totalScenes - 1 ? '#10B981' : '#DC2626';
   const fadeStr =
     sceneIdx === 0
@@ -323,16 +312,27 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
     maxCharsPerLine: 22,
   });
 
-  const vf = [
-    bgPath
-      ? `${motionFilter},eq=brightness=-0.10:contrast=1.12`
-      : `scale=1080:1920`,
-    `drawbox=x=0:y=0:w=1080:h=1920:color=#020617@0.42:t=fill`,
+  const bgStageFilter = bgPath
+    ? buildSmartPortraitBgFilter({
+        filePath: bgPath,
+        isVideo: false,
+        fps,
+        totalFrames: frames,
+        sceneIndex: sceneIdx,
+        borderColor: `${accentBar}@0.92`,
+        maxFrameW: 956,
+        maxFrameH: 478,
+        centerY: 566,
+      }).filterStr
+    : `[0:v]scale=1080:1920,setsar=1[bg]`;
+
+  const overlayOps = [
+    `drawbox=x=0:y=0:w=1080:h=1920:color=#020617@0.12:t=fill`,
     // Thanh cảnh báo trên cùng
     `drawbox=x=56:y=155:w=968:h=76:color=${accentBar}:t=fill`,
     `drawbox=x=56:y=246:w=968:h=50:color=#0F172A@0.88:t=fill`,
     // Hộp phân tích chính gọn gàng ở vùng trung tâm (y=835..1315) nhường vùng vàng y=1362 cho phụ đề nhảy từng cụm!
-    `drawbox=x=56:y=835:w=968:h=480:color=#0F172A@0.90:t=fill`,
+    `drawbox=x=56:y=835:w=968:h=480:color=#0F172A@0.92:t=fill`,
     `drawbox=x=56:y=835:w=968:h=480:color=${accentBar}@0.90:t=5`,
     `drawbox=x=56:y=835:w=968:h=12:color=#F59E0B:t=fill`,
     // Thanh nguồn/CTA dưới cùng (trên vùng caption Reels)
@@ -360,13 +360,14 @@ function renderReelSceneClip({ caseData, scene, sceneIdx, totalScenes, dur, wavP
   ].join(',');
 
   const inputs = bgPath
-    ? ['-i', bgPath, '-i', wavPath]
+    ? ['-loop', '1', '-t', dur.toFixed(2), '-i', bgPath, '-i', wavPath]
     : ['-f', 'lavfi', '-i', `color=c=#081020:s=1080x1920:d=${dur.toFixed(2)}`, '-i', wavPath];
 
   runFfmpeg(
     [
       '-y', ...inputs,
-      '-vf', vf,
+      '-filter_complex', `${bgStageFilter};[bg]${overlayOps}[vout]`,
+      '-map', '[vout]', '-map', '1:a',
       '-t', dur.toFixed(2),
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', String(fps),
       '-c:a', 'aac', '-b:a', '160k', '-shortest',
@@ -477,8 +478,8 @@ function renderChapterFrame16x9({ caseData, chapter, idxNum, totalChapters, dayD
 
   const filters = [];
   if (bgImg) {
-    // Khung ảnh bằng chứng thật sắc nét ở cột trái (500x430)
-    filters.push('[1:v]scale=500:430:force_original_aspect_ratio=increase,crop=500:430,eq=contrast=1.08[photo]');
+    // Khung ảnh bằng chứng thật sắc nét ở cột trái (500x430, không phóng vỡ cắt mất chủ thể!)
+    filters.push('[1:v]scale=500:430:force_original_aspect_ratio=decrease:flags=lanczos,pad=500:430:(ow-iw)/2:(oh-ih)/2:color=#0B1220,unsharp=5:5:0.45:3:3:0.0,eq=contrast=1.06[photo]');
   }
 
   filters.push(

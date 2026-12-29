@@ -275,7 +275,7 @@ async function fetchOpenversePhoto(query, sceneIndex, state, { preferLandscape =
         const w = Number(it.width || 0);
         const h = Number(it.height || 0);
         const title = String(it.title || '');
-        if (w < 550 || h < 400) return false;
+        if (w < 750 || h < 500) return false;
         if (BAD_TITLE_PATTERN.test(title)) return false;
         if (it.filetype && !/^(jpe?g|png|webp)$/i.test(String(it.filetype))) return false;
         const ratio = w / h;
@@ -296,8 +296,8 @@ async function fetchOpenversePhoto(query, sceneIndex, state, { preferLandscape =
     const keyUrl = item.url || item.thumbnail;
     if (!keyUrl || state.usedUrls.has(keyUrl)) continue;
 
-    // Ưu tiên thumbnail chất lượng cao của Openverse (ổn định, không bị 403) rồi mới tới URL gốc
-    const urlsToTry = [item.thumbnail, item.url].filter(Boolean);
+    // Ưu tiên ảnh gốc Full HD (item.url) để không bị bể hạt, chỉ fallback thumbnail khi nguồn gốc chặn 403
+    const urlsToTry = [item.url, item.thumbnail].filter(Boolean);
     for (const u of urlsToTry) {
       try {
         const imgRes = await fetch(u, {
@@ -328,7 +328,7 @@ async function fetchWikimediaPhoto(query, sceneIndex, state, { preferLandscape =
     const apiUrl =
       `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*` +
       `&generator=search&gsrnamespace=6&gsrlimit=14&gsrsearch=${encodeURIComponent(q)}` +
-      `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1280`;
+      `&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1440`;
     const res = await fetch(apiUrl, {
       headers: { 'User-Agent': UA },
       signal: AbortSignal.timeout(18000),

@@ -26,6 +26,7 @@ import {
 } from './channel-utils.mjs';
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
+import { buildSmartLandscapeBgFilter } from './media-frame-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -439,11 +440,13 @@ async function buildStoryVideo() {
     fs.writeFileSync(chLabelFile, sanitizeDisplayText(ch.chapter_title), 'utf8');
 
     const isNostalgia8x = opts.channel === 'ky-uc-8x-radio' || contentConfig.story_mode === 'nostalgia_8x';
+    const storyGrade = isNostalgia8x
+      ? 'colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=brightness=-0.06:contrast=1.10:saturation=0.86,noise=alls=5:allf=t+u,vignette=PI/4.8'
+      : 'eq=brightness=-0.12:contrast=1.15:saturation=0.82';
+    const bg169Filter = hasImg
+      ? buildSmartLandscapeBgFilter({ filePath: imgFull, gradeFilter: storyGrade, outW: 1280, outH: 720, fps: 15 })
+      : `[0:v]${storyGrade},setsar=1[bg169]`;
     const vfParts = [
-      'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720',
-      isNostalgia8x
-        ? 'colorbalance=rs=0.05:gs=0.02:bs=-0.05:rm=0.04:bm=-0.04,eq=brightness=-0.06:contrast=1.10:saturation=0.86,noise=alls=5:allf=t+u,vignette=PI/4.8'
-        : 'eq=brightness=-0.12:contrast=1.15:saturation=0.82',
       'drawbox=x=0:y=0:w=1280:h=86:color=black@0.68:t=fill',
       'drawbox=x=0:y=612:w=1280:h=108:color=black@0.76:t=fill',
       `drawbox=x=42:y=628:w=6:h=72:color=${themeBadgeBg}:t=fill`,
@@ -480,7 +483,8 @@ async function buildStoryVideo() {
           })
         : [];
     const segFc = [
-      `[0:v]${vfParts.join(',')},` +
+      bg169Filter,
+      `[bg169]${vfParts.join(',')},` +
         `drawbox=x=0:y=0:w=iw:h=6:color=white@0.18:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${chDur.toFixed(3)})':h=6:color=${themeAccent}@0.95:t=fill` +
         `${storyFollowOps.length ? ',' + storyFollowOps.join(',') : ''}[vbase]`,

@@ -23,6 +23,7 @@ import {
 import { synthesizeNaturalSpeech } from './tts-engine.mjs';
 import { buildSyncedCaptionFilters } from './caption-utils.mjs';
 import { buildFollowCtaFilters } from './follow-cta-utils.mjs';
+import { buildSmartPortraitBgFilter } from './media-frame-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -284,19 +285,34 @@ function renderReelSceneClip({ data, scene, sceneIdx, totalScenes, dur, wavPath,
 
   if (bgVid) {
     inputs.push('-stream_loop', '-1', '-i', bgVid);
-    filters.push(`[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=${fps},setsar=1[bg]`);
+    filters.push(
+      buildSmartPortraitBgFilter({
+        filePath: bgVid,
+        isVideo: true,
+        fps,
+        totalFrames,
+        sceneIndex: sceneIdx,
+        borderColor: '#38BDF8@0.90',
+        maxFrameW: 996,
+        maxFrameH: 604,
+        centerY: 855,
+      }).filterStr
+    );
   } else if (bgImg) {
-    inputs.push('-loop', '1', '-i', bgImg);
-    const m = sceneIdx % 4;
-    const zp =
-      m === 0
-        ? `z='min(zoom+0.0009,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
-        : m === 1
-          ? `z='1.09':x='(iw-iw/zoom)*on/${totalFrames}':y='ih/2-(ih/zoom/2)'`
-          : m === 2
-            ? `z='max(1.13-0.0008*on,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'`
-            : `z='1.09':x='(iw-iw/zoom)*(1-on/${totalFrames})':y='ih/2-(ih/zoom/2)'`;
-    filters.push(`[0:v]scale=1280:2276:force_original_aspect_ratio=increase,crop=1280:2276,zoompan=${zp}:d=${totalFrames}:s=1080x1920:fps=${fps},setsar=1[bg]`);
+    inputs.push('-loop', '1', '-t', dur.toFixed(2), '-i', bgImg);
+    filters.push(
+      buildSmartPortraitBgFilter({
+        filePath: bgImg,
+        isVideo: false,
+        fps,
+        totalFrames,
+        sceneIndex: sceneIdx,
+        borderColor: '#38BDF8@0.90',
+        maxFrameW: 996,
+        maxFrameH: 604,
+        centerY: 855,
+      }).filterStr
+    );
   } else {
     inputs.push('-f', 'lavfi', '-i', `color=c=#0F172A:s=1080x1920:r=${fps}:d=${dur.toFixed(2)}`);
     filters.push('[0:v]setsar=1[bg]');
@@ -323,8 +339,8 @@ function renderReelSceneClip({ data, scene, sceneIdx, totalScenes, dur, wavPath,
   });
 
   const ops = [
-    'drawbox=x=0:y=0:w=iw:h=ih:color=#020617@0.18:t=fill',
-    'drawbox=x=0:y=ih*0.58:w=iw:h=ih*0.26:color=#020617@0.32:t=fill',
+    'drawbox=x=0:y=0:w=iw:h=ih:color=#020617@0.12:t=fill',
+    'drawbox=x=0:y=ih*0.615:w=iw:h=ih*0.23:color=#020617@0.32:t=fill',
     `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(topTxt)}':expansion=none:fontcolor=#0F172A:fontsize=40:x=(w-text_w)/2:y=156:box=1:boxcolor=#FACC15@0.96:boxborderw=18`,
     `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(stagTxt)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=248:box=1:boxcolor=${stagColor}@0.96:boxborderw=14`,
     `drawtext=fontfile='${esc(sceneIdx === 0 ? extraFont : boldFont)}':textfile='${esc(kfTxt)}':expansion=none:fontcolor=#FEF08A:fontsize=${sceneIdx === 0 ? 48 : 38}:line_spacing=12:x=(w-text_w)/2:y=334:box=1:boxcolor=#0F172A@0.86:boxborderw=18:borderw=2:bordercolor=black@0.90`,
@@ -458,7 +474,7 @@ function renderChapterFrame16x9({ data, chapter, idxNum, totalChapters, dayDir, 
 
   const filters = [];
   if (bgImg) {
-    filters.push('[1:v]scale=500:430:force_original_aspect_ratio=increase,crop=500:430,eq=contrast=1.08[photo]');
+    filters.push('[1:v]scale=500:430:force_original_aspect_ratio=decrease:flags=lanczos,pad=500:430:(ow-iw)/2:(oh-ih)/2:color=#0B1220,unsharp=5:5:0.45:3:3:0.0,eq=contrast=1.06[photo]');
   }
 
   filters.push(

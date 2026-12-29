@@ -296,7 +296,7 @@ async function main() {
     vFilters.push(
       `[0:v]tpad=stop_mode=clone:stop_duration=2,split=2[bgraw][fgraw]`,
       `[bgraw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=18:3,eq=brightness=-0.28:contrast=1.08[vbg]`,
-      `[fgraw]scale=1080:610:force_original_aspect_ratio=decrease[vfg]`,
+      `[fgraw]scale=1080:610:force_original_aspect_ratio=decrease:flags=lanczos,unsharp=5:5:0.35:3:3:0.0[vfg]`,
       `[vbg][vfg]overlay=x=(W-w)/2:y=520+(610-h)/2[vcomp]`,
       `[vcomp]` +
         `drawbox=x=0:y=516:w=1080:h=6:color=#F59E0B:t=fill,` +
