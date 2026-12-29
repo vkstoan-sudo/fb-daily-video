@@ -97,6 +97,24 @@
       "post_id": "122102687433599529",
       "state": "PUBLISHED",
       "published_at": "2026-12-29T03:52:14.327Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-29-evening",
+      "date": "2026-12-29",
+      "slot": "evening",
+      "episode": 7,
+      "recipe_id": "ba-chi-quay-gion-bi-noi-chien",
+      "topic": "Thịt ba chỉ quay giòn bì nổ rộp rộp bằng nồi chiên không dầu (Nồi chiên không dầu triệu view)",
+      "title": "BẾP NGON MỖI NGÀY #07: Thịt ba chỉ quay giòn bì nổ rộp rộp bằng nồi chiên không dầu",
+      "mode": "reels",
+      "video_id": "1172352459127274",
+      "post_id": "122102994213599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-29T10:20:05.428Z",
+      "youtube_video_id": "zkGDXdJIrJc",
+      "youtube_url": "https://youtube.com/shorts/zkGDXdJIrJc",
+      "youtube_privacy": "public"
     }
   ]
 }
