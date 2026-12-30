@@ -49,7 +49,13 @@ async function searchPixabayVideo(query, apiKey, state) {
   if (!hits) {
     try {
       const url = `https://pixabay.com/api/videos/?key=${encodeURIComponent(apiKey)}&q=${encodeURIComponent(query)}&per_page=12&safesearch=true`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(15000),
+      });
       if (!res.ok) return null;
       const data = await res.json();
       hits = (data.hits || []).filter((v) => Number(v.duration || 0) >= 4 && Number(v.duration || 0) <= 50);

@@ -96,8 +96,17 @@ async function main() {
   const boldFont = resolveDedicatedVietnameseFont('bold');
   const voice = cfg.voice || 'vi-VN-NamMinhNeural';
   const rate = cfg.speech_rate || '+10%';
-  const bgmFile = path.join(ROOT_DIR, cfg.bgm_file || 'assets/bgm-ambient.mp3');
-  const bgmVol = Number(cfg.bgm_volume ?? 0.10);
+  const isFoodTheme =
+    dub.source?.vn_theme?.bgmHint === 'cooking' ||
+    /nhà bếp|ẩm thực|nấu ăn/i.test(String(dub.product?.category || dub.source?.category || ''));
+  const cookingBgm = path.join(ROOT_DIR, 'assets', 'bgm-cooking.mp3');
+  const bgmFile =
+    isFoodTheme && fs.existsSync(cookingBgm)
+      ? cookingBgm
+      : path.join(ROOT_DIR, cfg.bgm_file || 'assets/bgm-ambient.mp3');
+  const bgmVol = Number(cfg.bgm_volume ?? 0.13);
+  const openingSfx = path.join(ROOT_DIR, 'assets', 'sfx', 'whoosh.wav');
+  const hasOpeningSfx = fs.existsSync(openingSfx);
 
   const videoDur = Number(dub.effective_duration || dub.source?.video_meta?.duration || 30);
   const isPortrait = Boolean(dub.source?.video_meta?.isPortrait);
@@ -213,9 +222,14 @@ async function main() {
 
   const badgeText = cfg.badge_text || 'TRẠM VIETSUB 24/7 | LỒNG TIẾNG';
   const badgeBg = cfg.badge_bg && String(cfg.badge_bg).startsWith('#') ? cfg.badge_bg : '#DC2626';
-  const creditText = cfg.cta_bar_text
-    ? cfg.cta_bar_text
-    : `Nguồn: Bilibili (${dub.source?.bvid || 'CN'}) | THÍCH & BÌNH LUẬN NGAY!`;
+  const srcPlatform = dub.source?.platform || 'bilibili-open';
+  const defaultCredit =
+    srcPlatform === 'pixabay-cc0'
+      ? 'Nguồn: Pixabay CC0 | THÍCH & BÌNH LUẬN NGAY!'
+      : srcPlatform === 'acfun-ugc'
+        ? `Nguồn: AcFun (${dub.source?.bvid || 'UGC'}) | THÍCH & BÌNH LUẬN NGAY!`
+        : `Nguồn: Bilibili (${dub.source?.bvid || 'CN'}) | THÍCH & BÌNH LUẬN NGAY!`;
+  const creditText = cfg.cta_bar_text ? cfg.cta_bar_text : defaultCredit;
 
   const badgeFile = writeTxt('badge', badgeText);
   const hookFile = writeTxt('hook', wrapLines(dub.top_banner || dub.vi_title, 20, 2));
@@ -249,14 +263,21 @@ async function main() {
     }
   }
 
-  const hasOrigAudio = Boolean(dub.source?.video_meta?.hasAudio);
+  // BẢO VỆ BẢN QUYỀN TUYỆT ĐỐI: Tắt 100% âm thanh gốc Trung Quốc (0% leak nhạc nền bản quyền Douyin/Bilibili -> 0% Content ID!)
   const hasBgm = fs.existsSync(bgmFile);
+  const isChineseSource = srcPlatform !== 'pixabay-cc0';
 
   const finalInputs = ['-i', sourcePath, '-i', dubTrackWav];
+  let nextIdx = 2;
   let bgmInputIdx = -1;
   if (hasBgm) {
     finalInputs.push('-stream_loop', '-1', '-i', bgmFile);
-    bgmInputIdx = 2;
+    bgmInputIdx = nextIdx++;
+  }
+  let sfxInputIdx = -1;
+  if (hasOpeningSfx) {
+    finalInputs.push('-i', openingSfx);
+    sfxInputIdx = nextIdx++;
   }
 
   // Bảng nút đỏ nhấp nháy kêu gọi bấm Theo dõi / Đăng ký nổi bật ở 4 giây cuối video!
@@ -274,33 +295,35 @@ async function main() {
         : 'ĐÓN XEM CLIP HOT VIETSUB MỖI NGÀY',
   });
 
+  // Biên tập sáng tạo chống watermark góc + nâng độ nét (cắt nhẹ 3% mép ngoài đối với clip TQ để sạch logo góc & khác dấu vân tay gốc!)
+  const cleanCrop = isChineseSource ? 'crop=iw*0.94:ih*0.94,' : '';
+  const colorPolish = 'eq=contrast=1.05:saturation=1.07:brightness=0.01,unsharp=5:5:0.38:3:3:0.0';
+
   // Video filter graph: giữ sắc nét tối đa cho cả video gốc Ngang và Dọc
   const vFilters = [];
   if (isPortrait) {
-    // Video dọc: phủ đầy 1080x1920 + thanh rạp hát che sạch phụ đề chữ Trung cũ + tiêu đề Hook 4s phía trên + CTA Follow 4s cuối
+    // Video dọc: cắt sạch 3% viền watermark góc -> phủ đầy 1080x1920 Lanczos + thanh rạp hát che sạch phụ đề chữ Trung cũ + CTA Follow 4s cuối
     vFilters.push(
-      `[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,setsar=1,tpad=stop_mode=clone:stop_duration=2,` +
-        `drawbox=x=0:y=0:w=1080:h=240:color=#020617@0.48:t=fill,` +
-        `drawbox=x=32:y=1265:w=1016:h=265:color=#020617@0.90:t=fill,` +
+      `[0:v]${cleanCrop}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,${colorPolish},setsar=1,tpad=stop_mode=clone:stop_duration=2,` +
+        `drawbox=x=0:y=0:w=1080:h=268:color=#020617@0.96:t=fill,` +
+        `drawbox=x=0:y=266:w=1080:h=5:color=#F59E0B@0.92:t=fill,` +
+        `drawbox=x=32:y=1265:w=1016:h=265:color=#020617@0.92:t=fill,` +
         `drawbox=x=32:y=1265:w=1016:h=5:color=#F59E0B@0.92:t=fill,` +
         `drawbox=x=0:y=0:w=iw:h=14:color=white@0.25:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${finalDur.toFixed(3)})':h=14:color=#F59E0B@0.98:t=fill,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=140:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
-        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=50:line_spacing=12:x=(w-text_w)/2:y=245:box=1:boxcolor=#0F172A@0.88:boxborderw=20:borderw=4:bordercolor=black:enable='between(t,0,4.0)',` +
+        `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(hookFile)}':expansion=none:fontcolor=#FEF08A:fontsize=50:line_spacing=12:x=(w-text_w)/2:y=245:box=1:boxcolor=#0F172A@0.88:boxborderw=20:borderw=4:bordercolor=black:enable='between(t,0,4.5)',` +
         `drawtext=fontfile='${esc(boldFont)}':textfile='${esc(creditFile)}':expansion=none:fontcolor=#FDE68A:fontsize=25:x=(w-text_w)/2:y=1565:box=1:boxcolor=#0F172A@0.86:boxborderw=12,` +
         `${allCapFilters.join(',')},${followCtaFilters.join(',')}[vout]`
     );
   } else {
-    // Video ngang 16:9: nền mờ tối từ chính video + khung video gốc 1080x610 sắc nét ở giữa (không mất mặt nhân vật!)
-    // + tiêu đề lớn đỏ/vàng phía trên + Vietsub CapCut khổng lồ ngay dưới khung hình + CTA Follow 4s cuối!
+    // Video ngang 16:9: nền bokeh mờ siêu nhanh + Khung Cinema 1004x570 sắc nét Lanczos có viền vàng giữa màn hình (0% che mặt, 0% đè phụ đề!)
     vFilters.push(
-      `[0:v]tpad=stop_mode=clone:stop_duration=2,split=2[bgraw][fgraw]`,
-      `[bgraw]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=18:3,eq=brightness=-0.28:contrast=1.08[vbg]`,
-      `[fgraw]scale=1080:610:force_original_aspect_ratio=decrease:flags=lanczos,unsharp=5:5:0.35:3:3:0.0[vfg]`,
-      `[vbg][vfg]overlay=x=(W-w)/2:y=520+(610-h)/2[vcomp]`,
+      `[0:v]${cleanCrop}tpad=stop_mode=clone:stop_duration=2,split=2[bgraw][fgraw]`,
+      `[bgraw]scale=270:480:force_original_aspect_ratio=increase:flags=fast_bilinear,crop=270:480,gblur=sigma=10,scale=1080:1920:flags=bilinear,eq=brightness=-0.28:saturation=0.86,setsar=1[vbg]`,
+      `[fgraw]scale=1004:570:force_original_aspect_ratio=decrease:flags=lanczos,${colorPolish},pad=iw+12:ih+12:6:6:color=#F59E0B@0.92,setsar=1[vfg]`,
+      `[vbg][vfg]overlay=x=(W-w)/2:y=535+(582-h)/2,setsar=1[vcomp]`,
       `[vcomp]` +
-        `drawbox=x=0:y=516:w=1080:h=6:color=#F59E0B:t=fill,` +
-        `drawbox=x=0:y=1130:w=1080:h=6:color=#F59E0B:t=fill,` +
         `drawbox=x=0:y=0:w=iw:h=14:color=white@0.25:t=fill,` +
         `drawbox=x=0:y=0:w='iw*min(1,t/${finalDur.toFixed(3)})':h=14:color=#F59E0B@0.98:t=fill,` +
         `drawtext=fontfile='${esc(extraFont)}':textfile='${esc(badgeFile)}':expansion=none:fontcolor=white:fontsize=34:x=(w-text_w)/2:y=155:box=1:boxcolor=${badgeBg}@0.95:boxborderw=18,` +
@@ -310,20 +333,20 @@ async function main() {
     );
   }
 
-  // Audio mix: Lồng tiếng Việt (chính) + tiếng gốc 8% (giữ không khí) + nhạc nền CC0 auto-ducking (sạch bản quyền)
+  // Audio mix SẠCH BẢN QUYỀN 100%: Giọng lồng tiếng Việt (chính) + nhạc nền CC0 auto-ducking + tiếng mở đầu whoosh CC0 (0% tiếng gốc Trung Quốc!)
   const aFilters = [];
   const mixInputs = ['[vmain]'];
   aFilters.push(`[1:a]asplit=2[vmain][vsc]`);
-  if (hasOrigAudio) {
-    aFilters.push(`[0:a]aresample=44100,aformat=channel_layouts=stereo,highpass=f=250,volume=0.08[orig]`);
-    mixInputs.push('[orig]');
-  }
   if (bgmInputIdx >= 0) {
     aFilters.push(
       `[${bgmInputIdx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=${bgmVol}[bgmraw]`,
       `[bgmraw][vsc]sidechaincompress=threshold=0.03:ratio=4:attack=25:release=350[bgm]`
     );
     mixInputs.push('[bgm]');
+  }
+  if (sfxInputIdx >= 0) {
+    aFilters.push(`[${sfxInputIdx}:a]aresample=44100,aformat=channel_layouts=stereo,volume=0.38[sfx0]`);
+    mixInputs.push('[sfx0]');
   }
   aFilters.push(
     `${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.95[aout]`

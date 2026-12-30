@@ -86,22 +86,22 @@ function isDubPlanProperVietnamese(plan) {
 
 async function restoreVietnameseDiacritics(plan, apiKey) {
   const fixPrompt = `JSON dưới đây bị thiếu dấu tiếng Việt (hoặc sót chữ Trung Quốc). Hãy KHÔI PHỤC ĐẦY ĐỦ 100% DẤU TIẾNG VIỆT CHUẨN (ă, â, đ, ê, ô, ơ, ư, sắc, huyền, hỏi, ngã, nặng) cho toàn bộ trường văn bản (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`), giữ nguyên cấu trúc JSON, giữ nguyên start_sec, end_sec, pace, tuyệt đối KHÔNG để sót chữ Hán. Trả về DUY NHẤT JSON hợp lệ:\n${JSON.stringify(plan)}`;
-  for (const model of ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest']) {
+  for (const model of ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash']) {
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(65000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: fixPrompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         }
       );
       const data = await res.json();
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
       if (res.ok && !data.error && raw) {
         const fixed = parseModelJson(raw);
         if (isDubPlanProperVietnamese(fixed)) {
@@ -172,6 +172,13 @@ async function deleteGeminiFile(fileName, apiKey) {
 
 async function generateReviewDub({ fileUri, sourceMeta, effectiveDur, contentConfig, apiKey }) {
   const prod = sourceMeta.product;
+  const sourceCreditLabel =
+    sourceMeta.platform === 'pixabay-cc0'
+      ? 'Nguồn hình ảnh minh họa: Pixabay CC0'
+      : sourceMeta.platform === 'acfun-ugc'
+        ? `Nguồn clip demo: AcFun @${sourceMeta.author}`
+        : `Nguồn clip demo: Bilibili @${sourceMeta.author}`;
+
   const prompt = `Bạn là KOL Reviewer đồ gia dụng & công nghệ triệu view cho kênh **${contentConfig.page_name}** (chuyên review chân thật, súc tích, dễ chốt đơn các món đồ gia dụng thông minh & đồ tiện ích hot trên Shopee).
 
 SẢN PHẨM CHÍNH ĐANG REVIEW (KHỚP 100% VỚI LINK SHOPEE GẮN Ở BÌNH LUẬN ĐẦU TIÊN):
@@ -179,12 +186,12 @@ SẢN PHẨM CHÍNH ĐANG REVIEW (KHỚP 100% VỚI LINK SHOPEE GẮN Ở BÌNH 
 - Tên gọi ngắn: ${prod.short_name}
 - Nhóm hàng: ${prod.category}
 - Điểm ăn tiền nổi bật: ${prod.selling_points}
-- Video demo thực tế dài: ${effectiveDur.toFixed(1)} giây (Nguồn Bilibili @${sourceMeta.author})
+- Video minh họa/demo dài: ${effectiveDur.toFixed(1)} giây (${sourceCreditLabel} | Kiểm định hình ảnh: ${sourceMeta.audit?.reason_vi || 'Rõ nét'})
 
-NHIỆM VỤ CỦA BẠN (XEM KỸ TỪNG CẢNH DEMO TRONG VIDEO):
+NHIỆM VỤ CỦA BẠN (XEM KỸ TỪNG CẢNH TRONG VIDEO):
 1. Viết kịch bản **REVIEW LỒNG TIẾNG VIỆT + VIETSUB** gồm 5 đến 9 phân đoạn liên tiếp (segments) phủ từ 0.0s đến ${Math.max(5, effectiveDur - 0.5).toFixed(1)}s:
    - Đoạn 1 (0.0s): Mở bằng câu **Hook chốt sự chú ý trong 2 giây đầu** (KHÔNG chào "Xin chào các bạn..."). Ví dụ: "Bảo sao món đồ này đang cháy hàng trên Shopee..." hoặc "Nhà ai hay gặp cảnh này thì sắm ngay em này!".
-   - Các đoạn giữa: Bám sát đúng hình ảnh test sản phẩm đang chạy trong video, nêu rõ **3 lợi ích thực tế** + nhận xét công tâm như người dùng thật (tuyệt đối KHÔNG bịa giá tiền cụ thể).
+   - Các đoạn giữa: Bám sát đúng hình ảnh đang chạy trên từng giây video, nêu rõ **3 lợi ích thực tế** của **${prod.short_name}** + nhận xét công tâm như người dùng thật (tuyệt đối KHÔNG bịa giá tiền cụ thể, KHÔNG đọc tên thương hiệu lạ không liên quan nếu có trong clip).
    - Đoạn cuối: Kết gọn cực tự nhiên **kết hợp cả 2 lời kêu gọi bấm link Shopee + bấm Theo dõi kênh**: **"Link săn sale chính hãng mình ghim ngay dưới bình luận đầu tiên, nhớ bấm Theo dõi kênh để mỗi ngày săn thêm món đồ hay giá hời nhé!"**
    - **QUY TẮC TỐC ĐỘ**: Mỗi đoạn \`vi_dub\` dài tối đa **3.4 từ/giây** để giọng đọc khớp mượt khung hình, không bao giờ bị tràn.
 2. **BẮT BUỘC 100% TIẾNG VIỆT CÓ ĐẦY ĐỦ DẤU THANH ĐIỆU**:
@@ -196,7 +203,7 @@ Trả về DUY NHẤT 1 JSON hợp lệ:
 {
   "vi_title": "Tiêu đề tiếng Việt có dấu hấp dẫn về ${prod.short_name} (tối đa 85 ký tự)",
   "top_banner": "Tiêu đề Hook siêu ngắn in cực to trên video (tối đa 8 từ tiếng Việt CÓ DẤU, KHÔNG emoji)",
-  "caption": "Caption review 2-3 câu tự nhiên cho Facebook Reels & YouTube Shorts (KHÔNG chèn URL trong caption để an toàn Reach, nhắc nhẹ xem link ở bình luận đầu tiên) + ghi 'Nguồn clip: Bilibili @${sourceMeta.author}' + hashtags ${(contentConfig.default_hashtags || []).join(' ')}",
+  "caption": "Caption review 2-3 câu tự nhiên cho Facebook Reels & YouTube Shorts (KHÔNG chèn URL trong caption để an toàn Reach, nhắc nhẹ xem link ở bình luận đầu tiên) + ghi '${sourceCreditLabel}' + hashtags ${(contentConfig.default_hashtags || []).join(' ')}",
   "first_comment": "Câu hỏi kéo tương tác ngắn về ${prod.short_name} (1 câu tiếng Việt có dấu)",
   "cta_banner": "LINK SĂN SALE SHOPEE CHÍNH HÃNG Ở BÌNH LUẬN ĐẦU TIÊN!",
   "segments": [
@@ -213,10 +220,10 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm".`
 
   const candidates = [
     process.env.GEMINI_VIDEO_MODEL,
-    'gemini-2.5-flash',
-    'gemini-flash-latest',
-    'gemini-2.5-flash-lite',
     'gemini-flash-lite-latest',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
@@ -230,14 +237,14 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm".`
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(90000),
+          signal: AbortSignal.timeout(120000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ fileData: { mimeType: 'video/mp4', fileUri } }, { text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.7, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
         if (res.ok && !data.error && raw) {
           let parsed = parseModelJson(raw);
           if (!isDubPlanProperVietnamese(parsed)) {
@@ -276,30 +283,46 @@ async function main() {
   const recentBvids = posts.slice(-150).map((p) => p.bvid).filter(Boolean);
   const recentProductIds = posts.map((p) => p.product_id).filter(Boolean);
 
-  console.log(`🛒 [1/3] Đang chọn sản phẩm Shopee Affiliate & tải clip review thật từ Bilibili (${runKey})...`);
+  console.log(`🛒 [1/3] Đang chọn sản phẩm Shopee Affiliate & săn clip sạch bản quyền có kiểm định hình thật (${runKey})...`);
   const rawSourcePath = path.join(dayDir, 'source-raw.mp4');
   const sourceMeta = await fetchMatchingGadgetVideo({
     recentBvids,
     recentProductIds,
     forcedProductId: opts.product,
     outMp4Path: rawSourcePath,
+    workDir: dayDir,
+    geminiApiKey: apiKey,
+    pixabayApiKey: (process.env.PIXABAY_API_KEY || '').trim(),
   });
   console.log(`  ✅ Sản phẩm khớp 1-1: ${sourceMeta.product.name} (${sourceMeta.product.shopee_url})`);
   console.log(
-    `  ✅ Đã tải clip test thật: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, ${sourceMeta.views.toLocaleString()} views)`
+    `  ✅ Đã chọn nguồn [${sourceMeta.platform || 'bilibili-open'}]: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, khớp ${sourceMeta.audit?.relevance_score || '-'}/10)`
   );
 
-  // Cắt gọn đoạn demo đắt giá <= 58s (nếu clip gốc > 70s, bỏ qua 4s mở đầu chậm để vào thẳng cảnh test sản phẩm!)
+  // Cắt đúng đoạn demo đắt giá do Gemini Vision chọn (<= 56s, bỏ sạch mở đầu dài / outro logo)
   const sourcePath = path.join(dayDir, 'source.mp4');
-  let effectiveDur = sourceMeta.video_meta.duration;
-  if (effectiveDur > MAX_CLIP_SEC) {
-    const startSkip = effectiveDur > 75 ? '4' : '0';
+  const rawDur = sourceMeta.video_meta.duration;
+  const trimStart = Math.max(0, Number(sourceMeta.recommended_start_sec || (rawDur > 75 ? 4 : 0)));
+  const trimEnd = Math.min(rawDur, Number(sourceMeta.recommended_end_sec || Math.min(rawDur, trimStart + MAX_CLIP_SEC)));
+  const trimLen = Math.min(MAX_CLIP_SEC, Math.max(16, trimEnd - trimStart));
+
+  let effectiveDur = rawDur;
+  if (trimStart > 0.5 || rawDur > trimLen + 1.0) {
     runFfmpeg(
-      ['-y', '-ss', startSkip, '-i', rawSourcePath, '-t', String(MAX_CLIP_SEC), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-c:a', 'aac', '-b:a', '128k', sourcePath],
-      'trim-gadget-source'
+      [
+        '-y',
+        '-ss', trimStart.toFixed(2),
+        '-i', rawSourcePath,
+        '-t', trimLen.toFixed(2),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '96k',
+        '-movflags', '+faststart',
+        sourcePath,
+      ],
+      'trim-gadget-golden-window'
     );
     fs.unlinkSync(rawSourcePath);
-    effectiveDur = probeVideoFile(sourcePath)?.duration || MAX_CLIP_SEC;
+    effectiveDur = probeVideoFile(sourcePath)?.duration || trimLen;
   } else {
     fs.renameSync(rawSourcePath, sourcePath);
   }

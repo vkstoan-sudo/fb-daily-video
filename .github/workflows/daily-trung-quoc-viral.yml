@@ -88,10 +88,11 @@ jobs:
           echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
           echo "slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
 
-      - name: 1. Quét video Trung Quốc viral (Bilibili Popular) & Gemini Multimodal xem/dịch Vietsub + Lồng tiếng
+      - name: 1. Quét đa nguồn sạch bản quyền (Bilibili mở + AcFun + Pixabay CC0) & AI kiểm định 6 khung hình + dịch Vietsub
         if: steps.check_ready.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: node scripts/generate-cn-dub.mjs --channel trung-quoc-viral --date "${{ steps.vn_run.outputs.date }}" --slot "${{ steps.vn_run.outputs.slot }}"
 
       - name: 2. Thu âm Lồng tiếng Việt, đốt Vietsub CapCut & trộn nhạc CC0 sạch bản quyền (1080x1920)

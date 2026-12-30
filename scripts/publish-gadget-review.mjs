@@ -233,6 +233,8 @@ async function main() {
     product_id: dub.product?.id || '',
     product_name: dub.product?.name || '',
     shopee_url: dub.product?.shopee_url || '',
+    source_platform: dub.source?.platform || 'bilibili-open',
+    audit_score: dub.source?.audit?.relevance_score || null,
     bvid: dub.source?.bvid || '',
     title: dub.vi_title || '',
     fb_reel_url: fbReel?.url || '',
@@ -244,31 +246,47 @@ async function main() {
   const tgToken = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
   const tgChat = (process.env.TELEGRAM_CHAT_ID || '').trim();
   if (tgToken && tgChat && fs.existsSync(reelPath)) {
+    const srcTag = dub.source?.platform || 'bilibili-open';
+    const scoreTag = dub.source?.audit?.relevance_score ? ` | Khớp: ${dub.source.audit.relevance_score}/10` : '';
     const lines = [
       `🛒 <b>${escapeHtml(cfg.page_name)}</b> (${opts.slot === 'morning' ? '10:30 sáng' : '19:30 tối'})`,
       `📦 <b>${escapeHtml(dub.product?.short_name || dub.vi_title || '')}</b>`,
+      `🛡️ Nguồn sạch [${escapeHtml(srcTag)}]: ${escapeHtml(dub.source?.bvid || '')}${escapeHtml(scoreTag)}`,
       `🔗 Link Shopee khớp 1-1: ${escapeHtml(dub.product?.shopee_url || '')}`,
     ];
     if (fbReel?.url) lines.push(`🎬 FB Reels: ${fbReel.url}`);
     if (ytShort?.url) lines.push(`⚡ YT Shorts: ${ytShort.url}`);
 
-    const buf = fs.readFileSync(reelPath);
-    if (buf.length <= 48 * 1024 * 1024) {
-      const form = new FormData();
-      form.append('chat_id', tgChat);
-      form.append('caption', lines.join('\n').slice(0, 1020));
-      form.append('parse_mode', 'HTML');
-      form.append('supports_streaming', 'true');
-      form.append('video', new Blob([buf], { type: 'video/mp4' }), 'goc-do-tien-ich.mp4');
-      await fetch(`https://api.telegram.org/bot${tgToken}/sendVideo`, { method: 'POST', body: form });
-    } else {
-      await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: tgChat, text: lines.join('\n'), parse_mode: 'HTML' }),
-      });
+    try {
+      const buf = fs.readFileSync(reelPath);
+      if (buf.length <= 45 * 1024 * 1024) {
+        const form = new FormData();
+        form.append('chat_id', tgChat);
+        form.append('caption', lines.join('\n').slice(0, 1020));
+        form.append('parse_mode', 'HTML');
+        form.append('supports_streaming', 'true');
+        form.append('video', new Blob([buf], { type: 'video/mp4' }), 'goc-do-tien-ich.mp4');
+        const tgRes = await fetch(`https://api.telegram.org/bot${tgToken}/sendVideo`, {
+          method: 'POST',
+          body: form,
+          signal: AbortSignal.timeout(45000),
+        });
+        if (!tgRes.ok) throw new Error(`Telegram sendVideo HTTP ${tgRes.status}`);
+      } else {
+        throw new Error('Video lớn hơn 45MB');
+      }
+      console.log('✅ Đã gửi video Review Đồ Tiện Ích lên Telegram!');
+    } catch (tgErr) {
+      console.warn(`⚠️ Lỗi gửi file video Telegram (${tgErr.message}), chuyển sang gửi tin nhắn link...`);
+      try {
+        await fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: tgChat, text: lines.join('\n'), parse_mode: 'HTML' }),
+          signal: AbortSignal.timeout(20000),
+        });
+      } catch {}
     }
-    console.log('✅ Đã gửi video Review Đồ Tiện Ích lên Telegram!');
   }
 }
 

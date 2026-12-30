@@ -92,10 +92,11 @@ jobs:
           echo "date=$RUN_DATE" >> "$GITHUB_OUTPUT"
           echo "slot=$RUN_SLOT" >> "$GITHUB_OUTPUT"
 
-      - name: 1. Chọn sản phẩm Shopee Affiliate 1-1, tải clip test thật & biên dịch Review lồng tiếng có dấu
+      - name: 1. Chọn sản phẩm Shopee 1-1, săn đa nguồn sạch bản quyền & AI kiểm định khớp hình 6 khung + viết Review có dấu
         if: steps.check_ready.outputs.ready == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: |
           PROD_ARG=""
           if [ -n "${{ github.event.inputs.product }}" ]; then

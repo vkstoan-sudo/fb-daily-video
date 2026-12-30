@@ -140,7 +140,7 @@ function isDubPlanProperVietnamese(plan) {
 
 async function restoreVietnameseDiacritics(plan, apiKey) {
   const fixPrompt = `JSON dưới đây bị thiếu dấu tiếng Việt (hoặc sót chữ Trung Quốc). Hãy KHÔI PHỤC ĐẦY ĐỦ 100% DẤU TIẾNG VIỆT CHUẨN (ă, â, đ, ê, ô, ơ, ư, sắc, huyền, hỏi, ngã, nặng) cho toàn bộ các trường văn bản tiếng Việt (\`vi_title\`, \`top_banner\`, \`caption\`, \`first_comment\`, \`cta_banner\`, \`vi_dub\`, \`vi_sub\`), giữ nguyên cấu trúc JSON, giữ nguyên start_sec, end_sec, pace, và KHÔNG để sót bất kỳ chữ Hán nào. Trả về DUY NHẤT JSON hợp lệ:\n${JSON.stringify(plan)}`;
-  const models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest'];
+  const models = ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-3.5-flash'];
   for (const model of models) {
     try {
       const res = await fetch(
@@ -148,15 +148,15 @@ async function restoreVietnameseDiacritics(plan, apiKey) {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(65000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: fixPrompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         }
       );
       const data = await res.json();
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
       if (res.ok && !data.error && raw) {
         const fixed = parseModelJson(raw);
         if (isDubPlanProperVietnamese(fixed)) {
@@ -180,17 +180,25 @@ async function analyzeAndDubWithGemini({ fileUri, sourceMeta, effectiveDur, cont
     ? `- **GU NỘI DUNG VIỆT NAM ĐÃ CHỌN**: ${vnTheme.labelVi}\n- **PHONG CÁCH LỒNG TIẾNG BẮT BUỘC**: ${vnTheme.dubbingToneVi}\n`
     : '';
   const extraTags = vnTheme?.hashtags ? [...new Set([...(contentConfig.default_hashtags || []), ...vnTheme.hashtags])] : contentConfig.default_hashtags || [];
+  const sourceCreditLabel =
+    sourceMeta.platform === 'pixabay-cc0'
+      ? 'Nguồn hình ảnh: Pixabay CC0 (Sạch bản quyền)'
+      : sourceMeta.platform === 'acfun-ugc'
+        ? `Nguồn video: AcFun @${sourceMeta.author}`
+        : `Nguồn video: Bilibili @${sourceMeta.author}`;
 
-  const prompt = `Bạn là biên dịch viên & đạo diễn lồng tiếng Việt chuyên nghiệp hàng đầu cho kênh **${contentConfig.page_name}** (chuyên Việt hóa, Vietsub & lồng tiếng CỰC ĐÚNG THỊ HIẾU NGƯỜI VIỆT NAM các video viral Trung Quốc).
+  const prompt = `Bạn là biên dịch viên & đạo diễn lồng tiếng Việt chuyên nghiệp hàng đầu cho kênh **${contentConfig.page_name}** (chuyên Việt hóa, Vietsub & lồng tiếng CỰC ĐÚNG THỊ HIẾU NGƯỜI VIỆT NAM các video viral Trung Quốc & mẹo vặt đời sống).
 
-THÔNG TIN VIDEO TRUNG QUỐC GỐC:
-${themeBlock}- Tiêu đề tiếng Trung: ${sourceMeta.zh_title}
+THÔNG TIN VIDEO GỐC (ĐÃ QUA KIỂM ĐỊNH HÌNH ẢNH & BẢN QUYỀN):
+${themeBlock}- Nền tảng nguồn: ${sourceMeta.platform || 'bilibili-open'} | Ghi nguồn: ${sourceCreditLabel}
+- Tiêu đề gốc: ${sourceMeta.zh_title}
 - Mô tả gốc: ${sourceMeta.zh_desc || '(Không có)'}
-- Chủ đề: ${sourceMeta.category} | Lượt xem tại Trung Quốc: ${viewStr} view | Tác giả gốc: @${sourceMeta.author}
+- Nhận xét kiểm định hình ảnh: ${sourceMeta.audit?.reason_vi || 'Hình ảnh rõ nét, đúng chủ đề'}
+- Chủ đề: ${sourceMeta.category} | Lượt xem: ${viewStr} view | Tác giả gốc: @${sourceMeta.author}
 - Tổng thời lượng video: ${effectiveDur.toFixed(1)} giây
 
-NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH & NGHE KỸ TIẾNG TRUNG TRONG VIDEO):
-1. Hiểu chính xác 100% chuyện gì đang xảy ra trong video + dịch thoát ý chuẩn văn hóa Việt Nam (TUYỆT ĐỐI tránh lối dịch word-by-word cứng nhắc hay giữ lại tiếng lóng địa phương Trung Quốc khó hiểu)!
+NHIỆM VỤ CỦA BẠN (HÃY XEM KỸ TỪNG GIÂY HÌNH ẢNH TRONG VIDEO):
+1. Bám sát 100% diễn biến THẬT đang hiện trên từng giây hình ảnh trong video! TUYỆT ĐỐI không bịa chuyện không có trên hình và TUYỆT ĐỐI không dùng ngôn ngữ thô tục/chợ búa (cấm "bố mày", "mày tao chửi bậy", "lũ rắn", v.v. — luôn giữ giọng văn minh, hài hước, duyên dáng kiểu "các bác", "hội chị em", "anh chồng", "con sen" để Facebook/YouTube đẩy đề xuất tối đa!).
 2. Viết kịch bản **LỒNG TIẾNG VIỆT + VIETSUB** chia thành 5 đến 10 đoạn liên tiếp (segments) bám sát từng mốc thời gian (start_sec đến end_sec, phủ từ 0.0 đến ${Math.max(5, effectiveDur - 0.5).toFixed(1)} giây):
    - Áp dụng triệt để **PHONG CÁCH LỒNG TIẾNG** ở trên cho đúng gu khán giả Việt Nam!
    - Nếu nhân vật trong video đang nói tiếng Trung -> dịch thoát ý thật tự nhiên, đời thường như người Việt đang nói chuyện!
@@ -207,7 +215,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
 {
   "vi_title": "Tiêu đề tiếng Việt hấp dẫn, tự nhiên đúng gu Việt cho YouTube Shorts & Facebook Reels (tối đa 85 ký tự)",
   "top_banner": "Tiêu đề Hook siêu ngắn in cực to phía trên video (tối đa 9 từ tiếng Việt CÓ DẤU, KHÔNG emoji)",
-  "caption": "Caption tiếng Việt cuốn hút đăng Facebook Reels & YouTube Shorts (2-3 câu + câu hỏi kéo bình luận + ghi 'Nguồn video: Bilibili @${sourceMeta.author}' + hashtags ${extraTags.join(' ')})",
+  "caption": "Caption tiếng Việt cuốn hút đăng Facebook Reels & YouTube Shorts (2-3 câu + câu hỏi kéo bình luận + ghi '${sourceCreditLabel}' + hashtags ${extraTags.join(' ')})",
   "first_comment": "Câu hỏi kéo bình luận cực hài hước/gợi tranh luận (1-2 câu tiếng Việt)",
   "cta_banner": "THÍCH & THEO DÕI XEM CLIP MỚI MỖI NGÀY!",
   "segments": [
@@ -224,10 +232,10 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm". 
 
   const candidates = [
     process.env.GEMINI_VIDEO_MODEL,
-    'gemini-flash-latest',
-    'gemini-2.5-flash',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
@@ -241,7 +249,7 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm". 
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(90000),
+          signal: AbortSignal.timeout(120000),
           body: JSON.stringify({
             contents: [
               {
@@ -252,11 +260,11 @@ Các giá trị pace hợp lệ: "hook", "normal", "emphatic", "tense", "calm". 
                 ],
               },
             ],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.72 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.72, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
         if (res.ok && !data.error && raw) {
           let parsed = parseModelJson(raw);
           if (!isDubPlanProperVietnamese(parsed)) {
@@ -295,26 +303,46 @@ async function main() {
   const recentBvids = postsArr.slice(-120).map((p) => p.bvid).filter(Boolean);
   const recentThemeIds = postsArr.slice(-24).map((p) => p.vn_theme_id).filter(Boolean);
 
-  console.log(`🇨🇳➡️🇻🇳 [1/3] Đang săn video Trung Quốc đúng Bộ Lọc 6 Gu Việt Nam (${runKey})...`);
+  console.log(`🇨🇳➡️🇻🇳 [1/3] Đang săn video sạch bản quyền đúng Bộ Lọc 6 Gu Việt Nam (${runKey})...`);
   const rawSourcePath = path.join(dayDir, 'source-raw.mp4');
   const sourceMeta = await fetchTrendingChineseVideo({
     recentBvids,
     recentThemeIds,
     slot: opts.slot,
     outMp4Path: rawSourcePath,
+    workDir: dayDir,
+    geminiApiKey: apiKey,
+    pixabayApiKey: (process.env.PIXABAY_API_KEY || '').trim(),
   });
   console.log(
-    `  ✅ Đã tải [${sourceMeta.vn_theme?.labelVi || 'Viral'}]: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, ${sourceMeta.views.toLocaleString()} views)`
+    `  ✅ Đã chọn [${sourceMeta.platform || 'bilibili-open'} | ${sourceMeta.vn_theme?.labelVi || 'Viral'}]: ${sourceMeta.bvid} (${sourceMeta.video_meta.duration.toFixed(1)}s, ${sourceMeta.video_meta.width}x${sourceMeta.video_meta.height}, điểm khớp ${sourceMeta.audit?.relevance_score || '-'}/10)`
   );
   console.log(`     Tiêu đề gốc: ${sourceMeta.zh_title}`);
 
-  // Cắt gọn <= 62s nếu clip gốc dài hơn để vừa chuẩn YouTube Shorts & Facebook Reels
+  // Cắt đúng đoạn cao trào vàng do Gemini Vision chọn (<= 58s, bỏ mở đầu thừa / outro logo)
   const sourcePath = path.join(dayDir, 'source.mp4');
-  let effectiveDur = sourceMeta.video_meta.duration;
-  if (effectiveDur > MAX_CLIP_SEC) {
-    runFfmpeg(['-y', '-i', rawSourcePath, '-t', String(MAX_CLIP_SEC), '-c', 'copy', sourcePath], 'trim-source');
+  const rawDur = sourceMeta.video_meta.duration;
+  const trimStart = Math.max(0, Number(sourceMeta.recommended_start_sec || 0));
+  const trimEnd = Math.min(rawDur, Number(sourceMeta.recommended_end_sec || Math.min(rawDur, MAX_CLIP_SEC)));
+  const trimLen = Math.min(MAX_CLIP_SEC, Math.max(16, trimEnd - trimStart));
+
+  let effectiveDur = rawDur;
+  if (trimStart > 0.5 || rawDur > trimLen + 1.0) {
+    runFfmpeg(
+      [
+        '-y',
+        '-ss', trimStart.toFixed(2),
+        '-i', rawSourcePath,
+        '-t', trimLen.toFixed(2),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p',
+        '-c:a', 'aac', '-b:a', '96k',
+        '-movflags', '+faststart',
+        sourcePath,
+      ],
+      'trim-source-golden-window'
+    );
     fs.unlinkSync(rawSourcePath);
-    effectiveDur = probeVideoFile(sourcePath)?.duration || MAX_CLIP_SEC;
+    effectiveDur = probeVideoFile(sourcePath)?.duration || trimLen;
   } else {
     fs.renameSync(rawSourcePath, sourcePath);
   }
