@@ -130,6 +130,24 @@
       "post_id": "122103820365599529",
       "state": "PUBLISHED",
       "published_at": "2026-12-30T03:50:52.593Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-30-evening",
+      "date": "2026-12-30",
+      "slot": "evening",
+      "episode": 9,
+      "recipe_id": "ga-sot-cay-pho-mai-lava",
+      "topic": "Gà sốt cay phô mai Lava kéo sợi béo ngậy hao cơm (Hot trend TikTok VN 2026)",
+      "title": "BẾP NGON MỖI NGÀY #09: Gà sốt cay phô mai Lava kéo sợi béo ngậy hao cơm",
+      "mode": "reels",
+      "video_id": "29711003935216807",
+      "post_id": "122104069245599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-30T10:21:13.258Z",
+      "youtube_video_id": "Dr7Q-U0bMZQ",
+      "youtube_url": "https://youtube.com/shorts/Dr7Q-U0bMZQ",
+      "youtube_privacy": "public"
     }
   ]
 }
