@@ -176,6 +176,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-30-evening",
+      "date": "2026-12-30",
+      "slot": "evening",
+      "episode": 10,
+      "vf3_topic_id": "vf3-7-loi-vat-chu-xe-moi-hay-giat-minh",
+      "topic": "5 tình huống 'tưởng hỏng xe' chủ VF3 mới hay giật mình & cách xử lý trong 30 giây tại chỗ!",
+      "title": "VF3 THỰC CHIẾN #10: 5 tình huống tưởng hỏng xe chủ VF3 hay hú hồn",
+      "mode": "reels",
+      "video_id": "1580431590811209",
+      "post_id": "122143950057397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-30T11:55:40.761Z",
+      "youtube_video_id": "UqkLmhRHzzI",
+      "youtube_url": "https://youtube.com/shorts/UqkLmhRHzzI",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7725064347596359681",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
