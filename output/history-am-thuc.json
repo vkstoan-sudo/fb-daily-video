@@ -115,6 +115,21 @@
       "youtube_video_id": "zkGDXdJIrJc",
       "youtube_url": "https://youtube.com/shorts/zkGDXdJIrJc",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-30-morning",
+      "date": "2026-12-30",
+      "slot": "morning",
+      "episode": 8,
+      "recipe_id": "trung-long-dao-ngam-tuong",
+      "topic": "Trứng gà lòng đào ngâm tương dẻo quẹo vét sạch nồi cơm (Cơm nhanh 10 phút triệu view)",
+      "title": "BẾP NGON MỖI NGÀY #08: Trứng gà lòng đào ngâm tương dẻo quẹo vét sạch nồi cơm",
+      "mode": "reels",
+      "video_id": "1781150380688529",
+      "post_id": "122103820365599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-30T03:50:52.593Z"
     }
   ]
 }
