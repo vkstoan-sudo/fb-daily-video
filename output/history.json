@@ -188,6 +188,24 @@
       "youtube_video_id": "8k28w1H4DcQ",
       "youtube_url": "https://youtube.com/shorts/8k28w1H4DcQ",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-30-morning",
+      "date": "2026-12-30",
+      "slot": "morning",
+      "episode": 13,
+      "tutorial_id": "ai-gemini-canvas-tao-web-cong-cu-khong-can-code",
+      "topic": "Không biết 1 dòng Code vẫn tự tạo Web bán hàng, máy tính báo giá & ứng dụng quản lý thu chi trong 2 phút bằng Gemini Canvas / Claude Artifacts",
+      "title": "MẸO AI THỰC CHIẾN #13: Tự tạo web bán hàng & máy tính báo giá trong 2 phút không cần code",
+      "mode": "reels",
+      "video_id": "1750578346592374",
+      "post_id": "122108906163587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-30T00:49:25.600Z",
+      "youtube_video_id": "hEMKuF_cntU",
+      "youtube_url": "https://youtube.com/shorts/hEMKuF_cntU",
+      "youtube_privacy": "public"
     }
   ]
 }
