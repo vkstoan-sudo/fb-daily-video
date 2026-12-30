@@ -172,6 +172,24 @@
       "post_id": "122101113207601882",
       "state": "PUBLISHED",
       "published_at": "2026-12-30T00:53:34.216Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-30-evening",
+      "date": "2026-12-30",
+      "slot": "evening",
+      "episode": 12,
+      "zen_story_id": "zen-hai-chiec-chum-nut-tuoi-hoa",
+      "topic": "Chiếc Chum Nứt & Con Đường Nở Hoa: Đừng Tự Trách Bản Thân Vì Những Khiếm Khuyết!",
+      "title": "CHUYỆN PHẬT PHÁP #12: Chiếc Chum Nứt & Con Đường Nở Hoa",
+      "mode": "reels",
+      "video_id": "1929637958032820",
+      "post_id": "122101467117601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-30T11:50:51.194Z",
+      "youtube_video_id": "PiGEUjYXT14",
+      "youtube_url": "https://youtube.com/shorts/PiGEUjYXT14",
+      "youtube_privacy": "public"
     }
   ]
 }
