@@ -148,16 +148,16 @@ export function sanitizeFbReachCaption(caption, channelId = '') {
   const tail = raw.slice(headLen);
 
   const softMap = [
-    [/\bđi tù\b/gi, 'vướng lao lý'],
-    [/\bphạt tù\b/gi, 'chế tài nghiêm khắc'],
-    [/\btù chung thân\b/gi, 'mức án cao nhất'],
-    [/\bkhởi tố\b/gi, 'xử lý hình sự'],
-    [/\blừa đảo\b/gi, 'bẫy tài chính tinh vi'],
-    [/\bchiếm đoạt\b/gi, 'lấy mất tài sản'],
-    [/\bma túy\b/gi, 'chất cấm'],
-    [/\bgiết người\b/gi, 'trọng án'],
-    [/\btự tử\b/gi, 'nghĩ quẩn'],
-    [/\bbùa yêu\b/gi, 'chiêu trò tâm linh'],
+    [/đi tù/gi, 'vướng lao lý'],
+    [/phạt tù/gi, 'chế tài nghiêm khắc'],
+    [/tù chung thân/gi, 'mức án cao nhất'],
+    [/khởi tố/gi, 'xử lý hình sự'],
+    [/lừa đảo/gi, 'bẫy tài chính tinh vi'],
+    [/chiếm đoạt/gi, 'lấy mất'],
+    [/ma túy/gi, 'chất cấm'],
+    [/giết người/gi, 'trọng án'],
+    [/tự tử/gi, 'nghĩ quẩn'],
+    [/bùa yêu/gi, 'chiêu trò tâm linh'],
   ];
 
   for (const [re, rep] of softMap) {
