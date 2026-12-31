@@ -219,6 +219,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2026-12-31-evening",
+      "date": "2026-12-31",
+      "slot": "evening",
+      "episode": 12,
+      "vf3_topic_id": "vf3-sac-tai-nha-an-toan-dien-tiep-dia",
+      "topic": "Sạc VF3 tại nhà bằng bộ sạc di động: 3 lỗi đấu ổ cắm cực nguy hiểm rất nhiều nhà đang mắc!",
+      "title": "3 lỗi đấu ổ cắm sạc VF3 tại nhà cực nguy hiểm chớ xem thường",
+      "mode": "reels",
+      "video_id": "1051731554193537",
+      "post_id": "122144117295397549",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-31T11:51:01.741Z",
+      "youtube_video_id": "TWssIE7nHDc",
+      "youtube_url": "https://youtube.com/shorts/TWssIE7nHDc",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7725434134197307412",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
