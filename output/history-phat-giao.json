@@ -205,6 +205,24 @@
       "post_id": "122101901487601882",
       "state": "PUBLISHED",
       "published_at": "2026-12-31T00:54:25.911Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2026-12-31-evening",
+      "date": "2026-12-31",
+      "slot": "evening",
+      "episode": 14,
+      "zen_story_id": "zen-chen-tra-day-cua-hoc-gia",
+      "topic": "Chén Trà Đã Đầy Làm Sao Rót Thêm? Bài Học Đắt Giá Cho Những Ai Đang Bế Tắc!",
+      "title": "Chén Trà Đã Đầy Làm Sao Rót Thêm? Bài Học Đắt Giá Cho Người Bế Tắc",
+      "mode": "reels",
+      "video_id": "30019875914298300",
+      "post_id": "122102286399601882",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-31T11:48:40.581Z",
+      "youtube_video_id": "MuWVc3CmeR0",
+      "youtube_url": "https://youtube.com/shorts/MuWVc3CmeR0",
+      "youtube_privacy": "public"
     }
   ]
 }
