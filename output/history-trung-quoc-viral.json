@@ -77,6 +77,20 @@
       "fb_reel_url": "https://www.facebook.com/reel/1673774923610242",
       "yt_short_url": "https://youtube.com/shorts/VQ2gkrbSpnI",
       "published_at": "2026-12-30T14:15:13.508Z"
+    },
+    {
+      "date": "2026-12-31",
+      "slot": "morning",
+      "vn_theme_id": "street-food",
+      "vn_theme_label": "Ẩm thực đường phố & Đồng quê Trung Hoa nhìn là đói",
+      "source_platform": "bilibili-open",
+      "audit_score": 9.5,
+      "bvid": "BV16Z4y187GD",
+      "zh_title": "切4块就行了，切多了吃不完",
+      "title": "Đỉnh cao thái thịt vịt siêu mượt, nhìn thèm chảy nước miếng!",
+      "fb_reel_url": "https://www.facebook.com/reel/1420256060048533",
+      "yt_short_url": "https://youtube.com/shorts/R99zq-DnThM",
+      "published_at": "2026-12-31T04:18:01.108Z"
     }
   ]
 }
