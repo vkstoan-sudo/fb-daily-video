@@ -45,9 +45,10 @@ function parseModelJson(rawText) {
 async function callGeminiJson(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
+    'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
@@ -61,14 +62,14 @@ async function callGeminiJson(prompt, apiKey) {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(75000),
+          signal: AbortSignal.timeout(95000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.74 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.74, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
         if (res.ok && !data.error && raw) {
           console.log(`  [Gemini LegalDeep] Dùng model: ${model}`);
           return parseModelJson(raw);
@@ -130,7 +131,7 @@ QUY TẮC BẮT BUỘC:
 2. CHỐNG ĐƠN ĐIỆU & TẠO CHIỀU SÂU THỰC SỰ:
    - Không nói chung chung sáo rỗng! Mỗi chương phân tích phải có **ví dụ tình huống giả định đời thường** (ví dụ: nhân viên sale chia sẻ file data khách hàng, nhóm bạn 3 người rủ nhau, người dân lập sàn gom tiền, chủ shop livestream...) để khán giả thấy điều luật tác động ngay sát sườn mình.
    - Bản Video Chuyên Sâu 16:9 PHẢI dài **~6 đến 9 phút** (tổng khoảng **1.350 đến 1.650 từ tiếng Việt** chia đều qua **6 chương**, mỗi chương **190-240 từ** đọc sâu sắc, mạch lạc + mở đầu 90-120 từ + kết bài 90-110 từ).
-   - Bản Reels 9:16 PHẢI có đúng **8 cảnh (~90-105 giây, mỗi cảnh 25-36 từ)** biến hóa nhịp độ liên tục theo 8 nhãn mục đổi màu.
+   - Bản Reels 9:16 đi kèm PHẢI súc tích cực cuốn đúng **5 cảnh (~38-46 giây, mỗi cảnh 19-25 từ)** để cắn đề xuất Reels/Shorts tối đa và kéo người xem sang bản dài 6-9 phút!
 3. BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ trong mọi trường văn bản tiếng Việt (trừ \`stock_keywords\` là 2-3 từ tiếng Anh đơn giản để tìm đúng video/ảnh thật). KHÔNG dùng emoji trong \`law_badge\`, \`short_headline\`, \`new_points\`, \`avoid_rules\`, \`section_tag\`, \`key_fact\`, \`stage_label\`, \`headline\`, \`key_points\`.
 4. Cuối mọi caption BẮT BUỘC có dòng: "Lưu ý: Nội dung mang tính tham khảo phổ biến pháp luật, không thay thế tư vấn pháp lý chính thức."
 
@@ -153,15 +154,15 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
     "poster_caption": "Caption đăng kèm Poster 1080x1080 trên Facebook (tóm tắt sắc nét 3 điểm mới + câu hỏi tranh luận chọn 1 hay 2 + lưu ý tham khảo + ${hashtags})"
   },
   "reel_debate": {
-    "title": "PHÂN TÍCH LUẬT 2026 ${epTag}: Tiêu đề ngắn cực cuốn (tối đa 14 từ)",
-    "caption": "Caption đăng Facebook Reels (4-5 câu có chiều sâu + câu hỏi tranh luận 1 vs 2 + nhắc xem bản phân tích dài 6-9 phút trên trang + lưu ý tham khảo + ${hashtags})",
-    "first_comment": "Câu hỏi tranh luận sắc bén chọn 1 (Ủng hộ siết chặt) hoặc 2 (Cần linh hoạt thực tế) gắn đúng chủ đề này",
+    "title": "Tiêu đề ngắn gây sốc ngay từ chữ đầu (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 14 từ)",
+    "caption": "Caption đăng Facebook Reels (3 câu súc tích + câu hỏi gõ 1 hay 2 + nhắc xem bản phân tích dài 6-9 phút trên trang + lưu ý tham khảo + ${hashtags})",
+    "first_comment": "Bạn chọn phe nào? Gõ 1 nếu ủng hộ siết chặt, gõ 2 nếu thấy cần linh hoạt hơn trong thực tế!",
     "scenes": [
       {
         "section_tag": "TÌNH HUỐNG GÂY SỐC",
-        "key_fact": "Ý pháp lý chốt màn hình tối đa 12 từ",
-        "narration": "Lời đọc phân tích sâu 25-36 từ tiếng Việt có dấu đầy đủ",
-        "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+        "key_fact": "Ý pháp lý chốt màn hình tối đa 10 từ",
+        "narration": "Lời đọc súc tích sắc bén 19-25 từ tiếng Việt có dấu đầy đủ",
+        "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
         "stock_keywords": "courtroom gavel law",
         "pace": "hook",
         "sfx": "gavel"
@@ -169,8 +170,8 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
     ]
   },
   "deep_broadcast": {
-    "youtube_title": "PHÂN TÍCH CHUYÊN SÂU LUẬT 2026: Tiêu đề hấp dẫn đầy đủ (65-92 ký tự)",
-    "fb_video_title": "PHÂN TÍCH PHÁP LÝ CHUYÊN SÂU ${epTag} (${dateVN}): Tiêu đề rõ ràng sắc bén",
+    "youtube_title": "Tiêu đề SEO gây tò mò ngay từ 40 ký tự đầu tiên có tên điều luật 2026 (KHÔNG ghi mã # hay 'PHÂN TÍCH CHUYÊN SÂU:' ở đầu, 60-90 ký tự)",
+    "fb_video_title": "Tiêu đề sắc bén dễ hiểu cho bản phân tích 6 chương (KHÔNG ghi mã tập ở đầu)",
     "description": "Mô tả chi tiết có mục lục thời gian 6 chương + căn cứ văn bản luật + câu hỏi tranh luận 2 chiều + lưu ý tham khảo pháp luật + ${hashtags}",
     "first_comment": "Bình luận ghim mở cuộc tranh luận đa chiều dưới Video dài (2 câu tiếng Việt gần gũi, dễ chọn phe 1 vs 2)",
     "tags": ["Bộ luật Hình sự 2026", "Phân tích pháp lý", "Tội danh mới 2026", "Luật và Đời Sống", "Tranh luận pháp luật"],
@@ -196,7 +197,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 }
 
 Ràng buộc số lượng:
-- \`reel_debate.scenes\` phải có ĐÚNG **8 cảnh** theo đúng trình tự 8 nhãn mục: (1) TÌNH HUỐNG GÂY SỐC, (2) LUẬT CŨ VS THỰC TẾ, (3) ĐIỂM MỚI LUẬT 2026, (4) RANH GIỚI DÍNH ÁN, (5) CHẾ TÀI & HỆ LỤY, (6) GÓC NHÌN ỦNG HỘ, (7) GÓC NHÌN PHẢN BIỆN, (8) TỰ BẢO VỆ & TRANH LUẬN.
+- \`reel_debate.scenes\` phải có ĐÚNG **5 cảnh** cực gọn (~42 giây) theo đúng trình tự 5 nhãn mục: (1) TÌNH HUỐNG GÂY SỐC, (2) ĐIỂM MỚI LUẬT 2026, (3) RANH GIỚI RỦI RO, (4) TRANH LUẬN 2 PHE, (5) TỰ BẢO VỆ & GÕ 1 HAY 2.
 - \`deep_broadcast.chapters\` phải có ĐÚNG **6 chương**:
   1. CHƯƠNG 1/6: TÌNH HUỐNG THỰC TẾ & CÂU HỎI LỚN (\`accent_theme\`: "crimson")
   2. CHƯƠNG 2/6: SO SÁNH LUẬT CŨ VS LUẬT MỚI 2026 (\`accent_theme\`: "blue")

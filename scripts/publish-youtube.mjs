@@ -16,8 +16,9 @@ import {
   loadChannelConfig,
   resolveRunKey,
   resolveHistoryPath,
+  cleanViralTitle,
 } from './channel-utils.mjs';
-import { resolveShopeeOffer, appendShopeeToYouTubeDesc } from './shopee-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToYouTubeDesc, isChannelReadyForLinks } from './shopee-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 
@@ -59,9 +60,9 @@ async function refreshGoogleAccessToken({ clientId, clientSecret, refreshToken }
   return data.access_token;
 }
 
-// Tạo tiêu đề chuẩn YouTube Shorts (<= 100 ký tự, có #Shorts)
+// Tạo tiêu đề chuẩn YouTube Shorts (<= 100 ký tự, có #Shorts, xóa mã tập đầu tiêu đề để tăng CTR!)
 function buildShortsTitle(rawTitle) {
-  const clean = (rawTitle || 'Video ngắn mỗi ngày').replace(/\s+/g, ' ').trim();
+  const clean = cleanViralTitle(rawTitle || 'Video ngắn mỗi ngày').replace(/\s+/g, ' ').trim();
   const suffix = ' #Shorts';
   if (clean.toLowerCase().includes('#shorts')) {
     return clean.slice(0, 100);
@@ -71,10 +72,10 @@ function buildShortsTitle(rawTitle) {
   return `${base}${suffix}`;
 }
 
-// Tạo mô tả chuẩn YouTube Shorts (giữ caption tiếng Việt + link kéo chéo sang Facebook Page + #Shorts)
-function buildShortsDescription(caption, title, fbPageUrl) {
+// Tạo mô tả chuẩn YouTube Shorts (giữ caption tiếng Việt + chỉ gắn link FB ngoài khi kênh đủ ngưỡng an toàn!)
+function buildShortsDescription(caption, title, fbPageUrl, allowLinks = false) {
   let base = (caption || title || '').trim();
-  if (fbPageUrl && !base.includes(fbPageUrl)) {
+  if (allowLinks && fbPageUrl && !base.includes(fbPageUrl)) {
     base = `${base}\n\n📘 Theo dõi Facebook Page để thảo luận thêm mỗi ngày: ${fbPageUrl}`;
   }
   return base.toLowerCase().includes('#shorts') ? base : `${base}\n\n#Shorts #YouTubeShorts`;
@@ -188,9 +189,11 @@ async function main() {
     topic: script.topic,
     text: script.caption,
   });
+  const allowYtLinks = isChannelReadyForLinks(opts.channel, 'yt');
   const description = appendShopeeToYouTubeDesc(
-    buildShortsDescription(script.caption, script.title, channelConfig.facebook_page_url),
-    shopeeOffer
+    buildShortsDescription(script.caption, script.title, channelConfig.facebook_page_url, allowYtLinks),
+    shopeeOffer,
+    { channelId: opts.channel }
   );
   const rawTags = [
     ...(channelConfig.yt_default_tags || []),

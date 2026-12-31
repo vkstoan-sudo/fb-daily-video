@@ -161,12 +161,15 @@ async function main() {
 
   const exactShopeeOffer = dub.product?.shopee_url
     ? {
+        channelId: opts.channel,
         label: `${dub.product.name} (Săn deal chính hãng Shopee)`,
         url: dub.product.shopee_url,
         matchedKeyword: dub.product.id,
         ...(secondaryOffer ? { secondary: secondaryOffer } : {}),
       }
-    : secondaryOffer;
+    : secondaryOffer
+      ? { ...secondaryOffer, channelId: opts.channel }
+      : null;
 
   if (opts.dryRun) {
     console.log(`=== GADGET REVIEW DRY RUN [${runKey}] ===`);
@@ -185,7 +188,9 @@ async function main() {
   const ytRefresh = (process.env[cfg.yt_refresh_token_env || 'YT_REFRESH_TOKEN_DO_TIEN_ICH'] || '').trim();
   const ytPrivacy = (process.env.YT_PRIVACY_STATUS || 'public').trim().toLowerCase();
 
-  const firstComment = appendShopeeToFirstComment(dub.first_comment || cfg.first_comment_fallback, exactShopeeOffer);
+  const firstComment = appendShopeeToFirstComment(dub.first_comment || cfg.first_comment_fallback, exactShopeeOffer, {
+    channelId: opts.channel,
+  });
 
   let fbReel = null;
   let ytShort = null;
@@ -211,7 +216,9 @@ async function main() {
         accessToken,
         videoPath: reelPath,
         title: dub.vi_title || `Review ${dub.product?.short_name || 'Đồ Tiện Ích'}`,
-        description: appendShopeeToYouTubeDesc(`${dub.caption || ''}\n\n#Shorts`, exactShopeeOffer),
+        description: appendShopeeToYouTubeDesc(`${dub.caption || ''}\n\n#Shorts`, exactShopeeOffer, {
+          channelId: opts.channel,
+        }),
         tags: cfg.yt_default_tags || [],
         categoryId: cfg.yt_category_id || '28',
         privacyStatus: ytPrivacy,

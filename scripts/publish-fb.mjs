@@ -18,8 +18,10 @@ import {
   loadChannelConfig,
   resolveRunKey,
   resolveHistoryPath,
+  cleanViralTitle,
+  sanitizeFbReachCaption,
 } from './channel-utils.mjs';
-import { resolveShopeeOffer, appendShopeeToFirstComment } from './shopee-utils.mjs';
+import { resolveShopeeOffer, appendShopeeToFirstComment, isChannelReadyForLinks } from './shopee-utils.mjs';
 import { postFbFirstComment } from './fb-comment-utils.mjs';
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
@@ -226,7 +228,8 @@ async function main() {
 
   const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
   const fileStat = fs.statSync(videoPath);
-  const description = script.caption || script.title || '';
+  const cleanTitle = cleanViralTitle(script.title || script.topic);
+  const description = sanitizeFbReachCaption(script.caption || cleanTitle || '', opts.channel);
 
   if (opts.dryRun) {
     console.log('=== DRY RUN (KHÔNG ĐĂNG LÊN FACEBOOK) ===');
@@ -273,23 +276,24 @@ async function main() {
     });
   }
 
-  // Tự động thả bình luận đầu tiên (kéo tranh luận + gắn link YouTube Shorts + link Shopee Affiliate khớp chủ đề)
+  // Tự động thả bình luận mở đầu (kéo tranh luận 1 vs 2; chỉ kèm link ngoài khi Page đạt >= 100 follow để không bị bóp Reach!)
   if (result.state !== 'DRAFT') {
     const baseComment = (script.first_comment || channelConfig.first_comment_fallback || '').trim();
     const ytLink = (channelConfig.youtube_channel_url || '').trim();
+    const linksAllowed = isChannelReadyForLinks(opts.channel, 'fb');
     const shopeeOffer = resolveShopeeOffer({
       channelId: opts.channel,
-      title: script.title,
+      title: cleanTitle,
       topic: script.topic,
       text: script.caption,
     });
     const commentWithYt = [
       baseComment,
-      ytLink ? `▶️ Xem trọn bộ Series trên YouTube Shorts: ${ytLink}` : '',
+      linksAllowed && ytLink ? `▶️ Xem trọn bộ Series trên YouTube Shorts: ${ytLink}` : '',
     ]
       .filter(Boolean)
       .join('\n\n');
-    const fullComment = appendShopeeToFirstComment(commentWithYt, shopeeOffer);
+    const fullComment = appendShopeeToFirstComment(commentWithYt, shopeeOffer, { channelId: opts.channel });
 
     if (fullComment) {
       const commentRes = await postFirstComment({

@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { ROOT_DIR, getTodayVN, loadChannelConfig } from './channel-utils.mjs';
+import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
 import {
   fetchUpcomingMatches,
   enrichMatchSummary,
@@ -48,10 +48,10 @@ function parseModelJson(rawText) {
 async function callGeminiJson(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
@@ -63,14 +63,14 @@ async function callGeminiJson(prompt, apiKey) {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(55000),
+          signal: AbortSignal.timeout(65000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.78 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.78, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
         if (res.ok && !data.error && raw) {
           console.log(`  [Gemini Football] Dùng model: ${model}`);
           return parseModelJson(raw);
@@ -129,50 +129,50 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
 {
   "poster_caption": "Caption ngắn gọn hấp dẫn đăng kèm Poster Lịch Thi Đấu hôm nay trên Facebook (liệt kê nhanh giờ VN các cặp đấu nổi bật + câu hỏi mời bình luận trận đáng xem nhất + hashtags ${(contentConfig.default_hashtags || []).join(' ')})",
   "reel_headline": {
-    "title": "NHẬN ĐỊNH ${headline.home.shortName} vs ${headline.away.shortName}: Tiêu đề hấp dẫn ngắn gọn",
+    "title": "${headline.home.shortName} vs ${headline.away.shortName}: Câu hỏi chiến thuật cực gắt (KHÔNG ghi 'NHẬN ĐỊNH' ở đầu, tối đa 75 ký tự)",
     "predicted_score": "2 - 1",
-    "caption": "Caption đăng Facebook Reels & YouTube Shorts cho trận tâm điểm kèm câu hỏi dự đoán tỷ số + hashtags",
-    "first_comment": "Bình luận bình chọn cực cuốn: 'Anh em bắt đội nào trận ${headline.home.shortName} vs ${headline.away.shortName} (${headline.kickoffTimeVN})? Bấm Thích nếu tin ${headline.home.shortName}, bình luận tỷ số dự đoán bên dưới nhé!'",
+    "caption": "Caption ngắn gọn cực cuốn cho Facebook Reels & YouTube Shorts + câu hỏi gõ 1 chọn ${headline.home.shortName}, gõ 2 chọn ${headline.away.shortName} + hashtags",
+    "first_comment": "⚽ Anh em chọn đội nào trận ${headline.home.shortName} vs ${headline.away.shortName} (${headline.kickoffTimeVN})? Gõ 1 nếu tin ${headline.home.shortName}, gõ 2 nếu tin ${headline.away.shortName} & bình luận tỷ số nhé!",
     "scenes": [
       {
         "scene_tag": "TRẬN CẦU TÂM ĐIỂM",
-        "narration": "TUYỆT ĐỐI CẤM chào hỏi dài dòng! Mở đầu bằng 1 nghịch lý chiến thuật hoặc câu hỏi kịch tính về cặp đấu + giờ đá VN + cài câu giữ chân chờ dự đoán tỷ số cuối clip (22-30 từ)",
+        "narration": "TUYỆT ĐỐI CẤM chào hỏi! Hook 2 giây tung nghịch lý chiến thuật gắt nhất về cặp đấu + giờ đá VN (16-22 từ)",
         "card_title": "Tiêu đề ngắn in trên đồ họa (tối đa 7 từ, KHÔNG emoji)",
         "card_bullets": ["Ý ngắn 1 (tối đa 8 từ)", "Ý ngắn 2 (tối đa 8 từ)"],
         "sfx": "whistle"
       },
       {
         "scene_tag": "PHONG ĐỘ & BXH",
-        "narration": "Phân tích chuỗi 5 trận gần nhất & vị thế BXH thật của 2 đội (25-35 từ)",
+        "narration": "Phân tích cực gọn chuỗi 5 trận & vị thế BXH thật của 2 đội (18-24 từ)",
         "card_title": "PHONG ĐỘ 5 TRẬN GẦN NHẤT",
         "card_bullets": ["Chủ nhà: ...", "Đội khách: ..."],
         "sfx": "whoosh"
       },
       {
         "scene_tag": "PHÂN TÍCH CHIẾN THUẬT",
-        "narration": "Điểm nóng chiến thuật: cách pressing, kiểm soát tuyến giữa & lỗ hổng hàng thủ (28-38 từ)",
+        "narration": "Điểm nóng chiến thuật: pressing, tuyến giữa & tử huyệt hàng thủ (18-24 từ)",
         "card_title": "ĐIỂM NÓNG CHIẾN THUẬT",
         "card_bullets": ["Điểm mạnh chủ nhà", "Vũ khí đội khách"],
         "sfx": "pop"
       },
       {
         "scene_tag": "NHÂN TỐ ĐỊNH ĐOẠT",
-        "narration": "Nhắc tên ngôi sao thật từ dữ liệu & lợi thế sân bãi ${headline.venue || 'sân nhà'} (25-35 từ)",
+        "narration": "Nhắc tên ngôi sao thật từ dữ liệu & lợi thế sân ${headline.venue || 'sân nhà'} (16-22 từ)",
         "card_title": "NGÔI SAO ĐÁNG CHÚ Ý",
         "card_bullets": ["Ngôi sao chủ nhà", "Ngôi sao đội khách"],
         "sfx": "whoosh"
       },
       {
         "scene_tag": "DỰ ĐOÁN TỶ SỐ",
-        "narration": "Chốt nhận định kết quả trận đấu, nêu tỷ số dự đoán và mời anh em bấm Thích + bình luận tỷ số (24-32 từ)",
+        "narration": "Chốt nhanh dự đoán tỷ số & kêu gọi: Gõ 1 hoặc 2 bình luận tỷ số và theo dõi kênh đón kèo thơm mỗi ngày! (18-24 từ)",
         "card_title": "DỰ ĐOÁN TỶ SỐ",
-        "card_bullets": ["Kịch bản thế trận chặt chẽ", "Bình luận tỷ số của bạn!"],
+        "card_bullets": ["Kịch bản thế trận chặt chẽ", "Gõ 1 hoặc 2 dự đoán ngay!"],
         "sfx": "crowd-roar"
       }
     ]
   },
   "full_broadcast": {
-    "title": "LỊCH BÓNG ĐÁ & NHẬN ĐỊNH CHUYÊN SÂU ${dateVN}: ${headline.home.shortName} vs ${headline.away.shortName} & Top Trận Đinh",
+    "title": "${headline.home.shortName} vs ${headline.away.shortName} (${headline.kickoffTimeVN}) & Lịch Bóng Đá ${dateVN} - Phân Tích Chiến Thuật",
     "description": "Mô tả chi tiết đăng YouTube Video dài & Facebook Video dài (liệt kê đầy đủ lịch thi đấu giờ VN + phân tích các cặp đấu + CTA bấm Thích & Đăng ký + hashtags)",
     "first_comment": "Câu hỏi kéo bình luận dưới video dài: 'Đêm nay anh em thức xem trận nào? Bấm Thích điểm danh và bình luận tỷ số dự đoán các trận bên dưới nhé!'",
     "intro_narration": "TUYỆT ĐỐI KHÔNG mở đầu sáo rỗng 'Chào mừng anh em...'. Tung ngay nghịch lý nóng nhất của trận cầu đinh hôm nay trong 10 giây đầu để hút người xem ở lại, rồi điểm nhanh lịch thi đấu giờ VN các cặp đấu đáng chú ý và hẹn phân tích chuyên sâu từng trận ngay sau đây (65-85 từ tiếng Việt)",
@@ -214,6 +214,29 @@ async function main() {
   }
   if (allMatches.length === 0) {
     throw new Error('Không tìm thấy trận đấu nào từ ESPN API trong 7 ngày tới.');
+  }
+
+  // CHỐNG TRÙNG TRẬN TÂM ĐIỂM 2 NGÀY LIÊN TIẾP (như vụ Aston Villa vs Liverpool lặp 29 & 30/12!)
+  const histPath = resolveHistoryPath(contentConfig);
+  const recentHeadlines = new Set();
+  const recentEventIds = new Set();
+  if (fs.existsSync(histPath)) {
+    try {
+      const h = JSON.parse(fs.readFileSync(histPath, 'utf8'));
+      for (const p of (h.posts || []).slice(-6)) {
+        if (p.headline) recentHeadlines.add(String(p.headline).toLowerCase().trim());
+        if (p.headline_event_id) recentEventIds.add(String(p.headline_event_id));
+      }
+    } catch {}
+  }
+  const freshIdx = allMatches.findIndex((m) => {
+    const pair = `${m.home.name} vs ${m.away.name}`.toLowerCase().trim();
+    return !recentEventIds.has(String(m.eventId)) && !recentHeadlines.has(pair);
+  });
+  if (freshIdx > 0) {
+    const [freshHeadline] = allMatches.splice(freshIdx, 1);
+    allMatches.unshift(freshHeadline);
+    console.log(`  🔄 Đã tự xoay Trận Cầu Tâm Điểm mới chưa phân tích: ${freshHeadline.home.name} vs ${freshHeadline.away.name}`);
   }
 
   const scheduleMatches = allMatches.slice(0, 5);

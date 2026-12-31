@@ -9,11 +9,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath, cleanViralTitle, sanitizeFbReachCaption } from './channel-utils.mjs';
 import {
   resolveShopeeOffer,
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
+  isChannelReadyForLinks,
 } from './shopee-utils.mjs';
 import { postFbFirstComment } from './fb-comment-utils.mjs';
 
@@ -29,17 +30,31 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment }) {
-  const form = new FormData();
-  form.append('access_token', token);
-  form.append('caption', caption);
-  form.append('published', 'true');
-  form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'canh-bao-lua-dao.png');
-  const res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: form });
-  const data = await res.json();
+async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment, delaySec = 0 }) {
+  const buildForm = (useSchedule) => {
+    const form = new FormData();
+    form.append('access_token', token);
+    form.append('caption', caption);
+    if (useSchedule && delaySec >= 600) {
+      form.append('published', 'false');
+      form.append('scheduled_publish_time', String(Math.floor(Date.now() / 1000) + delaySec));
+    } else {
+      form.append('published', 'true');
+    }
+    form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'canh-bao-lua-dao.png');
+    return form;
+  };
+  let isScheduled = delaySec >= 600;
+  let res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(isScheduled) });
+  let data = await res.json();
+  if (isScheduled && (!res.ok || data.error || !data.id)) {
+    isScheduled = false;
+    res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(false) });
+    data = await res.json();
+  }
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
   const postId = data.post_id || data.id;
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -50,7 +65,7 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, fi
       label: 'FB Poster Lừa Đảo',
     });
   }
-  return { post_id: postId, url: `https://www.facebook.com/${postId}` };
+  return { post_id: postId, scheduled: isScheduled, url: `https://www.facebook.com/${postId}` };
 }
 
 async function postFbReel({ pageId, token, graphVersion, videoPath, description, firstComment }) {
@@ -103,7 +118,7 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }
 
-async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment }) {
+async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment, delaySec = 0 }) {
   const baseUrl = `https://graph-video.facebook.com/${graphVersion}/${pageId}/videos`;
   const fileSize = fs.statSync(videoPath).size;
   const stRes = await fetch(baseUrl, {
@@ -139,21 +154,28 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
     fs.closeSync(fd);
   }
 
-  const finRes = await fetch(baseUrl, {
-    method: 'POST',
-    body: new URLSearchParams({
-      upload_phase: 'finish',
-      upload_session_id: stData.upload_session_id,
-      title: title.slice(0, 250),
-      description: description.slice(0, 5000),
-      published: 'true',
-      access_token: token,
-    }),
-  });
-  const finData = await finRes.json();
+  let isScheduled = delaySec >= 600;
+  const finParams = {
+    upload_phase: 'finish',
+    upload_session_id: stData.upload_session_id,
+    title: cleanViralTitle(title).slice(0, 250),
+    description: description.slice(0, 5000),
+    published: isScheduled ? 'false' : 'true',
+    ...(isScheduled ? { scheduled_publish_time: String(Math.floor(Date.now() / 1000) + delaySec) } : {}),
+    access_token: token,
+  };
+  let finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+  let finData = await finRes.json();
+  if (isScheduled && (!finRes.ok || finData.error || !finData.success)) {
+    isScheduled = false;
+    delete finParams.scheduled_publish_time;
+    finParams.published = 'true';
+    finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+    finData = await finRes.json();
+  }
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
 
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -164,7 +186,7 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
       label: 'FB Video Dài Lừa Đảo',
     });
   }
-  return { video_id: stData.video_id, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
+  return { video_id: stData.video_id, scheduled: isScheduled, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
 }
 
 async function getGoogleToken({ clientId, clientSecret, refreshToken }) {
@@ -193,8 +215,12 @@ async function uploadYouTubeVideo({
   categoryId,
   privacyStatus,
   isShort = false,
+  publishAtIso = '',
 }) {
   const buf = fs.readFileSync(videoPath);
+  const statusObj = publishAtIso
+    ? { privacyStatus: 'private', publishAt: publishAtIso, selfDeclaredMadeForKids: false }
+    : { privacyStatus: privacyStatus || 'public', selfDeclaredMadeForKids: false };
   const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     method: 'POST',
     headers: {
@@ -205,14 +231,14 @@ async function uploadYouTubeVideo({
     },
     body: JSON.stringify({
       snippet: {
-        title: title.slice(0, 100),
+        title: cleanViralTitle(title).slice(0, 100),
         description: description.slice(0, 4900),
         tags: tags.slice(0, 15),
         categoryId: String(categoryId || '27'),
         defaultLanguage: 'vi',
         defaultAudioLanguage: 'vi',
       },
-      status: { privacyStatus: privacyStatus || 'public', selfDeclaredMadeForKids: false },
+      status: statusObj,
     }),
   });
   if (!initRes.ok) throw new Error(`YT init lỗi (${initRes.status}): ${await initRes.text()}`);
@@ -287,7 +313,8 @@ async function main() {
     text: caseData.full_investigation?.description || '',
   });
 
-  // 1. Đăng YouTube (Video Điều Tra Dài 16:9 + YouTube Shorts bằng Project #2)
+  // 1. Đăng YouTube GIÃN LỊCH +2 GIỜ (Shorts đăng Public NGAY, Bản Điều Tra 16:9 hẹn giờ +2h chống spam cùng phút!)
+  const publishAt2h = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
   if (ytClientId && ytClientSecret && ytRefresh) {
     try {
       const accessToken = await getGoogleToken({ clientId: ytClientId, clientSecret: ytClientSecret, refreshToken: ytRefresh });
@@ -296,20 +323,22 @@ async function main() {
           accessToken,
           videoPath: investigationPath,
           thumbPath,
-          title: caseData.full_investigation?.title || `Cảnh Giác Lừa Đảo ${caseData.date_display}`,
-          description: appendShopeeToYouTubeDesc(caseData.full_investigation?.description || '', shopeeOffer),
+          title: cleanViralTitle(caseData.full_investigation?.title || `Cảnh Giác Lừa Đảo ${caseData.date_display}`),
+          description: appendShopeeToYouTubeDesc(caseData.full_investigation?.description || '', shopeeOffer, { channelId: opts.channel }),
           tags: cfg.yt_default_tags || [],
           categoryId: cfg.yt_category_id || '27',
           privacyStatus: ytPrivacy,
           isShort: false,
+          publishAtIso: fs.existsSync(reelPath) && ytPrivacy === 'public' ? publishAt2h : '',
         });
-        console.log(`✅ YouTube Bản Tin Điều Tra: ${ytFull.url}`);
+        console.log(`✅ YouTube Bản Tin Điều Tra (Hẹn +2h): ${ytFull.url}`);
       }
       if (fs.existsSync(reelPath)) {
-        const sTitle = `${caseData.reel_alert?.title || 'Cảnh Báo Lừa Đảo'} #Shorts`.slice(0, 100);
+        const sTitle = `${cleanViralTitle(caseData.reel_alert?.title || 'Cảnh Báo Thủ Đoạn Mới')} #Shorts`.slice(0, 100);
         const sDesc = appendShopeeToYouTubeDesc(
-          `${caseData.reel_alert?.caption || ''}\n\n📺 Xem bản điều tra phân tích đầy đủ: ${ytFull?.url || cfg.youtube_channel_url}\n#Shorts`,
-          shopeeOffer
+          `${caseData.reel_alert?.caption || ''}\n#Shorts`,
+          shopeeOffer,
+          { channelId: opts.channel }
         );
         ytShort = await uploadYouTubeVideo({
           accessToken,
@@ -322,7 +351,7 @@ async function main() {
           privacyStatus: ytPrivacy,
           isShort: true,
         });
-        console.log(`✅ YouTube Shorts Cảnh Báo Nhanh: ${ytShort.url}`);
+        console.log(`✅ YouTube Shorts Cảnh Báo Nhanh (Public ngay): ${ytShort.url}`);
       }
     } catch (err) {
       console.warn(`⚠️ Lỗi YouTube Cảnh Giác Lừa Đảo (không ảnh hưởng Facebook): ${err.message}`);
@@ -331,51 +360,56 @@ async function main() {
     console.log('⏭️ Bỏ qua YouTube vì chưa cấu hình YT_REFRESH_TOKEN_LUA_DAO.');
   }
 
-  // 2. Đăng Facebook Page (Poster Cảnh Báo 1080x1080 + Reels 60s + Video Điều Tra 16:9)
+  // 2. Đăng Facebook Page GIÃN LỊCH + LỌC TỪ NHẠY CẢM: Reels NGAY, Poster +45p, Video Dài +2h!
   if (fbPageId && fbToken) {
-    if (fs.existsSync(posterPath)) {
-      fbPoster = await postFbPhoto({
-        pageId: fbPageId,
-        token: fbToken,
-        graphVersion,
-        photoPath: posterPath,
-        caption: caseData.warning_poster?.poster_caption || `Cảnh báo lừa đảo hôm nay ${caseData.date_display}`,
-        firstComment: appendShopeeToFirstComment(
-          caseData.reel_alert?.first_comment || cfg.first_comment_fallback,
-          shopeeOffer
-        ),
-      });
-      console.log(`✅ Facebook Poster Cảnh Báo: ${fbPoster.url}`);
-    }
     if (fs.existsSync(reelPath)) {
       fbReel = await postFbReel({
         pageId: fbPageId,
         token: fbToken,
         graphVersion,
         videoPath: reelPath,
-        description: caseData.reel_alert?.caption || caseData.reel_alert?.title || '',
+        description: sanitizeFbReachCaption(caseData.reel_alert?.caption || caseData.reel_alert?.title || '', opts.channel),
         firstComment: appendShopeeToFirstComment(
           caseData.reel_alert?.first_comment || cfg.first_comment_fallback,
-          shopeeOffer
+          shopeeOffer,
+          { channelId: opts.channel }
         ),
       });
-      console.log(`✅ Facebook Reels Cảnh Báo Nhanh: ${fbReel.url}`);
+      console.log(`✅ Facebook Reels Cảnh Báo Nhanh (Đăng ngay): ${fbReel.url}`);
+    }
+    if (fs.existsSync(posterPath)) {
+      fbPoster = await postFbPhoto({
+        pageId: fbPageId,
+        token: fbToken,
+        graphVersion,
+        photoPath: posterPath,
+        caption: sanitizeFbReachCaption(caseData.warning_poster?.poster_caption || `Cảnh báo chiêu trò mới hôm nay ${caseData.date_display}`, opts.channel),
+        firstComment: appendShopeeToFirstComment(
+          caseData.reel_alert?.first_comment || cfg.first_comment_fallback,
+          shopeeOffer,
+          { channelId: opts.channel }
+        ),
+        delaySec: 2700,
+      });
+      console.log(`✅ Facebook Poster Cảnh Báo (${fbPoster.scheduled ? 'Hẹn +45p' : 'Đăng ngay'}): ${fbPoster.url}`);
     }
     if (fs.existsSync(investigationPath)) {
-      const baseFullComment = ytFull?.url
+      const fbLinksOk = isChannelReadyForLinks(opts.channel, 'fb');
+      const baseFullComment = fbLinksOk && ytFull?.url
         ? `${caseData.full_investigation?.first_comment || cfg.first_comment_fallback}\n\n▶️ Xem bản HD trên YouTube: ${ytFull.url}`
         : caseData.full_investigation?.first_comment || cfg.first_comment_fallback;
-      const fullComment = appendShopeeToFirstComment(baseFullComment, shopeeOffer);
+      const fullComment = appendShopeeToFirstComment(baseFullComment, shopeeOffer, { channelId: opts.channel });
       fbFull = await postFbLongVideo({
         pageId: fbPageId,
         token: fbToken,
         graphVersion,
         videoPath: investigationPath,
-        title: caseData.full_investigation?.title || `Cảnh Giác Lừa Đảo ${caseData.date_display}`,
-        description: caseData.full_investigation?.description || '',
+        title: cleanViralTitle(caseData.full_investigation?.title || `Phân Tích Thủ Đoạn Mới ${caseData.date_display}`),
+        description: sanitizeFbReachCaption(caseData.full_investigation?.description || '', opts.channel),
         firstComment: fullComment,
+        delaySec: 7200,
       });
-      console.log(`✅ Facebook Video Điều Tra Dài: ${fbFull.url}`);
+      console.log(`✅ Facebook Video Điều Tra Dài (${fbFull.scheduled ? 'Hẹn +2h' : 'Đăng ngay'}): ${fbFull.url}`);
     }
   } else {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_LUA_DAO / FB_PAGE_TOKEN_LUA_DAO.');

@@ -31,7 +31,7 @@ const FFMPEG_BIN =
   (process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegPath);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const MAX_CLIP_SEC = 62; // Giữ độ dài vàng <= 62s cho Facebook Reels & YouTube Shorts!
+const MAX_CLIP_SEC = 46; // Chuẩn vàng <= 46s kéo tỷ lệ xem hết 95-115% cho Facebook Reels & YouTube Shorts!
 
 function parseArgs(argv) {
   const opts = { channel: 'trung-quoc-viral', date: getTodayVN(), slot: getDefaultSlotVN() };

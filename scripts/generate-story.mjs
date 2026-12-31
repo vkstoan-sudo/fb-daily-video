@@ -61,10 +61,9 @@ function parseModelJson(rawText) {
 async function callGemini({ prompt, apiKey, expectJson = false, temperature = 0.92 }) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
     'gemini-3.5-flash',
   ].filter(Boolean);
 
@@ -77,13 +76,13 @@ async function callGemini({ prompt, apiKey, expectJson = false, temperature = 0.
     for (const model of candidates) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
       try {
-        const generationConfig = { temperature };
+        const generationConfig = { temperature, thinkingConfig: { thinkingLevel: 'minimal' } };
         if (expectJson) generationConfig.responseMimeType = 'application/json';
 
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(60000),
+          signal: AbortSignal.timeout(85000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
             generationConfig,

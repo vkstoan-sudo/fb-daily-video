@@ -113,3 +113,55 @@ export function sanitizeDisplayText(text) {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
+
+/**
+ * Xóa mã tập / nhãn series dài dòng ở đầu tiêu đề ("BẾP NGON MỖI NGÀY #09: ", "PHÂN TÍCH LUẬT 2026 #10: ",
+ * "RADIO TÂM SỰ 8X #04: ", "LỊCH BÓNG ĐÁ & NHẬN ĐỊNH CHUYÊN SÂU 30/12/2026: ", "NHẬN ĐỊNH ")
+ * để 40 ký tự đầu tiên trên điện thoại & YouTube Search đập thẳng vào câu Hook gây tò mò nhất!
+ */
+export function cleanViralTitle(rawTitle) {
+  let t = String(rawTitle || '').replace(/\s+/g, ' ').trim();
+  const patterns = [
+    /^(?:BẾP NGON MỖI NGÀY|MẸO AI THỰC CHIẾN|MẸO AI|THỰC HÀNH AI CHI TIẾT|HƯỚNG DẪN AI THỰC CHIẾN(?:\s*\d{4})?|PHÂN TÍCH LUẬT(?:\s*\d{4})?|PHÂN TÍCH PHÁP LÝ CHUYÊN SÂU|PHÂN TÍCH CHUYÊN SÂU LUẬT(?:\s*\d{4})?|LUẬT TRANH LUẬN|VF3 THỰC CHIẾN|VF3 THỰC TẾ|CHUYỆN PHẬT PHÁP|LỜI PHẬT DẠY|KÝ ỨC 8X|RADIO TÂM SỰ 8X|TRUYỆN MA(?:\s+(?:VIỆT NAM|TRUNG QUỐC|THÁI LAN|ĐÀI LOAN|NHẬT BẢN|ĐÊM KHUYA))?|ĐIỂM TIN VIRAL|LỊCH BÓNG ĐÁ\s*&\s*NHẬN ĐỊNH CHUYÊN SÂU|NHẬN ĐỊNH)\s*(?:#\d+)?\s*(?:\(\d{1,2}\/\d{1,2}\/\d{4}\)|\d{1,2}\/\d{1,2}\/\d{4})?\s*[:\-–|]\s*/i,
+    /^NHẬN ĐỊNH\s+(?=[A-ZÀ-Ỹ])/i,
+  ];
+  for (const re of patterns) {
+    const next = t.replace(re, '').trim();
+    if (next.length >= 16) t = next;
+  }
+  if (t.length > 0) {
+    t = t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  return t;
+}
+
+/**
+ * Làm dịu nhẹ các từ khóa nhạy cảm dễ bị bộ lọc tự động Facebook Reels bóp reach (còn 5 view)
+ * ở 2 dòng đầu caption (áp dụng cho kênh Luật & Đời Sống và Cảnh Giác Lừa Đảo), vẫn giữ nguyên nghĩa chuẩn xác!
+ */
+export function sanitizeFbReachCaption(caption, channelId = '') {
+  const raw = String(caption || '').trim();
+  if (!raw || (channelId !== 'luat-doi-song' && channelId !== 'chong-lua-dao')) return raw;
+
+  const headLen = Math.min(260, raw.length);
+  let head = raw.slice(0, headLen);
+  const tail = raw.slice(headLen);
+
+  const softMap = [
+    [/\bđi tù\b/gi, 'vướng lao lý'],
+    [/\bphạt tù\b/gi, 'chế tài nghiêm khắc'],
+    [/\btù chung thân\b/gi, 'mức án cao nhất'],
+    [/\bkhởi tố\b/gi, 'xử lý hình sự'],
+    [/\blừa đảo\b/gi, 'bẫy tài chính tinh vi'],
+    [/\bchiếm đoạt\b/gi, 'lấy mất tài sản'],
+    [/\bma túy\b/gi, 'chất cấm'],
+    [/\bgiết người\b/gi, 'trọng án'],
+    [/\btự tử\b/gi, 'nghĩ quẩn'],
+    [/\bbùa yêu\b/gi, 'chiêu trò tâm linh'],
+  ];
+
+  for (const [re, rep] of softMap) {
+    head = head.replace(re, rep);
+  }
+  return head + tail;
+}

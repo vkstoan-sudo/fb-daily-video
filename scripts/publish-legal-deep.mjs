@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath, cleanViralTitle, sanitizeFbReachCaption } from './channel-utils.mjs';
 import {
   resolveShopeeOffer,
   appendShopeeToFirstComment,
@@ -29,17 +29,31 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment }) {
-  const form = new FormData();
-  form.append('access_token', token);
-  form.append('caption', caption);
-  form.append('published', 'true');
-  form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'phan-tich-luat-2026.png');
-  const res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: form });
-  const data = await res.json();
+async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment, delaySec = 0 }) {
+  const buildForm = (useSchedule) => {
+    const form = new FormData();
+    form.append('access_token', token);
+    form.append('caption', caption);
+    if (useSchedule && delaySec >= 600) {
+      form.append('published', 'false');
+      form.append('scheduled_publish_time', String(Math.floor(Date.now() / 1000) + delaySec));
+    } else {
+      form.append('published', 'true');
+    }
+    form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'phan-tich-luat-2026.png');
+    return form;
+  };
+  let isScheduled = delaySec >= 600;
+  let res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(isScheduled) });
+  let data = await res.json();
+  if (isScheduled && (!res.ok || data.error || !data.id)) {
+    isScheduled = false;
+    res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(false) });
+    data = await res.json();
+  }
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
   const postId = data.post_id || data.id;
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -50,7 +64,7 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, fi
       label: 'FB Poster Luật 2026',
     });
   }
-  return { post_id: postId, url: `https://www.facebook.com/${postId}` };
+  return { post_id: postId, scheduled: isScheduled, url: `https://www.facebook.com/${postId}` };
 }
 
 async function postFbReel({ pageId, token, graphVersion, videoPath, description, firstComment }) {
@@ -103,7 +117,7 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }
 
-async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment }) {
+async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment, delaySec = 0 }) {
   const baseUrl = `https://graph-video.facebook.com/${graphVersion}/${pageId}/videos`;
   const fileSize = fs.statSync(videoPath).size;
   const stRes = await fetch(baseUrl, {
@@ -139,21 +153,28 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
     fs.closeSync(fd);
   }
 
-  const finRes = await fetch(baseUrl, {
-    method: 'POST',
-    body: new URLSearchParams({
-      upload_phase: 'finish',
-      upload_session_id: stData.upload_session_id,
-      title: title.slice(0, 250),
-      description: description.slice(0, 5000),
-      published: 'true',
-      access_token: token,
-    }),
-  });
-  const finData = await finRes.json();
+  let isScheduled = delaySec >= 600;
+  const finParams = {
+    upload_phase: 'finish',
+    upload_session_id: stData.upload_session_id,
+    title: cleanViralTitle(title).slice(0, 250),
+    description: description.slice(0, 5000),
+    published: isScheduled ? 'false' : 'true',
+    ...(isScheduled ? { scheduled_publish_time: String(Math.floor(Date.now() / 1000) + delaySec) } : {}),
+    access_token: token,
+  };
+  let finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+  let finData = await finRes.json();
+  if (isScheduled && (!finRes.ok || finData.error || !finData.success)) {
+    isScheduled = false;
+    delete finParams.scheduled_publish_time;
+    finParams.published = 'true';
+    finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+    finData = await finRes.json();
+  }
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
 
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -164,7 +185,7 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
       label: 'FB Video Dài Luật 2026',
     });
   }
-  return { video_id: stData.video_id, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
+  return { video_id: stData.video_id, scheduled: isScheduled, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
 }
 
 async function getGoogleToken({ clientId, clientSecret, refreshToken }) {
@@ -292,60 +313,63 @@ async function main() {
     offer
   );
 
-  // 1. Facebook Page Luật & Đời Sống (Poster + Reels 90s + Video Dài 6-9 phút)
+  // 1. Facebook Page Luật & Đời Sống — GIÃN LỊCH THÔNG MINH CHỐNG SPAM CÙNG 1 PHÚT:
+  //    Reels 42s đăng NGAY (hút reach cao nhất), Poster hẹn +45 phút, Video Dài 16:9 hẹn +2 tiếng!
   if (pageId && fbToken) {
-    if (fs.existsSync(posterPath)) {
-      console.log('🖼️ [FB 1/3] Đang đăng Poster Tóm Tắt Luật 2026 (1080x1080)...');
-      result.facebook.poster = await postFbPhoto({
-        pageId,
-        token: fbToken,
-        graphVersion,
-        photoPath: posterPath,
-        caption: data.legal_poster?.poster_caption || data.short_headline,
-        firstComment: posterComment,
-      });
-      console.log(`  ✅ Poster FB: ${result.facebook.poster.url}`);
-    }
-
     if (fs.existsSync(reelPath)) {
-      console.log('🎬 [FB 2/3] Đang đăng Reels Tranh Luận Chiều Sâu (90s, 8 cảnh)...');
+      console.log('🎬 [FB 1/3] Đang đăng NGAY Reels Tranh Luận Nhịp Nhanh (42s)...');
       result.facebook.reel = await postFbReel({
         pageId,
         token: fbToken,
         graphVersion,
         videoPath: reelPath,
-        description: data.reel_debate?.caption || data.short_headline,
+        description: sanitizeFbReachCaption(data.reel_debate?.caption || data.short_headline, opts.channel),
         firstComment: reelComment,
       });
       console.log(`  ✅ Reels FB: ${result.facebook.reel.url}`);
     }
 
+    if (fs.existsSync(posterPath)) {
+      console.log('🖼️ [FB 2/3] Đang hẹn giờ Poster Tóm Tắt Luật 2026 (+45 phút)...');
+      result.facebook.poster = await postFbPhoto({
+        pageId,
+        token: fbToken,
+        graphVersion,
+        photoPath: posterPath,
+        caption: sanitizeFbReachCaption(data.legal_poster?.poster_caption || data.short_headline, opts.channel),
+        firstComment: posterComment,
+        delaySec: 2700,
+      });
+      console.log(`  ✅ Poster FB (${result.facebook.poster.scheduled ? 'Hẹn +45p' : 'Đăng ngay'}): ${result.facebook.poster.url}`);
+    }
+
     if (fs.existsSync(deepPath)) {
-      console.log('📺 [FB 3/3] Đang đăng Video Phân Tích Pháp Lý Chuyên Sâu (6-9 phút)...');
+      console.log('📺 [FB 3/3] Đang hẹn giờ Video Phân Tích Pháp Lý Chuyên Sâu 6-9 phút (+2 giờ)...');
       result.facebook.deep_video = await postFbLongVideo({
         pageId,
         token: fbToken,
         graphVersion,
         videoPath: deepPath,
-        title: data.deep_broadcast?.fb_video_title || data.short_headline,
-        description: data.deep_broadcast?.description || data.short_headline,
+        title: cleanViralTitle(data.deep_broadcast?.fb_video_title || data.short_headline),
+        description: sanitizeFbReachCaption(data.deep_broadcast?.description || data.short_headline, opts.channel),
         firstComment: deepComment,
+        delaySec: 7200,
       });
-      console.log(`  ✅ Video dài FB: ${result.facebook.deep_video.url}`);
+      console.log(`  ✅ Video dài FB (${result.facebook.deep_video.scheduled ? 'Hẹn +2h' : 'Đăng ngay'}): ${result.facebook.deep_video.url}`);
     }
   }
 
-  // 2. YouTube @LuatVaDoiSong247 (Video dài 16:9 dùng đúng 1 slot YouTube Project #1 hiện có!)
+  // 2. YouTube @LuatVaDoiSong247 (Video dài 16:9 tiêu đề SEO không mã tập!)
   if (ytClientId && ytClientSecret && ytRefresh && fs.existsSync(deepPath)) {
     try {
       const accessToken = await getGoogleToken({ clientId: ytClientId, clientSecret: ytClientSecret, refreshToken: ytRefresh });
-      const ytDesc = appendShopeeToYouTubeDesc(data.deep_broadcast?.description || '', offer);
+      const ytDesc = appendShopeeToYouTubeDesc(data.deep_broadcast?.description || '', offer, { channelId: opts.channel });
       console.log('📺 [YT] Đang đăng Video Phân Tích Pháp Lý Chuyên Sâu 16:9 lên YouTube @LuatVaDoiSong247...');
       result.youtube.deep_video = await uploadYouTubeVideo({
         accessToken,
         videoPath: deepPath,
         thumbPath,
-        title: data.deep_broadcast?.youtube_title || data.short_headline,
+        title: cleanViralTitle(data.deep_broadcast?.youtube_title || data.short_headline),
         description: ytDesc,
         tags: [...(data.deep_broadcast?.tags || []), ...(contentConfig.yt_default_tags || [])],
         categoryId: contentConfig.yt_category_id || '27',

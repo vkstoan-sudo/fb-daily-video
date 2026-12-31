@@ -9,11 +9,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath, cleanViralTitle } from './channel-utils.mjs';
 import {
   resolveShopeeOffer,
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
+  isChannelReadyForLinks,
 } from './shopee-utils.mjs';
 import { postFbFirstComment } from './fb-comment-utils.mjs';
 
@@ -29,17 +30,31 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment }) {
-  const form = new FormData();
-  form.append('access_token', token);
-  form.append('caption', caption);
-  form.append('published', 'true');
-  form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'lich-bong-da.png');
-  const res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: form });
-  const data = await res.json();
+async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment, delaySec = 0 }) {
+  const buildForm = (useSchedule) => {
+    const form = new FormData();
+    form.append('access_token', token);
+    form.append('caption', caption);
+    if (useSchedule && delaySec >= 600) {
+      form.append('published', 'false');
+      form.append('scheduled_publish_time', String(Math.floor(Date.now() / 1000) + delaySec));
+    } else {
+      form.append('published', 'true');
+    }
+    form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'lich-bong-da.png');
+    return form;
+  };
+  let isScheduled = delaySec >= 600;
+  let res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(isScheduled) });
+  let data = await res.json();
+  if (isScheduled && (!res.ok || data.error || !data.id)) {
+    isScheduled = false;
+    res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(false) });
+    data = await res.json();
+  }
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
   const postId = data.post_id || data.id;
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -50,7 +65,7 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, fi
       label: 'FB Poster Bóng Đá',
     });
   }
-  return { post_id: postId, url: `https://www.facebook.com/${postId}` };
+  return { post_id: postId, scheduled: isScheduled, url: `https://www.facebook.com/${postId}` };
 }
 
 async function postFbReel({ pageId, token, graphVersion, videoPath, description, firstComment }) {
@@ -103,7 +118,7 @@ async function postFbReel({ pageId, token, graphVersion, videoPath, description,
   return { video_id: stData.video_id, url: `https://www.facebook.com/reel/${stData.video_id}` };
 }
 
-async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment }) {
+async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, description, firstComment, delaySec = 0 }) {
   const baseUrl = `https://graph-video.facebook.com/${graphVersion}/${pageId}/videos`;
   const fileSize = fs.statSync(videoPath).size;
   const stRes = await fetch(baseUrl, {
@@ -139,21 +154,28 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
     fs.closeSync(fd);
   }
 
-  const finRes = await fetch(baseUrl, {
-    method: 'POST',
-    body: new URLSearchParams({
-      upload_phase: 'finish',
-      upload_session_id: stData.upload_session_id,
-      title: title.slice(0, 250),
-      description: description.slice(0, 5000),
-      published: 'true',
-      access_token: token,
-    }),
-  });
-  const finData = await finRes.json();
+  let isScheduled = delaySec >= 600;
+  const finParams = {
+    upload_phase: 'finish',
+    upload_session_id: stData.upload_session_id,
+    title: cleanViralTitle(title).slice(0, 250),
+    description: description.slice(0, 5000),
+    published: isScheduled ? 'false' : 'true',
+    ...(isScheduled ? { scheduled_publish_time: String(Math.floor(Date.now() / 1000) + delaySec) } : {}),
+    access_token: token,
+  };
+  let finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+  let finData = await finRes.json();
+  if (isScheduled && (!finRes.ok || finData.error || !finData.success)) {
+    isScheduled = false;
+    delete finParams.scheduled_publish_time;
+    finParams.published = 'true';
+    finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+    finData = await finRes.json();
+  }
   if (!finRes.ok || finData.error || !finData.success) throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
 
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -164,7 +186,7 @@ async function postFbLongVideo({ pageId, token, graphVersion, videoPath, title, 
       label: 'FB Video Dài Bóng Đá',
     });
   }
-  return { video_id: stData.video_id, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
+  return { video_id: stData.video_id, scheduled: isScheduled, url: `https://www.facebook.com/${pageId}/videos/${stData.video_id}` };
 }
 
 async function getGoogleToken({ clientId, clientSecret, refreshToken }) {
@@ -183,7 +205,7 @@ async function getGoogleToken({ clientId, clientSecret, refreshToken }) {
   return data.access_token;
 }
 
-async function uploadYouTubeVideo({ accessToken, videoPath, thumbPath, title, description, tags, categoryId, privacyStatus, isShort = false }) {
+async function uploadYouTubeVideo({ accessToken, videoPath, thumbPath, title, description, tags, categoryId, privacyStatus, isShort = false, publishAtIso = '' }) {
   const buf = fs.readFileSync(videoPath);
   const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     method: 'POST',
@@ -202,7 +224,9 @@ async function uploadYouTubeVideo({ accessToken, videoPath, thumbPath, title, de
         defaultLanguage: 'vi',
         defaultAudioLanguage: 'vi',
       },
-      status: { privacyStatus: privacyStatus || 'public', selfDeclaredMadeForKids: false },
+      status: publishAtIso
+        ? { privacyStatus: 'private', publishAt: publishAtIso, selfDeclaredMadeForKids: false }
+        : { privacyStatus: privacyStatus || 'public', selfDeclaredMadeForKids: false },
     }),
   });
   if (!initRes.ok) throw new Error(`YT init lỗi (${initRes.status}): ${await initRes.text()}`);
@@ -276,7 +300,8 @@ async function main() {
     text: football.full_broadcast?.description || '',
   });
 
-  // 1. Đăng YouTube (Bản Tin Dài 16:9 + Shorts Trận Tâm Điểm bằng Project #2)
+  // 1. Đăng YouTube GIÃN LỊCH +2 GIỜ (Shorts đăng Public NGAY, Bản Tin Dài 16:9 hẹn giờ +2h chống spam cùng phút!)
+  const publishAt2h = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
   if (ytClientId && ytClientSecret && ytRefresh) {
     try {
       const accessToken = await getGoogleToken({ clientId: ytClientId, clientSecret: ytClientSecret, refreshToken: ytRefresh });
@@ -285,20 +310,22 @@ async function main() {
           accessToken,
           videoPath: broadcastPath,
           thumbPath,
-          title: football.full_broadcast?.title || `Lịch Bóng Đá & Nhận Định ${football.date_display}`,
-          description: appendShopeeToYouTubeDesc(football.full_broadcast?.description || '', shopeeOffer),
+          title: cleanViralTitle(football.full_broadcast?.title || `Lịch Bóng Đá & Nhận Định ${football.date_display}`),
+          description: appendShopeeToYouTubeDesc(football.full_broadcast?.description || '', shopeeOffer, { channelId: opts.channel }),
           tags: cfg.yt_default_tags || [],
           categoryId: cfg.yt_category_id || '17',
           privacyStatus: ytPrivacy,
           isShort: false,
+          publishAtIso: fs.existsSync(reelPath) && ytPrivacy === 'public' ? publishAt2h : '',
         });
-        console.log(`✅ YouTube Bản Tin Dài: ${ytFull.url}`);
+        console.log(`✅ YouTube Bản Tin Dài (Hẹn +2h): ${ytFull.url}`);
       }
       if (fs.existsSync(reelPath)) {
-        const sTitle = `${football.reel_headline?.title || 'Nhận Định Bóng Đá'} #Shorts`.slice(0, 100);
+        const sTitle = `${cleanViralTitle(football.reel_headline?.title || 'Nhận Định Bóng Đá')} #Shorts`.slice(0, 100);
         const sDesc = appendShopeeToYouTubeDesc(
-          `${football.reel_headline?.caption || ''}\n\n📺 Xem bản tin phân tích đầy đủ: ${ytFull?.url || cfg.youtube_channel_url}\n#Shorts`,
-          shopeeOffer
+          `${football.reel_headline?.caption || ''}\n#Shorts`,
+          shopeeOffer,
+          { channelId: opts.channel }
         );
         ytShort = await uploadYouTubeVideo({
           accessToken,
@@ -311,7 +338,7 @@ async function main() {
           privacyStatus: ytPrivacy,
           isShort: true,
         });
-        console.log(`✅ YouTube Shorts Trận Tâm Điểm: ${ytShort.url}`);
+        console.log(`✅ YouTube Shorts Trận Tâm Điểm (Public ngay): ${ytShort.url}`);
       }
     } catch (err) {
       console.warn(`⚠️ Lỗi YouTube Bóng Đá (không ảnh hưởng Facebook): ${err.message}`);
@@ -320,22 +347,8 @@ async function main() {
     console.log('⏭️ Bỏ qua YouTube vì chưa cấu hình YT_REFRESH_TOKEN_BONG_DA.');
   }
 
-  // 2. Đăng Facebook Page (Poster Lịch 1080x1080 + Reels 60s + Video Dài 16:9)
+  // 2. Đăng Facebook Page GIÃN LỊCH: Reels đăng NGAY, Poster hẹn +45p, Bản Tin Dài hẹn +2h!
   if (fbPageId && fbToken) {
-    if (fs.existsSync(posterPath)) {
-      fbPoster = await postFbPhoto({
-        pageId: fbPageId,
-        token: fbToken,
-        graphVersion,
-        photoPath: posterPath,
-        caption: football.poster_caption || `Lịch thi đấu bóng đá hôm nay ${football.date_display}`,
-        firstComment: appendShopeeToFirstComment(
-          football.reel_headline?.first_comment || cfg.first_comment_fallback,
-          shopeeOffer
-        ),
-      });
-      console.log(`✅ Facebook Poster Lịch Thi Đấu: ${fbPoster.url}`);
-    }
     if (fs.existsSync(reelPath)) {
       fbReel = await postFbReel({
         pageId: fbPageId,
@@ -345,39 +358,59 @@ async function main() {
         description: football.reel_headline?.caption || football.reel_headline?.title || '',
         firstComment: appendShopeeToFirstComment(
           football.reel_headline?.first_comment || cfg.first_comment_fallback,
-          shopeeOffer
+          shopeeOffer,
+          { channelId: opts.channel }
         ),
       });
-      console.log(`✅ Facebook Reels Trận Tâm Điểm: ${fbReel.url}`);
+      console.log(`✅ Facebook Reels Trận Tâm Điểm (Đăng ngay): ${fbReel.url}`);
+    }
+    if (fs.existsSync(posterPath)) {
+      fbPoster = await postFbPhoto({
+        pageId: fbPageId,
+        token: fbToken,
+        graphVersion,
+        photoPath: posterPath,
+        caption: football.poster_caption || `Lịch thi đấu bóng đá hôm nay ${football.date_display}`,
+        firstComment: appendShopeeToFirstComment(
+          football.reel_headline?.first_comment || cfg.first_comment_fallback,
+          shopeeOffer,
+          { channelId: opts.channel }
+        ),
+        delaySec: 2700,
+      });
+      console.log(`✅ Facebook Poster Lịch Thi Đấu (${fbPoster.scheduled ? 'Hẹn +45p' : 'Đăng ngay'}): ${fbPoster.url}`);
     }
     if (fs.existsSync(broadcastPath)) {
-      const baseFullComment = ytFull?.url
+      const fbLinksOk = isChannelReadyForLinks(opts.channel, 'fb');
+      const baseFullComment = fbLinksOk && ytFull?.url
         ? `${football.full_broadcast?.first_comment || cfg.first_comment_fallback}\n\n▶️ Xem bản HD trên YouTube: ${ytFull.url}`
         : football.full_broadcast?.first_comment || cfg.first_comment_fallback;
-      const fullComment = appendShopeeToFirstComment(baseFullComment, shopeeOffer);
+      const fullComment = appendShopeeToFirstComment(baseFullComment, shopeeOffer, { channelId: opts.channel });
       fbFull = await postFbLongVideo({
         pageId: fbPageId,
         token: fbToken,
         graphVersion,
         videoPath: broadcastPath,
-        title: football.full_broadcast?.title || `Nhận Định Bóng Đá ${football.date_display}`,
+        title: cleanViralTitle(football.full_broadcast?.title || `Nhận Định Bóng Đá ${football.date_display}`),
         description: football.full_broadcast?.description || '',
         firstComment: fullComment,
+        delaySec: 7200,
       });
-      console.log(`✅ Facebook Bản Tin Dài: ${fbFull.url}`);
+      console.log(`✅ Facebook Bản Tin Dài (${fbFull.scheduled ? 'Hẹn +2h' : 'Đăng ngay'}): ${fbFull.url}`);
     }
   } else {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_BONG_DA / FB_PAGE_TOKEN_BONG_DA.');
   }
 
-  // 3. Lưu lịch sử
+  // 3. Lưu lịch sử (kèm headline_event_id chống lặp cùng 1 trận 2 ngày liên tiếp!)
   const histPath = resolveHistoryPath(cfg);
   const hist = fs.existsSync(histPath) ? JSON.parse(fs.readFileSync(histPath, 'utf8')) : { posts: [] };
   if (!Array.isArray(hist.posts)) hist.posts = [];
   hist.posts.push({
     date: opts.date,
+    headline_event_id: football.top_matches?.[0]?.eventId || '',
     headline: `${football.top_matches?.[0]?.home?.name || ''} vs ${football.top_matches?.[0]?.away?.name || ''}`,
-    title: football.full_broadcast?.title || '',
+    title: cleanViralTitle(football.full_broadcast?.title || ''),
     fb_poster_id: fbPoster?.post_id || '',
     fb_reel_url: fbReel?.url || '',
     fb_full_url: fbFull?.url || '',

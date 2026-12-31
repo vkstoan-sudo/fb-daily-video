@@ -175,33 +175,36 @@ Trả về DUY NHẤT 1 JSON object hợp lệ:
 
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
-  for (const model of candidates) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(40000),
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.95 },
-        }),
-      });
-      const data = await res.json();
-      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (res.ok && !data.error && raw) {
-        return parseModelJson(raw);
+  for (let round = 1; round <= 2; round++) {
+    if (round > 1) await new Promise((r) => setTimeout(r, 3500));
+    for (const model of candidates) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(55000),
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.92, thinkingConfig: { thinkingLevel: 'minimal' } },
+          }),
+        });
+        const data = await res.json();
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
+        if (res.ok && !data.error && raw) {
+          return parseModelJson(raw);
+        }
+        lastErr = `Model ${model}: HTTP ${res.status}`;
+      } catch (err) {
+        lastErr = `Model ${model}: ${err.message}`;
       }
-      lastErr = `Model ${model}: HTTP ${res.status}`;
-    } catch (err) {
-      lastErr = `Model ${model}: ${err.message}`;
     }
   }
   throw new Error(`Không tạo được bài tương tác bằng Gemini: ${lastErr}`);

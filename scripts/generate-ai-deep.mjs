@@ -127,7 +127,7 @@ QUY TẮC BẮT BUỘC:
    - Giải thích cặn kẽ TẠI SAO từng dòng trong câu lệnh Prompt mẫu lại quan trọng, cách thay ngoặc vuông [...] bằng dữ liệu thật của chính người xem, và cách tinh chỉnh vòng 2 nếu AI trả lời chưa ưng!
 2. ĐỘ DÀI CHUYÊN SÂU:
    - Bản Video Thực Hành 16:9 PHẢI dài **~6 đến 8 phút** (tổng khoảng **1.300–1.550 từ tiếng Việt** chia đều qua **6 chương**, mỗi chương **185–230 từ** chi tiết, mạch lạc + mở đầu 85–110 từ + kết bài 85–105 từ).
-   - Bản Reels 9:16 PHẢI có đúng **8 cảnh (~90–100 giây, mỗi cảnh 25–35 từ)** theo đúng 8 nhãn bước đổi màu.
+   - Bản Reels 9:16 đi kèm PHẢI súc tích cực cuốn đúng **5 cảnh (~38-46 giây, mỗi cảnh 19-25 từ)** để cắn đề xuất Reels/Shorts tối đa và kéo người xem sang bản dài 7 phút!
 3. BẮT BUỘC 100% TIẾNG VIỆT CÓ DẤU ĐẦY ĐỦ trong mọi trường tiếng Việt (trừ \`stock_keywords\` là 2-3 từ tiếng Anh đơn giản). KHÔNG dùng emoji trong \`tool_badge\`, \`short_headline\`, \`quick_steps\`, \`pro_tips\`, \`section_tag\`, \`key_fact\`, \`stage_label\`, \`headline\`, \`key_points\`.
 4. TRONG \`first_comment\` VÀ \`description\` BẮT BUỘC CHÉP SẴN NGUYÊN VĂN PROMPT MẪU để người xem bấm Copy dán chạy ngay lập tức!
 
@@ -150,15 +150,15 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
     "poster_caption": "Caption đăng Poster Cheat-Sheet 1080x1080 trên Facebook (tóm tắt 3 bước + nhắc copy nguyên văn Prompt mẫu ở Bình luận đầu tiên + lưu ảnh về dùng dần + ${hashtags})"
   },
   "reel_guide": {
-    "title": "MẸO AI THỰC CHIẾN ${epTag}: Tiêu đề ngắn cực cuốn có tên công cụ (tối đa 14 từ)",
-    "caption": "Caption đăng Facebook Reels (4 câu thực chiến + nhắc copy Prompt mẫu ở Bình luận đầu tiên + xem bản Thực Hành Chi Tiết 7 phút trên trang + ${hashtags})",
-    "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${tutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n🛠️ Công cụ: ${tutorial.tools.replace(/"/g, "'")}\\n👉 Bạn đang cần mẹo AI cho công việc nào tiếp theo (Excel, Slide, Bán hàng hay Làm Video)? Comment bên dưới nhé!",
+    "title": "Tiêu đề ngắn gây tò mò ngay từ chữ đầu có tên công cụ AI (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 14 từ)",
+    "caption": "Caption đăng Facebook Reels (3 câu thực chiến + nhắc copy Prompt mẫu ở Bình luận đầu tiên + xem bản Thực Hành Chi Tiết 7 phút trên trang + ${hashtags})",
+    "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${tutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n🛠️ Công cụ: ${tutorial.tools.replace(/"/g, "'")}\\n👉 Gõ 1 nếu bạn làm văn phòng, gõ 2 nếu bạn bán hàng/kinh doanh để mình làm tiếp tập sát nghề nhé!",
     "scenes": [
       {
         "section_tag": "BÀI TOÁN THỰC TẾ",
-        "key_fact": "Ý chốt / công thức Prompt tối đa 12 từ",
-        "narration": "Lời hướng dẫn chi tiết 25-35 từ tiếng Việt có dấu đầy đủ",
-        "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+        "key_fact": "Ý chốt / công thức Prompt tối đa 10 từ",
+        "narration": "Lời hướng dẫn súc tích 19-25 từ tiếng Việt có dấu đầy đủ",
+        "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
         "stock_keywords": "excel spreadsheet laptop office",
         "pace": "hook",
         "sfx": "pop"
@@ -166,8 +166,8 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
     ]
   },
   "deep_tutorial": {
-    "youtube_title": "HƯỚNG DẪN AI THỰC CHIẾN 2026: Tiêu đề chuẩn SEO đầy đủ có tên công cụ (65-92 ký tự)",
-    "fb_video_title": "THỰC HÀNH AI CHI TIẾT ${epTag} (${dateVN}): Tiêu đề rõ ràng thực tiễn",
+    "youtube_title": "Tiêu đề SEO hấp dẫn ngay từ 40 ký tự đầu có tên công cụ AI & lợi ích thực tế (KHÔNG ghi mã # hay 'HƯỚNG DẪN AI THỰC CHIẾN:' ở đầu, 60-90 ký tự)",
+    "fb_video_title": "Tiêu đề thực chiến rõ ràng cho bản thực hành 6 bước (KHÔNG ghi mã tập ở đầu)",
     "description": "Mô tả chuẩn SEO có mục lục 6 chương + tên công cụ + NGUYÊN VĂN PROMPT MẪU copy dùng ngay + lời kêu gọi Đăng ký kênh + ${hashtags}",
     "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU TRONG VIDEO:\\n\\"${tutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n👉 Bạn thử dán chạy ra kết quả thế nào? Comment bên dưới nếu cần mình chỉnh Prompt riêng theo ngành nghề của bạn nhé!",
     "tags": ["Mẹo AI Mỗi Ngày", "Hướng dẫn AI thực chiến", "Prompt mẫu", "AI văn phòng 2026", "Tự động hóa công việc"],
@@ -193,7 +193,7 @@ Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 }
 
 Ràng buộc số lượng:
-- \`reel_guide.scenes\` phải có ĐÚNG **8 cảnh** theo đúng trình tự: (1) BÀI TOÁN THỰC TẾ, (2) CÔNG CỤ AI MIỄN PHÍ, (3) BƯỚC 1: CHUẨN BỊ ĐẦU VÀO, (4) BƯỚC 2: CÂU LỆNH PROMPT VÀNG, (5) BƯỚC 3: XUẤT KẾT QUẢ, (6) 2 LỖI SAI CẦN TRÁNH, (7) SO SÁNH TRƯỚC & SAU, (8) COPY PROMPT & LƯU NGAY.
+- \`reel_guide.scenes\` phải có ĐÚNG **5 cảnh** cực gọn (~42 giây) theo đúng trình tự: (1) BÀI TOÁN THỰC TẾ, (2) CÔNG CỤ AI MIỄN PHÍ, (3) CÂU LỆNH PROMPT VÀNG, (4) KẾT QUẢ TRƯỚC & SAU, (5) COPY PROMPT & LƯU NGAY.
 - \`deep_tutorial.chapters\` phải có ĐÚNG **6 chương**:
   1. PHẦN 1/6: BÀI TOÁN THỰC TẾ & NỖI ĐAU LÀM TAY (\`accent_theme\`: "crimson")
   2. PHẦN 2/6: CÔNG CỤ AI 2026 & CÁCH VÀO MIỄN PHÍ (\`accent_theme\`: "cyan")

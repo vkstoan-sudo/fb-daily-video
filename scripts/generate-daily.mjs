@@ -193,7 +193,7 @@ function buildScriptPrompt({
 
   if (legalDossier) {
     return `Bạn là luật sư tranh tụng, chuyên gia bình luận hình sự và nhà báo pháp luật sắc bén hàng đầu Việt Nam.
-Hãy viết kịch bản **PHÂN TÍCH PHÁP LÝ CHUYÊN SÂU 8 CẢNH (~90-105 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
+Hãy viết kịch bản **REELS PHÂN TÍCH LUẬT 2026 NHỊP NHANH 6 CẢNH (~38-46 GIÂY — CHUẨN VÀNG KÉO VIEW REELS/SHORTS)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
 
 HỒ SƠ PHÁP LÝ 2025-2026 ĐÃ KIỂM CHỨNG (BÁM SÁT 100%, TUYỆT ĐỐI KHÔNG BỊA THÊM SỐ ĐIỀU LUẬT NGOÀI HỒ SƠ):
 - Nhóm chuyên đề: ${legalDossier.category}
@@ -206,44 +206,41 @@ HỒ SƠ PHÁP LÝ 2025-2026 ĐÃ KIỂM CHỨNG (BÁM SÁT 100%, TUYỆT ĐỐI
 - Luồng tranh luận 2: ${legalDossier.debate_side_b}
 - Lời khuyên tự bảo vệ: ${(legalDossier.protection_tips || []).join(' | ')}
 ${extraRulesBlock}
-YÊU CẦU ĐỘ DÀI & CHIỀU SÂU CHỐNG ĐƠN ĐIỆU:
-- PHẢI viết ĐÚNG **${sceneCount} cảnh** nối tiếp chặt chẽ như một phiên phân tích pháp lý kịch tính (tổng ~230-280 từ tiếng Việt, đọc ra khoảng **90-105 giây** — KHÔNG ĐƯỢC VIẾT CỤT LỦN 30 GIÂY!).
-- Mỗi cảnh có độ dài **26-38 từ tiếng Việt** sắc sảo, giàu lập luận, có ví dụ đời thực cụ thể, ngắt dấu phẩy/chấm tự nhiên để giọng nam đọc đĩnh đạc, truyền cảm.
-- Cấu trúc 8 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG GÂY SỐC"): Hook 3 giây cực mạnh đặt thẳng vào tình huống/câu hỏi đắt giá + mở vòng lặp (KHÔNG chào hỏi!).
-  * Cảnh 2 (\`section_tag\`: "LUẬT CŨ VS THỰC TẾ"): Chỉ ra lỗ hổng hoặc hiểu nhầm phổ biến mà rất nhiều người đang mắc phải.
-  * Cảnh 3 (\`section_tag\`: "ĐIỂM MỚI LUẬT 2026"): Nêu chính xác căn cứ văn bản & quy định mới từ hồ sơ trên.
-  * Cảnh 4 (\`section_tag\`: "RANH GIỚI DÍNH ÁN"): Bóc tách rõ hành vi nào bị khởi tố/xử nặng, điều kiện cấu thành là gì.
-  * Cảnh 5 (\`section_tag\`: "CHẾ TÀI & HỆ LỤY"): Khung hình phạt, mức phạt hoặc hậu quả pháp lý thực tế đáng gờm.
-  * Cảnh 6 (\`section_tag\`: "GÓC NHÌN ỦNG HỘ"): Lập luận thuyết phục của phe đồng tình với quy định mới.
-  * Cảnh 7 (\`section_tag\`: "GÓC NHÌN PHẢN BIỆN"): Lập luận đối trọng sắc bén của phe còn băn khoăn trong thực tiễn.
-  * Cảnh 8 (\`section_tag\`: "TỰ BẢO VỆ & TRANH LUẬN"): 1-2 lời khuyên hành động thiết thực + câu hỏi chọn phe 1 hay 2 + câu kết giọng đọc: "Bấm Theo dõi kênh ngay để 19 giờ 30 tối nay đón xem bản Phân tích chuyên sâu dài hơn cực cuốn nhé!".
+YÊU CẦU TỐC ĐỘ KÉO VIEW CAO (BẮT BUỘC DƯỚI 48 GIÂY ĐỂ CẮN ĐỀ XUẤT 100%):
+- PHẢI viết ĐÚNG **${sceneCount} cảnh** sắc như dao cắt, tổng **110–135 từ tiếng Việt** (~38–46 giây), mỗi cảnh **17–23 từ** (tuyệt đối không viết dài lê thê trên 55 giây!).
+- Cấu trúc 6 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG GÂY SỐC"): Hook 2 giây cực gắt đặt thẳng tình huống ai cũng dễ dính + mở vòng lặp (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "ĐIỂM MỚI LUẬT 2026"): Nêu chính xác căn cứ văn bản & quy định mới từ hồ sơ trên.
+  * Cảnh 3 (\`section_tag\`: "RANH GIỚI RỦI RO"): Chỉ rõ hành vi cụ thể bị xử nặng & hệ lụy thực tế đáng gờm.
+  * Cảnh 4 (\`section_tag\`: "PHE 1 ỦNG HỘ"): Lập luận đắt giá nhất của phe đồng tình quy định mới.
+  * Cảnh 5 (\`section_tag\`: "PHE 2 PHẢN BIỆN"): Lập luận đối trọng sắc bén khiến dân mạng tranh cãi dữ dội.
+  * Cảnh 6 (\`section_tag\`: "CHỌN PHE 1 HAY 2"): 1 mẹo tự bảo vệ ngắn gọn + câu kết: "Gõ 1 nếu ủng hộ, gõ 2 nếu phản biện, và theo dõi kênh đón bản phân tích sâu 19 giờ 30 tối nay nhé!".
 - Mỗi cảnh BẮT BUỘC có:
-  * \`section_tag\`: Nhãn mục IN HOA ngắn gọn (3-5 từ tiếng Việt CÓ DẤU ĐẦY ĐỦ, KHÔNG emoji).
-  * \`key_fact\`: 1 câu chốt ý pháp lý đắt giá hiển thị nổi trên màn hình (tối đa 12 từ tiếng Việt CÓ DẤU ĐẦY ĐỦ, KHÔNG emoji).
-  * \`stock_keywords\`: 2-3 từ khóa tiếng Anh CỤ THỂ bám sát bối cảnh từng cảnh (gợi ý: ${(legalDossier.visual_keywords || []).join(', ')}) để tải video/ảnh thật đa dạng, không lặp hình.
-  * \`pace\`: luân phiên "hook" / "emphatic" / "normal" / "calm" cho có tiết tấu.
-  * \`sfx\`: luân phiên "gavel" (cảnh 1, 3, 5), "whoosh" (chuyển cảnh), "pop" (cảnh tranh luận), "ding" (cảnh chốt 8).
+  * \`section_tag\`: Nhãn mục IN HOA ngắn gọn (3-4 từ tiếng Việt CÓ DẤU, KHÔNG emoji).
+  * \`key_fact\`: 1 câu chốt ý pháp lý nổi trên màn hình (tối đa 10 từ CÓ DẤU, KHÔNG emoji).
+  * \`stock_keywords\`: 2-3 từ khóa tiếng Anh CỤ THỂ bám sát bối cảnh (gợi ý: ${(legalDossier.visual_keywords || []).join(', ')}).
+  * \`pace\`: luân phiên "hook" / "emphatic" / "normal".
+  * \`sfx\`: luân phiên "gavel", "whoosh", "pop", "ding".
 
 Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 {
   "topic": "${legalDossier.headline.replace(/"/g, "'")}",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề ngắn cực hút có tên tội/điều luật",
+  "title": "Tiêu đề ngắn gây tò mò nhất ngay từ ký tự đầu (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption phân tích sâu 4-5 câu tiếng Việt có căn cứ văn bản, câu hỏi tranh luận chọn 1 hay 2, nhắc đón xem bản dài 19:30 tối nay, dòng lưu ý tham khảo pháp luật và hashtags ${hashtags}",
-  "first_comment": "Câu hỏi tranh luận sắc bén dạng chọn 1 (Ủng hộ) hoặc 2 (Cần điều chỉnh) gắn đúng vấn đề trong tập này (2 câu tiếng Việt)",
-  "cta_banner": "CHỌN PHE 1 HAY 2? BÌNH LUẬN NGAY!",
+  "caption": "Caption 3 câu tiếng Việt cuốn hút (lưu ý dùng ngôn từ trang nhã tránh từ nhạy cảm ở 2 dòng đầu) + câu hỏi gõ 1 hay 2 + nhắc đón xem bản phân tích chuyên sâu 19:30 tối nay + lưu ý tham khảo pháp luật + ${hashtags}",
+  "first_comment": "Bạn chọn phe nào? Gõ 1 nếu đồng tình siết chặt quy định, gõ 2 nếu thấy cần linh hoạt hơn trong thực tế!",
+  "cta_banner": "GÕ 1 HAY 2? BÌNH LUẬN NGAY!",
   "threads_post": "Bài đăng tranh luận pháp lý ngắn gọn chuẩn Threads (tối đa 360 ký tự, nêu 2 phe đối lập và đặt câu hỏi mở)",
   "scenes": [
     {
       "section_tag": "TÌNH HUỐNG GÂY SỐC",
-      "key_fact": "Tóm tắt ý pháp lý nổi bật tối đa 12 từ",
-      "narration": "Lời đọc phân tích sâu 26-38 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "key_fact": "Tóm tắt ý pháp lý nổi bật tối đa 10 từ",
+      "narration": "Lời đọc súc tích sắc bén 17-23 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
       "image_prompt": "Cinematic editorial courtroom or modern Vietnam legal scene, vertical 9:16, no text",
       "stock_keywords": "courtroom gavel law",
       "pace": "hook",
-      "pause_after": 0.22,
+      "pause_after": 0.14,
       "sfx": "gavel"
     }
   ]
@@ -253,8 +250,8 @@ Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
 
   if (cookingRecipe) {
     const nextCookSlotText = slot === 'morning' ? '17 giờ 30 chiều nay' : '11 giờ trưa mai';
-    return `Bạn là đạo diễn ẩm thực & nhà sáng tạo video nấu ăn triệu view hàng đầu Việt Nam (học hỏi phong cách thành công nhất của Bếp Nhà Giang, Feedy, Cooky, Ẩm Thực Mẹ Làm trên Facebook Reels, Instagram Reels & YouTube Shorts).
-Hãy viết kịch bản **VIDEO NẤU ĂN HẤP DẪN 7 CẢNH (~60-72 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '11:00 trưa' : '17:30 chiều đi chợ'}):
+    return `Bạn là đạo diễn ẩm thực & nhà sáng tạo video nấu ăn triệu view hàng đầu Việt Nam (học hỏi phong cách Bếp Nhà Giang, Feedy, Cooky trên Reels & Shorts).
+Hãy viết kịch bản **VIDEO NẤU ĂN NHỊP NHANH 6 CẢNH (~38-46 GIÂY — CHUẨN VÀNG KÉO TRIỆU VIEW)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '11:00 trưa' : '17:30 chiều đi chợ'}):
 
 CÔNG THỨC MÓN VIỆT TRIỆU VIEW ĐÃ TUYỂN CHỌN HÔM NAY:
 - Nhóm món: ${cookingRecipe.group}
@@ -267,40 +264,36 @@ CÔNG THỨC MÓN VIỆT TRIỆU VIEW ĐÃ TUYỂN CHỌN HÔM NAY:
 - Kỹ thuật chỉnh lửa & hoàn thiện: ${cookingRecipe.cooking_technique}
 - Câu hỏi kéo bình luận: ${cookingRecipe.debate_question}
 ${extraRulesBlock}
-CÔNG THỨC TRIỆU VIEW BẮT BUỘC (HỌC TỪ TOP VIDEO NẤU ĂN VIỆT NAM):
-- PHẢI viết ĐÚNG **7 cảnh** nhịp nhanh, cuốn hút, tổng ~175-215 từ tiếng Việt (~60-72 giây), mỗi cảnh **22-32 từ** tả hương vị sống động nghe là chảy nước miếng!
-- Cấu trúc 7 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "THÀNH PHẨM GÂY THÈM", \`sfx\`: "sizzle"): TUYỆT ĐỐI KHÔNG chào hỏi, KHÔNG mở bằng cảnh rửa rau! Quăng thẳng độ ngon khó cưỡng + nỗi đau nấu ăn hay gặp + gài vòng lặp mở ("Bước số 4 mới là bí quyết vét sạch nồi cơm!").
-  * Cảnh 2 (\`section_tag\`: "NGUYÊN LIỆU CHỢ", \`sfx\`: "chop"): Liệt kê nhanh nguyên liệu bình dân chợ Việt Nam + nhấn chi phí/thời gian (${cookingRecipe.budget_time}).
-  * Cảnh 3 (\`section_tag\`: "MẸO SƠ CHẾ ĐẦU BẾP", \`sfx\`: "pop"): Bật mí rõ ràng bí quyết sơ chế (${cookingRecipe.chef_secret}) để món thơm, giòn hoặc mềm tan hơn hẳn cách làm thông thường.
-  * Cảnh 4 (\`section_tag\`: "TỶ LỆ SỐT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc chậm rõ từng thìa gia vị (${cookingRecipe.golden_ratio}) và đưa công thức rút gọn cực dễ chụp màn hình vào \`key_fact\` để người xem bấm LƯU video!
-  * Cảnh 5 (\`section_tag\`: "KỸ THUẬT CHỈNH LỬA", \`sfx\`: "sizzle"): Hướng dẫn kỹ thuật đảo chảo / nướng / kho lửa chuẩn (${cookingRecipe.cooking_technique}) để sốt keo bóng, thơm nức.
-  * Cảnh 6 (\`section_tag\`: "ĂN CÙNG CƠM NÓNG", \`sfx\`: "whoosh"): Tả khoảnh khắc thành phẩm vàng óng bốc khói, rưới sốt đậm đà lên bát cơm trắng nóng hổi nghe là đói bụng ngay!
-  * Cảnh 7 (\`section_tag\`: "LƯU CÔNG THỨC NGAY", \`sfx\`: "ding"): Đặt câu hỏi tương tác (${cookingRecipe.debate_question}) + câu kết giọng đọc: "Bấm Lưu công thức và Theo dõi Bếp ngay để ${nextCookSlotText} đón xem thực đơn tập ${seriesPrefix} ${nextEpTag} siêu hao cơm nhé!".
-- Mỗi cảnh BẮT BUỘC có:
-  * \`section_tag\`: Nhãn giai đoạn nấu ăn IN HOA (3-4 từ tiếng Việt CÓ DẤU, KHÔNG emoji).
-  * \`key_fact\`: Dòng chốt ngắn gọn hiển thị nổi bật trên màn hình (tối đa 12 từ tiếng Việt CÓ DẤU, KHÔNG emoji — riêng Cảnh 4 PHẢI ghi rõ tỷ lệ sốt rút gọn!).
-  * \`stock_keywords\`: 2-3 từ khóa tiếng Anh CỤ THỂ sát từng thao tác bếp (ưu tiên lấy từ danh sách: ${(cookingRecipe.visual_keywords || []).join(', ')}) để tải đúng clip quay nấu ăn thật HD trên Pixabay!
+CÔNG THỨC TRIỆU VIEW BẮT BUỘC (DƯỚI 48 GIÂY — GIỮ CHÂN 100% NGƯỜI XEM):
+- PHẢI viết ĐÚNG **${sceneCount} cảnh** nhịp nhanh, cuốn hút, tổng **115–138 từ tiếng Việt** (~38–46 giây), mỗi cảnh **18–23 từ** tả hương vị sống động nghe là chảy nước miếng!
+- Cấu trúc 6 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "THÀNH PHẨM GÂY THÈM", \`sfx\`: "sizzle"): Hook 2 giây cực thèm + nỗi đau hay gặp + gài vòng lặp ("Bước số 3 là tỷ lệ sốt vàng vét sạch nồi cơm!").
+  * Cảnh 2 (\`section_tag\`: "MẸO SƠ CHẾ ĐẦU BẾP", \`sfx\`: "chop"): Nhắc nhanh chi phí/thời gian (${cookingRecipe.budget_time}) + bí quyết sơ chế (${cookingRecipe.chef_secret}).
+  * Cảnh 3 (\`section_tag\`: "TỶ LỆ SỐT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc rõ từng thìa gia vị (${cookingRecipe.golden_ratio}) và đưa công thức rút gọn vào \`key_fact\` để người xem bấm LƯU video!
+  * Cảnh 4 (\`section_tag\`: "KỸ THUẬT CHỈNH LỬA", \`sfx\`: "sizzle"): Kỹ thuật đảo chảo / kho / nướng chuẩn (${cookingRecipe.cooking_technique}) giúp sốt keo bóng thơm nức.
+  * Cảnh 5 (\`section_tag\`: "ĂN CÙNG CƠM NÓNG", \`sfx\`: "whoosh"): Khoảnh khắc thành phẩm vàng óng bốc khói rưới lên bát cơm nóng nghe là đói ngay!
+  * Cảnh 6 (\`section_tag\`: "LƯU CÔNG THỨC NGAY", \`sfx\`: "ding"): Hỏi nhanh (${cookingRecipe.debate_question}) + câu kết: "Lưu công thức và theo dõi Bếp ngay để ${nextCookSlotText} đón món siêu hao cơm tiếp theo nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (tối đa 10 từ CÓ DẤU, riêng Cảnh 3 ghi rõ tỷ lệ sốt rút gọn!), và \`stock_keywords\` (ưu tiên từ: ${(cookingRecipe.visual_keywords || []).join(', ')}).
 
 Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 {
   "topic": "${cookingRecipe.dish_name.replace(/"/g, "'")} (${cookingRecipe.group})",
-  "title": "${seriesPrefix} ${epTag}: ${cookingRecipe.dish_name.replace(/"/g, "'")}",
+  "title": "Tiêu đề món ăn cực gây thèm ngay từ chữ đầu (KHÔNG ghi mã # hay tên kênh ở đầu, ví dụ: 'Đừng luộc thịt nữa, kho kiểu này hao sạch 3 bát cơm!', tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption ấm áp ngon miệng 3-4 câu tiếng Việt có tóm tắt nhanh bí quyết + câu hỏi tương tác + kêu gọi Lưu công thức & Follow đón xem lúc 11:00 trưa & 17:30 chiều + hashtags ${hashtags}",
+  "caption": "Caption ngon miệng 3 câu tiếng Việt có tóm tắt bí quyết + nhắc xem công thức chi tiết ở Bình luận đầu tiên + hashtags ${hashtags}",
   "first_comment": "📝 CÔNG THỨC LƯU NHANH (${cookingRecipe.dish_name.replace(/"/g, "'")}):\\n• Tỷ lệ sốt vàng: ${cookingRecipe.golden_ratio.replace(/"/g, "'")}\\n• Mẹo đầu bếp: tóm tắt 1 câu gọn\\n👉 ${cookingRecipe.debate_question.replace(/"/g, "'")}",
   "cta_banner": "LƯU CÔNG THỨC NGAY | 11H & 17H30",
   "threads_post": "Bài chia sẻ công thức nấu ăn gọn gàng chuẩn Threads (tối đa 360 ký tự, nêu tỷ lệ sốt vàng + câu hỏi tương tác)",
   "scenes": [
     {
       "section_tag": "THÀNH PHẨM GÂY THÈM",
-      "key_fact": "Tóm tắt công thức / mẹo nổi bật tối đa 12 từ",
-      "narration": "Lời đọc ấm áp, rộn ràng, ngon miệng 22-32 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "key_fact": "Tóm tắt công thức / mẹo nổi bật tối đa 10 từ",
+      "narration": "Lời đọc ấm áp, rộn ràng, ngon miệng 18-23 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
       "image_prompt": "Mouth-watering Vietnamese home-cooking scene, warm golden kitchen lighting, vertical 9:16, no text",
       "stock_keywords": "braised pork belly pot",
       "pace": "hook",
-      "pause_after": 0.18,
+      "pause_after": 0.14,
       "sfx": "sizzle"
     }
   ]
@@ -309,51 +302,49 @@ Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
   }
 
   if (aiTutorial) {
-    return `Bạn là chuyên gia đào tạo ứng dụng AI thực chiến cầm tay chỉ việc hàng đầu Việt Nam (phong cách chi tiết, thực tế, dễ áp dụng ngay lập tức như các kênh AI triệu view Việt Nam 2026).
-Hãy viết kịch bản **HƯỚNG DẪN AI THỰC CHIẾN 8 CẢNH (~85-100 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
+    return `Bạn là chuyên gia ứng dụng AI thực chiến hàng đầu Việt Nam.
+Hãy viết kịch bản **REELS MẸO AI NHỊP NHANH 6 CẢNH (~38-46 GIÂY — CHUẨN VÀNG CẮN ĐỀ XUẤT)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ 08:00 sáng):
 
 GIÁO TRÌNH AI THỰC CHIẾN ĐÃ KIỂM CHỨNG HÔM NAY:
 - Nhóm kỹ năng: ${aiTutorial.category}
 - Chủ đề trọng tâm: ${aiTutorial.headline}
 - Công cụ thật 2026: ${aiTutorial.tools}
 - Nỗi đau làm thủ công: ${aiTutorial.pain_point}
-- Quy trình bấm từng bước cụ thể: ${(aiTutorial.steps || []).join(' | ')}
+- Quy trình bấm từng bước: ${(aiTutorial.steps || []).join(' | ')}
 - CÂU LỆNH PROMPT MẪU CHUẨN: ${aiTutorial.prompt_template}
-- 2 Lỗi sai 90% người mới hay mắc: ${(aiTutorial.common_mistakes || []).join(' | ')}
+- Lỗi sai hay mắc: ${(aiTutorial.common_mistakes || []).join(' | ')}
 - Kết quả Trước vs Sau: ${aiTutorial.before_after}
 ${extraRulesBlock}
-YÊU CẦU CHIỀU SÂU & THỰC TIỄN (TUYỆT ĐỐI KHÔNG NÓI CHUNG CHUNG 30 GIÂY):
-- PHẢI viết ĐÚNG **8 cảnh** chi tiết, tổng ~225-270 từ tiếng Việt (~85-100 giây), mỗi cảnh **26-36 từ** chỉ rõ TÊN CÔNG CỤ, NÚT BẤM, CÁCH DÁN PROMPT và CÁCH SỬA LỖI để người xem làm theo được ngay!
-- Cấu trúc 8 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "BÀI TOÁN THỰC TẾ", \`sfx\`: "pop"): Hook 3 giây đập thẳng vào nỗi đau tốn hàng giờ làm tay + kết quả làm xong trong 2-3 phút (KHÔNG chào hỏi!).
-  * Cảnh 2 (\`section_tag\`: "CÔNG CỤ AI MIỄN PHÍ", \`sfx\`: "whoosh"): Nêu chính xác tên công cụ/trang web miễn phí 2026 & ưu điểm vượt trội nhất.
-  * Cảnh 3 (\`section_tag\`: "BƯỚC 1: CHUẨN BỊ ĐẦU VÀO", \`sfx\`: "pop"): Hướng dẫn chuẩn bị file/ảnh/dữ liệu đầu vào đúng cách.
-  * Cảnh 4 (\`section_tag\`: "BƯỚC 2: CÂU LỆNH PROMPT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc rõ cấu trúc câu lệnh Prompt mẫu (Vai trò + Bối cảnh + Đầu ra) và ghi công thức Prompt rút gọn lên \`key_fact\` để người xem bấm Pause & Lưu!
-  * Cảnh 5 (\`section_tag\`: "BƯỚC 3: XUẤT KẾT QUẢ", \`sfx\`: "whoosh"): Chỉ rõ thao tác xuất file / tinh chỉnh vòng 2 cho hoàn chỉnh.
-  * Cảnh 6 (\`section_tag\`: "2 LỖI SAI CẦN TRÁNH", \`sfx\`: "pop"): Chỉ thẳng 2 lỗi khiến AI trả lời ngô nghê & cách khắc phục.
-  * Cảnh 7 (\`section_tag\`: "SO SÁNH TRƯỚC & SAU", \`sfx\`: "whoosh"): Nhấn mạnh lợi ích thực tế (tiết kiệm bao nhiêu giờ/tiền, tăng hiệu suất ra sao).
-  * Cảnh 8 (\`section_tag\`: "COPY PROMPT & LƯU NGAY", \`sfx\`: "ding"): Nhắc người xem bấm vào Bình luận đầu tiên để COPY NGUYÊN VĂN PROMPT MẪU + hỏi công việc muốn làm tập sau + câu kết giọng đọc: "Bấm Lưu video và Theo dõi Mẹo AI Mỗi Ngày ngay để 19 giờ tối nay đón xem bản Thực Hành Chi Tiết dài cực cuốn nhé!".
-- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh cụ thể (gợi ý: ${(aiTutorial.visual_keywords || []).join(', ')}).
+YÊU CẦU TỐC ĐỘ KÉO VIEW CAO (BẮT BUỘC DƯỚI 48 GIÂY — CÒN BẢN DÀI 7 PHÚT ĐỂ TỐI 19:00):
+- PHẢI viết ĐÚNG **${sceneCount} cảnh** cực gọn, thực chiến, tổng **115–138 từ tiếng Việt** (~38–46 giây), mỗi cảnh **18–23 từ** chỉ thẳng TÊN CÔNG CỤ + 3 BƯỚC + PROMPT MẪU!
+- Cấu trúc 6 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "BÀI TOÁN THỰC TẾ", \`sfx\`: "pop"): Hook 2 giây đập thẳng nỗi đau làm tay 2 tiếng -> AI xử lý 2 phút (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "CÔNG CỤ AI MIỄN PHÍ", \`sfx\`: "whoosh"): Nêu đích danh công cụ miễn phí 2026 & cách vào nhanh nhất.
+  * Cảnh 3 (\`section_tag\`: "BƯỚC 1 & 2 THAO TÁC", \`sfx\`: "pop"): Chỉ rõ thao tác tải file / nhập dữ liệu đầu vào.
+  * Cảnh 4 (\`section_tag\`: "CÂU LỆNH PROMPT VÀNG", \`sfx\`: "pop", \`pace\`: "emphatic"): Đọc gọn công thức Prompt vàng & đưa vào \`key_fact\` để người xem bấm Pause & Lưu!
+  * Cảnh 5 (\`section_tag\`: "TRÁNH LỖI & KẾT QUẢ", \`sfx\`: "whoosh"): Chỉ 1 lỗi sai phổ biến nhất + kết quả Trước vs Sau ấn tượng.
+  * Cảnh 6 (\`section_tag\`: "COPY PROMPT NGAY", \`sfx\`: "ding"): Chốt cực gọn: "Mình ghim nguyên văn Prompt ở bình luận đầu tiên, bấm Lưu và Theo dõi kênh đón bản thực hành chi tiết 19 giờ tối nay nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (tối đa 10 từ CÓ DẤU, không emoji), và \`stock_keywords\` (gợi ý: ${(aiTutorial.visual_keywords || []).join(', ')}).
 
 Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 {
   "topic": "${aiTutorial.headline.replace(/"/g, "'")}",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn có tên công cụ AI",
+  "title": "Tiêu đề ngắn gây tò mò ngay từ chữ đầu có tên công cụ AI (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption thực chiến 4-5 câu tiếng Việt tóm tắt lợi ích + công cụ dùng + nhắc kéo xuống Bình luận đầu tiên để Copy trọn bộ Prompt mẫu + đón xem bản Thực Hành AI chi tiết 19:00 tối nay + hashtags ${hashtags}",
-  "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${aiTutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n💡 Công cụ: ${aiTutorial.tools.replace(/"/g, "'")}\\n👉 Bạn muốn tập sau mình làm hướng dẫn chi tiết cho việc gì (Excel, Bán hàng, Làm Video hay Tiếng Anh)? Bình luận bên dưới nhé!",
+  "caption": "Caption thực chiến 3 câu tiếng Việt + nhắc xuống Bình luận đầu tiên Copy trọn bộ Prompt mẫu + đón xem bản Thực Hành Chi Tiết 19:00 tối nay + ${hashtags}",
+  "first_comment": "📋 COPY NGUYÊN VĂN PROMPT MẪU DÁN CHẠY NGAY:\\n\\"${aiTutorial.prompt_template.replace(/"/g, "'")}\\"\\n\\n🛠️ Công cụ: ${aiTutorial.tools.replace(/"/g, "'")}\\n👉 Gõ 1 nếu muốn tập sau làm về Excel/Văn phòng, gõ 2 nếu muốn làm về Bán hàng/Video nhé!",
   "cta_banner": "LƯU NGAY | COPY PROMPT Ở BÌNH LUẬN!",
   "threads_post": "Bài chia sẻ mẹo AI thực chiến chuẩn Threads (tối đa 360 ký tự, nêu rõ công cụ + 3 bước làm nhanh + câu hỏi tương tác)",
   "scenes": [
     {
       "section_tag": "BÀI TOÁN THỰC TẾ",
-      "key_fact": "Tóm tắt thao tác / công thức Prompt tối đa 12 từ",
-      "narration": "Lời hướng dẫn chi tiết 26-36 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "key_fact": "Tóm tắt thao tác / công thức Prompt tối đa 10 từ",
+      "narration": "Lời hướng dẫn cực gọn thực chiến 18-23 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
       "image_prompt": "Modern crisp tech productivity workspace with laptop AI screen, vertical 9:16, no text",
       "stock_keywords": "excel spreadsheet laptop office",
       "pace": "hook",
-      "pause_after": 0.20,
+      "pause_after": 0.14,
       "sfx": "pop"
     }
   ]
@@ -362,8 +353,8 @@ Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
   }
 
   if (vf3Topic) {
-    return `Bạn là chuyên gia đánh giá xe điện & thành viên kỳ cựu của cộng đồng chủ xe VinFast VF3 tại Việt Nam (phong cách thẳng thắn, thực tế, giàu trải nghiệm cầm lái thật, nói rõ ưu/nhược điểm khách quan giúp người đi xe đỡ tốn tiền oan).
-Hãy viết kịch bản **VF3 THỰC CHIẾN 7 CẢNH (~70-85 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
+    return `Bạn là thành viên kỳ cựu của cộng đồng chủ xe VinFast VF3 tại Việt Nam (thẳng thắn, thực tế, nói trúng tim đen chủ xe giúp tiết kiệm tiền).
+Hãy viết kịch bản **REELS VF3 THỰC CHIẾN 6 CẢNH (~38-46 GIÂY — CHUẨN VÀNG CẮN TRIỆU VIEW)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
 
 HỒ SƠ KINH NGHIỆM THỰC TẾ HÔM NAY (BÁM SÁT 100%, TUYỆT ĐỐI KHÔNG BỊA GIÁ/THÔNG SỐ SAI):
 - Nhóm chủ đề: ${vf3Topic.group}
@@ -374,37 +365,36 @@ HỒ SƠ KINH NGHIỆM THỰC TẾ HÔM NAY (BÁM SÁT 100%, TUYỆT ĐỐI KHÔ
 - Hiệu quả & chi phí thực tế: ${vf3Topic.cost_roi}
 - Câu hỏi cộng đồng chủ xe: ${vf3Topic.debate_question}
 ${extraRulesBlock}
-YÊU CẦU CHIỀU SÂU & THỰC TẾ:
-- PHẢI viết ĐÚNG **7 cảnh**, tổng ~195-240 từ tiếng Việt (~70-85 giây), mỗi cảnh **25-35 từ** gần gũi kiểu anh em chơi xe chia sẻ thật lòng!
-- Cấu trúc 7 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG CHỦ XE", \`sfx\`: "ev-chime"): Hook 3 giây đánh thẳng vào vấn đề anh em đi VF3 gặp mỗi ngày (KHÔNG chào hỏi!).
-  * Cảnh 2 (\`section_tag\`: "THỰC TẾ SỬ DỤNG", \`sfx\`: "whoosh"): Phân tích rõ nguyên nhân / thực tế vận hành trên đường phố Việt Nam.
-  * Cảnh 3 (\`section_tag\`: "KINH NGHIỆM SỐ 1", \`sfx\`: "pop"): Nêu chi tiết giải pháp / kinh nghiệm thứ nhất dễ áp dụng ngay.
-  * Cảnh 4 (\`section_tag\`: "KINH NGHIỆM SỐ 2", \`sfx\`: "pop", \`pace\`: "emphatic"): Nêu chi tiết kinh nghiệm quan trọng nhất & chốt nguyên tắc rút gọn lên \`key_fact\` để chủ xe bấm Lưu!
-  * Cảnh 5 (\`section_tag\`: "LƯU Ý BẢO HÀNH", \`sfx\`: "pop"): Nhắc rõ lưu ý an toàn điện / bảo hành chính hãng / đăng kiểm để tránh mất tiền oan.
-  * Cảnh 6 (\`section_tag\`: "CHI PHÍ & HIỆU QUẢ", \`sfx\`: "whoosh"): Tổng kết chi phí dự kiến & hiệu quả thực tế sau khi áp dụng.
-  * Cảnh 7 (\`section_tag\`: "HỎI HỘI CHỦ XE VF3", \`sfx\`: "ding"): Đặt câu hỏi bình chọn (${vf3Topic.debate_question}) + câu kết giọng đọc: "Bấm Lưu lại và Theo dõi VF3 VietNam ngay để ${nextSlotText} đón xem tiếp tập ${seriesPrefix} ${nextEpTag} cực chất nhé!".
-- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-5 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (ý chốt màn hình tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` ("VinFast VF3 electric car").
+YÊU CẦU TỐC ĐỘ KÉO VIEW CAO (BẮT BUỘC DƯỚI 48 GIÂY):
+- PHẢI viết ĐÚNG **${sceneCount} cảnh**, tổng **115–138 từ tiếng Việt** (~38–46 giây), mỗi cảnh **18–23 từ** cực gọn kiểu anh em đi VF3 chia sẻ thẳng thật!
+- Cấu trúc 6 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "TÌNH HUỐNG CHỦ XE", \`sfx\`: "ev-chime"): Hook 2 giây đập thẳng vấn đề chủ xe VF3 gặp hằng ngày + mở vòng lặp (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "KINH NGHIỆM SỐ 1", \`sfx\`: "whoosh"): Giải pháp thực tế thứ nhất dễ áp dụng ngay.
+  * Cảnh 3 (\`section_tag\`: "KINH NGHIỆM SỐ 2", \`sfx\`: "pop", \`pace\`: "emphatic"): Bí quyết quan trọng nhất + chốt nguyên tắc lên \`key_fact\` để chủ xe bấm Lưu!
+  * Cảnh 4 (\`section_tag\`: "LƯU Ý BẢO HÀNH", \`sfx\`: "pop"): Lưu ý an toàn điện / bảo hành chính hãng tránh mất tiền oan.
+  * Cảnh 5 (\`section_tag\`: "CHI PHÍ & HIỆU QUẢ", \`sfx\`: "whoosh"): Chi phí thực tế & hiệu quả sau khi áp dụng.
+  * Cảnh 6 (\`section_tag\`: "HỎI HỘI CHỦ XE VF3", \`sfx\`: "ding"): Hỏi nhanh (${vf3Topic.debate_question}) + câu kết: "Gõ bình luận bên dưới và bấm Theo dõi VF3 VietNam đón tập tiếp theo lúc ${nextSlotText} nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (3-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (tối đa 10 từ CÓ DẤU), và \`stock_keywords\` ("VinFast VF3 electric car").
 
 Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 {
   "topic": "${vf3Topic.headline.replace(/"/g, "'")}",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn cho chủ xe VF3",
+  "title": "Tiêu đề cực hút cho chủ xe VF3 ngay từ chữ đầu (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption gần gũi kiểu hội chủ xe VF3 4 câu tiếng Việt + tóm tắt nhanh điểm cần nhớ + câu hỏi kéo bình luận + hashtags ${hashtags}",
-  "first_comment": "🚗 ${vf3Topic.debate_question.replace(/"/g, "'")}",
+  "caption": "Caption gần gũi kiểu hội chủ xe VF3 3 câu tiếng Việt + câu hỏi kéo bình luận chọn 1 hay 2 + hashtags ${hashtags}",
+  "first_comment": "🚗 ${vf3Topic.debate_question.replace(/"/g, "'")} Gõ 1 hoặc 2 bên dưới để anh em đi VF3 cùng trao đổi nhé!",
   "cta_banner": "CHỦ XE VF3 LƯU NGAY | BÌNH LUẬN BÊN DƯỚI!",
   "threads_post": "Bài chia sẻ kinh nghiệm chạy VF3 thực tế chuẩn Threads (tối đa 360 ký tự + câu hỏi cho hội chủ xe)",
   "scenes": [
     {
       "section_tag": "TÌNH HUỐNG CHỦ XE",
-      "key_fact": "Tóm tắt kinh nghiệm nổi bật tối đa 12 từ",
-      "narration": "Lời chia sẻ thực tế 25-35 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "key_fact": "Tóm tắt kinh nghiệm nổi bật tối đa 10 từ",
+      "narration": "Lời chia sẻ thực tế súc tích 18-23 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
       "image_prompt": "VinFast VF3 compact electric SUV on Vietnam street, vertical 9:16, no text",
       "stock_keywords": "VinFast VF3 electric car",
       "pace": "hook",
-      "pause_after": 0.20,
+      "pause_after": 0.14,
       "sfx": "ev-chime"
     }
   ]
@@ -413,8 +403,8 @@ Mảng "scenes" phải có ĐÚNG ${sceneCount} phần tử.`;
   }
 
   if (zenStory) {
-    return `Bạn là người kể chuyện Phật pháp & Thiền định sâu lắng, trầm ấm, giàu lòng từ bi hàng đầu Việt Nam (phong cách chạm vào trái tim người nghe như các kênh Phật Pháp Nhiệm Màu & Lời Phật Dạy triệu view — kể chuyện thấm thía chứ KHÔNG giảng đạo lý khô khan!).
-Hãy viết kịch bản **CHUYỆN PHẬT PHÁP & NHÂN QUẢ 7 CẢNH (~80-95 GIÂY)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
+    return `Bạn là người kể chuyện Phật pháp & Thiền định sâu lắng, trầm ấm, chạm tim người nghe (như các kênh Phật Pháp Nhiệm Màu triệu view).
+Hãy viết kịch bản **REELS CHUYỆN PHẬT PHÁP 6 CẢNH (~40-48 GIÂY — NGẮN SÂU THẤM THÍA, CHUẨN VÀNG CẮN TRIỆU VIEW)** cho kênh **${contentConfig.page_name}**, tập **${seriesPrefix} ${epTag}** (ngày ${date}, khung giờ ${slot === 'morning' ? '08:00 sáng' : '19:00 tối'}):
 
 CÂU CHUYỆN THIỀN / NHÂN QUẢ HÔM NAY:
 - Chủ đề chữa lành: ${zenStory.theme}
@@ -426,37 +416,36 @@ CÂU CHUYỆN THIỀN / NHÂN QUẢ HÔM NAY:
 - Thực hành nhỏ hôm nay: ${zenStory.daily_practice}
 - Lời chúc gieo duyên: ${zenStory.closing_blessing}
 ${extraRulesBlock}
-YÊU CẦU CẢM XÚC & CHIỀU SÂU:
-- PHẢI viết ĐÚNG **7 cảnh** liền mạch như một câu chuyện ngắn có mở–thân–kết sâu lắng, tổng ~200-245 từ tiếng Việt (đọc chậm ấm \`-5%\` ra đúng **~80-95 giây**!), mỗi cảnh **26-36 từ**, có dấu phẩy và dấu ba chấm để giọng đọc trầm ấm thong thả.
-- Cấu trúc 7 cảnh BẮT BUỘC:
-  * Cảnh 1 (\`section_tag\`: "KHỞI DUYÊN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Câu mở đầu chạm thẳng nỗi trăn trở lòng người (KHÔNG chào hỏi sáo rỗng!).
-  * Cảnh 2 (\`section_tag\`: "CÂU CHUYỆN XƯA", \`pace\`: "normal", \`sfx\`: "none"): Kể mở đầu câu chuyện giàu hình ảnh gần gũi.
-  * Cảnh 3 (\`section_tag\`: "BIẾN CỐ & TRĂN TRỞ", \`pace\`: "normal", \`sfx\`: "none"): Nút thắt, nỗi khổ hoặc câu hỏi bức bối của nhân vật trong truyện.
-  * Cảnh 4 (\`section_tag\`: "KHOẢNH KHẮC NGỘ RA", \`pace\`: "emphatic", \`sfx\`: "zen-chime"): Câu đáp sâu sắc, bất ngờ làm bừng tỉnh tâm trí của vị Thiền sư / Đức Phật.
-  * Cảnh 5 (\`section_tag\`: "LỜI PHẬT DẠY", \`pace\`: "calm", \`sfx\`: "none"): Đúc kết bài học Phật pháp thấm thía và ghi 1 câu châm ngôn đẹp tối đa 12 từ vào \`key_fact\` để người xem bấm Lưu!
-  * Cảnh 6 (\`section_tag\`: "THỰC HÀNH HÔM NAY", \`pace\`: "calm", \`sfx\`: "none"): Gợi ý 1 hành động nhỏ dịu dàng giúp người xem áp dụng ngay để lòng nhẹ nhõm.
-  * Cảnh 7 (\`section_tag\`: "GIEO DUYÊN BÌNH AN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Gửi lời chúc bình an, mời để lại 2 chữ "Bình An" ở bình luận + câu kết giọng đọc: "Hãy lưu lại lúc lòng bất an và bấm Theo dõi trang để ${nextSlotText} cùng lắng nghe tập ${seriesPrefix} ${nextEpTag} thật bình yên nhé!".
-- Mỗi cảnh BẮT BUỘC có \`section_tag\` (2-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (câu chiêm nghiệm sâu sắc tối đa 12 từ CÓ DẤU, không emoji), và \`stock_keywords\` tiếng Anh thiên nhiên/thiền/chùa thanh tịnh (gợi ý: ${(zenStory.visual_keywords || []).join(', ')}).
+YÊU CẦU CẢM XÚC CHẠM TIM TRONG 45 GIÂY (KHÔNG LÊ THÊ ĐỂ NGƯỜI XEM NGHE HẾT 100% VÀ XEM LẠI):
+- PHẢI viết ĐÚNG **${sceneCount} cảnh** cô đọng thấm thía, tổng **105–128 từ tiếng Việt** (đọc êm \`-2%\` ra chuẩn **~40–48 giây**!), mỗi cảnh **16–22 từ**, ngắt nghỉ nhẹ nhàng.
+- Cấu trúc 6 cảnh BẮT BUỘC:
+  * Cảnh 1 (\`section_tag\`: "KHỞI DUYÊN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Câu mở đầu chạm thẳng nỗi trăn trở lòng người trong 2 giây đầu (KHÔNG chào hỏi!).
+  * Cảnh 2 (\`section_tag\`: "CÂU CHUYỆN XƯA", \`pace\`: "normal", \`sfx\`: "none"): Kể gọn bối cảnh & nút thắt nỗi khổ của nhân vật.
+  * Cảnh 3 (\`section_tag\`: "KHOẢNH KHẮC NGỘ RA", \`pace\`: "emphatic", \`sfx\`: "zen-chime"): Câu đáp sâu sắc, bất ngờ làm bừng tỉnh tâm trí của vị Thiền sư / Đức Phật.
+  * Cảnh 4 (\`section_tag\`: "LỜI PHẬT DẠY", \`pace\`: "calm", \`sfx\`: "none"): Đúc kết bài học thấm thía + ghi 1 câu châm ngôn đẹp tối đa 10 từ vào \`key_fact\` để người xem bấm Lưu!
+  * Cảnh 5 (\`section_tag\`: "THỰC HÀNH HÔM NAY", \`pace\`: "calm", \`sfx\`: "none"): Gợi ý 1 hành động nhỏ dịu dàng giúp lòng nhẹ nhõm ngay hôm nay.
+  * Cảnh 6 (\`section_tag\`: "GIEO DUYÊN BÌNH AN", \`pace\`: "calm", \`sfx\`: "zen-chime"): Chúc bình an + câu kết: "Hãy để lại hai chữ Bình An dưới bình luận và bấm Theo dõi trang để ${nextSlotText} nghe tiếp câu chuyện chữa lành nhé!".
+- Mỗi cảnh BẮT BUỘC có \`section_tag\` (2-4 từ IN HOA CÓ DẤU, không emoji), \`key_fact\` (tối đa 10 từ CÓ DẤU), và \`stock_keywords\` (gợi ý: ${(zenStory.visual_keywords || []).join(', ')}).
 
 Trả về DUY NHẤT 1 JSON object hợp lệ (không bọc markdown):
 {
   "topic": "${zenStory.title.replace(/"/g, "'")}",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề sâu lắng chạm lòng người",
+  "title": "Tiêu đề sâu lắng chạm lòng người ngay từ chữ đầu (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
-  "caption": "Caption trầm ấm sâu lắng 3-4 câu tiếng Việt tóm gọn thông điệp chữa lành + lời chúc bình an mời chia sẻ cho người thân + hashtags ${hashtags}",
-  "first_comment": "🙏 ${zenStory.closing_blessing.replace(/"/g, "'")}",
-  "cta_banner": "LƯU LẠI ĐỂ TÂM AN | CHÚC BẠN BÌNH AN",
+  "caption": "Caption trầm ấm sâu lắng 3 câu tiếng Việt + mời bình luận 2 chữ 'Bình An' và chia sẻ cho người thân + hashtags ${hashtags}",
+  "first_comment": "🙏 ${zenStory.closing_blessing.replace(/"/g, "'")} Gõ 2 chữ 'Bình An' để gieo duyên lành hôm nay nhé!",
+  "cta_banner": "GÕ 'BÌNH AN' & LƯU LẠI ĐỂ TÂM AN",
   "threads_post": "Bài chia sẻ chiêm nghiệm Phật pháp nhẹ nhàng chuẩn Threads (tối đa 360 ký tự + lời chúc bình an)",
   "scenes": [
     {
       "section_tag": "KHỞI DUYÊN",
-      "key_fact": "Câu chiêm nghiệm sâu sắc tối đa 12 từ",
-      "narration": "Lời kể trầm ấm, sâu lắng 26-36 từ tiếng Việt có dấu đầy đủ",
-      "subtitle": "Phụ đề ngắn gọn tối đa 10 từ",
+      "key_fact": "Câu chiêm nghiệm sâu sắc tối đa 10 từ",
+      "narration": "Lời kể trầm ấm, sâu lắng cô đọng 16-22 từ tiếng Việt có dấu đầy đủ",
+      "subtitle": "Phụ đề ngắn gọn tối đa 9 từ",
       "image_prompt": "Serene misty golden buddhist temple lotus pond sunrise, vertical 9:16, no text",
       "stock_keywords": "calm misty lake sunrise",
       "pace": "calm",
-      "pause_after": 0.34,
+      "pause_after": 0.22,
       "sfx": "zen-chime"
     }
   ]
@@ -493,7 +482,7 @@ QUY TẮC BẮT BUỘC (HỌC TỪ KÊNH TRIỆU VIEW VIỆT NAM):
 Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown):
 {
   "topic": "Chủ đề ngắn gọn (10-15 từ tiếng Việt)",
-  "title": "${seriesPrefix} ${epTag}: Tiêu đề hấp dẫn ngắn gọn",
+  "title": "Tiêu đề ngắn gây tò mò ngay từ chữ đầu (KHÔNG ghi mã # hay tên kênh ở đầu, tối đa 78 ký tự)",
   "badge_title": "${seriesPrefix} ${epTag}",
   "caption": "Caption đăng Facebook Reels & YouTube Shorts cuốn hút bằng tiếng Việt, có câu hỏi kéo bình luận, CTA Follow tập ${nextEpTag} và hashtags mặc định",
   "first_comment": "1 bình luận mở đầu dạng Bình chọn 1 vs 2 hoặc Điểm danh thả tim cực dễ trả lời (1-2 câu tiếng Việt, ví dụ: 'Bạn chọn cách 1 hay cách 2? Bấm Thích nếu chọn 1, bình luận số 2 bên dưới để cùng trao đổi nhé!') để nhân đôi lượt thích & bình luận dưới bài Facebook Reels",
@@ -526,10 +515,9 @@ function parseModelJson(rawText) {
 async function generateScriptWithGemini(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
     'gemini-3.5-flash',
   ].filter(Boolean);
 
@@ -545,15 +533,15 @@ async function generateScriptWithGemini(prompt, apiKey) {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(45000),
+          signal: AbortSignal.timeout(65000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.95 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.9, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
         if (res.ok && !data.error) {
-          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          const rawText = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
           if (rawText) {
             const parsed = parseModelJson(rawText);
             console.log(`  [Gemini Text] Dùng model: ${model}`);

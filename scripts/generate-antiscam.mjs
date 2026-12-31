@@ -43,10 +43,10 @@ function parseModelJson(rawText) {
 async function callGeminiJson(prompt, apiKey) {
   const candidates = [
     process.env.GEMINI_TEXT_MODEL,
-    'gemini-flash-latest',
     'gemini-flash-lite-latest',
-    'gemini-2.5-flash-lite',
     'gemini-3.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-3.5-flash',
   ].filter(Boolean);
 
   let lastErr = null;
@@ -60,14 +60,14 @@ async function callGeminiJson(prompt, apiKey) {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(65000),
+          signal: AbortSignal.timeout(75000),
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.72 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.72, thinkingConfig: { thinkingLevel: 'minimal' } },
           }),
         });
         const data = await res.json();
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        const raw = data.candidates?.[0]?.content?.parts?.find((p) => p.text)?.text;
         if (res.ok && !data.error && raw) {
           console.log(`  [Gemini AntiScam] Dùng model: ${model}`);
           return parseModelJson(raw);

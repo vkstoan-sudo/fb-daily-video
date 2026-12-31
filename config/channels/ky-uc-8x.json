@@ -9,7 +9,10 @@
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_8X_P3",
   "yt_client_id_env": "YT_CLIENT_ID_3",
   "yt_client_secret_env": "YT_CLIENT_SECRET_3",
-  "yt_slots": ["morning", "evening"],
+  "yt_slots": [
+    "morning",
+    "evening"
+  ],
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_8X",
   "yt_category_id": "22",
   "yt_default_tags": [
@@ -27,10 +30,10 @@
   "target_audience": "Thế hệ 8X và đầu 9X tại Việt Nam (34-48 tuổi), yêu hoài niệm chân thật, thích lắng đọng buổi tối và chia sẻ tâm sự đời thường",
   "tone": "Trầm ấm, chân thành, mộc mạc, chạm thẳng trái tim như lời thủ thỉ của người bạn cũ cùng thế hệ — không giáo điều, không sáo rỗng",
   "extra_rules": "Cảnh 1 mở đầu bằng một hình ảnh ký ức 8X hoặc câu tự sự tuổi 35-45 đánh thẳng vào cảm xúc khiến người xem 8X phải dừng lại (ví dụ: 'Chỉ người 8X mới hiểu cảm giác mùa hè mất điện nằm chiếu cói ngoài sân...', 'Qua tuổi 35, điều đáng sợ nhất không phải là thiếu tiền mà là...'). Cảnh 2-4 kể gọn những chi tiết cực đời, cực thật chạm đúng nỗi lòng thế hệ 8X. Cảnh 5 đặt 1 câu hỏi điểm danh / gợi ký ức thật ấm áp để kéo bình luận dài + lời kêu gọi Thích & Theo dõi đón nghe Radio 8X lúc 20:00 mỗi tối.",
-  "duration_target_seconds": 45,
+  "duration_target_seconds": 40,
   "scene_count": 5,
   "voice": "vi-VN-NamMinhNeural",
-  "speech_rate": "-4%",
+  "speech_rate": "-2%",
   "bgm_file": "assets/bgm-nostalgia.mp3",
   "bgm_volume": 0.18,
   "badge_bg": "0xD97706",

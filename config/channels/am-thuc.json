@@ -12,7 +12,9 @@
   "yt_refresh_token_env": "YT_REFRESH_TOKEN_AM_THUC",
   "yt_client_id_env": "YT_CLIENT_ID_2",
   "yt_client_secret_env": "YT_CLIENT_SECRET_2",
-  "yt_slots": ["evening"],
+  "yt_slots": [
+    "evening"
+  ],
   "tg_chat_id_env": "TELEGRAM_CHAT_ID_AM_THUC",
   "yt_category_id": "26",
   "yt_default_tags": [
@@ -31,10 +33,10 @@
   "target_audience": "Nội trợ, dân văn phòng, gia đình trẻ và tín đồ ẩm thực tại Việt Nam muốn tìm món ngon nhìn là thèm, có sẵn tỷ lệ gia vị chuẩn để bấm Lưu về nấu ngay hôm nay",
   "tone": "Ấm áp, rộn ràng, truyền cảm như người thân vào bếp kể bí quyết; nhấn mạnh rõ từng thìa gia vị và tả hương vị sống động khiến người xem chảy nước miếng",
   "extra_rules": "ÁP DỤNG CÔNG THỨC VIDEO NẤU ĂN TRIỆU VIEW VIỆT NAM 7 CẢNH (~60-72 GIÂY): Cảnh 1 mở thẳng bằng thành phẩm nóng hổi + nỗi đau bếp núc (TUYỆT ĐỐI không mở bằng cảnh rửa rau/chào hỏi!) + gài vòng lặp mở 'bước số 4 mới là bí quyết vét sạch nồi cơm!'. Cảnh 2 nêu nguyên liệu chợ bình dân & giá/thời gian. Cảnh 3 bật mí 1 MẸO SƠ CHẾ ĐẦU BẾP mà 90% người nấu hay bỏ qua. Cảnh 4 đọc RÕ TỶ LỆ SỐT VÀNG từng thìa và đưa thẳng công thức rút gọn vào `key_fact` để người xem bấm LƯU video! Cảnh 5 hướng dẫn KỸ THUẬT CHỈNH LỬA chuẩn. Cảnh 6 tả thành phẩm vàng óng bốc khói ăn cùng cơm trắng nóng. Cảnh 7 đặt câu hỏi bình chọn 1 vs 2 siêu dễ trả lời + kêu gọi Follow đón thực đơn mới lúc 11:00 trưa & 17:30 chiều (KHÔNG nói 19:00). Trong `first_comment` BẮT BUỘC ghi tóm tắt rõ Công thức Tỷ lệ vàng để người xem bấm Thích & Lưu lại!",
-  "duration_target_seconds": 65,
-  "scene_count": 7,
+  "duration_target_seconds": 42,
+  "scene_count": 6,
   "voice": "vi-VN-HoaiMyNeural",
-  "speech_rate": "+5%",
+  "speech_rate": "+8%",
   "bgm_file": "assets/bgm-cooking.mp3",
   "bgm_volume": 0.16,
   "badge_bg": "0xEA580C",

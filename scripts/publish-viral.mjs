@@ -37,17 +37,31 @@ function parseArgs(argv) {
   return opts;
 }
 
-async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment }) {
-  const form = new FormData();
-  form.append('access_token', token);
-  form.append('caption', caption);
-  form.append('published', 'true');
-  form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'diem-tin-viral.png');
-  const res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: form });
-  const data = await res.json();
+async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, firstComment, delaySec = 0 }) {
+  const buildForm = (useSchedule) => {
+    const form = new FormData();
+    form.append('access_token', token);
+    form.append('caption', caption);
+    if (useSchedule && delaySec >= 600) {
+      form.append('published', 'false');
+      form.append('scheduled_publish_time', String(Math.floor(Date.now() / 1000) + delaySec));
+    } else {
+      form.append('published', 'true');
+    }
+    form.append('source', new Blob([fs.readFileSync(photoPath)], { type: 'image/png' }), 'diem-tin-viral.png');
+    return form;
+  };
+  let isScheduled = delaySec >= 600;
+  let res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(isScheduled) });
+  let data = await res.json();
+  if (isScheduled && (!res.ok || data.error || !data.id)) {
+    isScheduled = false;
+    res = await fetch(`https://graph.facebook.com/${graphVersion}/${pageId}/photos`, { method: 'POST', body: buildForm(false) });
+    data = await res.json();
+  }
   if (!res.ok || data.error || !data.id) throw new Error(`FB Photo lỗi: ${JSON.stringify(data)}`);
   const postId = data.post_id || data.id;
-  if (firstComment) {
+  if (firstComment && !isScheduled) {
     await postFbFirstComment({
       graphVersion,
       pageId,
@@ -58,7 +72,7 @@ async function postFbPhoto({ pageId, token, graphVersion, photoPath, caption, fi
       label: 'FB Thẻ Tin Viral',
     });
   }
-  return { post_id: postId, url: `https://www.facebook.com/${postId}` };
+  return { post_id: postId, scheduled: isScheduled, url: `https://www.facebook.com/${postId}` };
 }
 
 async function postFbReel({ pageId, token, graphVersion, videoPath, description, firstComment }) {
@@ -207,19 +221,8 @@ async function main() {
   let fbReel = null;
   let ytShort = null;
 
-  // 1. Facebook Page (Thẻ Ảnh Tin Nóng 1080x1080 + Reels 9:16)
+  // 1. Facebook Page GIÃN LỊCH: Reels 9:16 đăng NGAY (hút reach mạnh nhất), Thẻ Ảnh Tin Nóng hẹn +45 phút!
   if (fbPageId && fbToken) {
-    if (fs.existsSync(cardPath)) {
-      fbCard = await postFbPhoto({
-        pageId: fbPageId,
-        token: fbToken,
-        graphVersion,
-        photoPath: cardPath,
-        caption: viral.card_caption || viral.card_headline || viral.story?.title || '',
-        firstComment,
-      });
-      console.log(`✅ Facebook Thẻ Ảnh Tin Nóng: ${fbCard.url}`);
-    }
     if (fs.existsSync(reelPath)) {
       fbReel = await postFbReel({
         pageId: fbPageId,
@@ -229,7 +232,19 @@ async function main() {
         description: viral.reel?.caption || viral.card_caption || '',
         firstComment,
       });
-      console.log(`✅ Facebook Reels Viral: ${fbReel.url}`);
+      console.log(`✅ Facebook Reels Viral (Đăng ngay): ${fbReel.url}`);
+    }
+    if (fs.existsSync(cardPath)) {
+      fbCard = await postFbPhoto({
+        pageId: fbPageId,
+        token: fbToken,
+        graphVersion,
+        photoPath: cardPath,
+        caption: viral.card_caption || viral.card_headline || viral.story?.title || '',
+        firstComment,
+        delaySec: 2700,
+      });
+      console.log(`✅ Facebook Thẻ Ảnh Tin Nóng (${fbCard.scheduled ? 'Hẹn +45p' : 'Đăng ngay'}): ${fbCard.url}`);
     }
   } else {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_VIRAL / FB_PAGE_TOKEN_VIRAL.');

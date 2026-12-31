@@ -13,11 +13,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import dotenv from 'dotenv';
-import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath } from './channel-utils.mjs';
+import { ROOT_DIR, getTodayVN, loadChannelConfig, resolveHistoryPath, cleanViralTitle } from './channel-utils.mjs';
 import {
   resolveShopeeOffer,
   appendShopeeToFirstComment,
   appendShopeeToYouTubeDesc,
+  isChannelReadyForLinks,
 } from './shopee-utils.mjs';
 import { postFbFirstComment } from './fb-comment-utils.mjs';
 
@@ -41,7 +42,7 @@ function parseArgs(argv) {
 }
 
 // --- 1. Facebook Page Long Video Resumable Upload (/{page-id}/videos) ---
-async function publishFacebookLongVideo({ pageId, accessToken, graphVersion, videoPath, title, description, firstComment, ytUrl }) {
+async function publishFacebookLongVideo({ pageId, accessToken, graphVersion, videoPath, title, description, firstComment, ytUrl, delaySec = 0 }) {
   const baseUrl = `https://graph-video.facebook.com/${graphVersion}/${pageId}/videos`;
   const fileSize = fs.statSync(videoPath).size;
 
@@ -92,23 +93,32 @@ async function publishFacebookLongVideo({ pageId, accessToken, graphVersion, vid
     fs.closeSync(fd);
   }
 
-  console.log(`[Facebook Video 3/3] Hoàn tất & xuất bản Video dài lên Facebook Page...`);
-  const finForm = new URLSearchParams({
+  let isScheduled = delaySec >= 600;
+  console.log(`[Facebook Video 3/3] Hoàn tất & ${isScheduled ? 'hẹn giờ (+2h)' : 'xuất bản ngay'} Video dài lên Facebook Page...`);
+  const finParams = {
     upload_phase: 'finish',
     upload_session_id: sessionId,
-    title: title.slice(0, 250),
+    title: cleanViralTitle(title).slice(0, 250),
     description: description.slice(0, 5000),
-    published: 'true',
+    published: isScheduled ? 'false' : 'true',
+    ...(isScheduled ? { scheduled_publish_time: String(Math.floor(Date.now() / 1000) + delaySec) } : {}),
     access_token: accessToken,
-  });
-  const finRes = await fetch(baseUrl, { method: 'POST', body: finForm });
-  const finData = await finRes.json();
+  };
+  let finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+  let finData = await finRes.json();
+  if (isScheduled && (!finRes.ok || finData.error || !finData.success)) {
+    isScheduled = false;
+    delete finParams.scheduled_publish_time;
+    finParams.published = 'true';
+    finRes = await fetch(baseUrl, { method: 'POST', body: new URLSearchParams(finParams) });
+    finData = await finRes.json();
+  }
   if (!finRes.ok || finData.error || !finData.success) {
     throw new Error(`FB Video finish lỗi: ${JSON.stringify(finData)}`);
   }
 
-  // Tự động bình luận mở đầu kéo tương tác + link YouTube + Shopee
-  if (firstComment) {
+  // Tự động bình luận mở đầu kéo tương tác
+  if (firstComment && !isScheduled) {
     const commentText = ytUrl
       ? `${firstComment}\n\n▶️ Nghe bản HD trên YouTube để tắt màn hình nghe dễ ngủ: ${ytUrl}`
       : firstComment;
@@ -125,6 +135,7 @@ async function publishFacebookLongVideo({ pageId, accessToken, graphVersion, vid
 
   return {
     video_id: videoId,
+    scheduled: isScheduled,
     url: `https://www.facebook.com/${pageId}/videos/${videoId}`,
   };
 }
@@ -148,11 +159,15 @@ async function refreshGoogleAccessToken({ clientId, clientSecret, refreshToken }
   return data.access_token;
 }
 
-async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, title, description, tags, categoryId, privacyStatus }) {
+async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, title, description, tags, categoryId, privacyStatus, publishAtIso = '' }) {
   const fileBuffer = fs.readFileSync(videoPath);
   const fileSize = fileBuffer.length;
 
-  console.log(`[YouTube 1/3] Khởi tạo upload Video dài (${privacyStatus}, ${(fileSize / (1024 * 1024)).toFixed(2)} MB)...`);
+  const statusObj = publishAtIso
+    ? { privacyStatus: 'private', publishAt: publishAtIso, selfDeclaredMadeForKids: false }
+    : { privacyStatus: privacyStatus || 'public', selfDeclaredMadeForKids: false };
+
+  console.log(`[YouTube 1/3] Khởi tạo upload Video (${publishAtIso ? `Hẹn ${publishAtIso}` : privacyStatus}, ${(fileSize / (1024 * 1024)).toFixed(2)} MB)...`);
   const initRes = await fetch(
     'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
     {
@@ -165,17 +180,14 @@ async function publishYouTubeLongVideo({ accessToken, videoPath, thumbPath, titl
       },
       body: JSON.stringify({
         snippet: {
-          title: title.slice(0, 100),
+          title: cleanViralTitle(title).slice(0, 100),
           description: description.slice(0, 4900),
           tags: tags.slice(0, 15),
           categoryId: String(categoryId || '24'),
           defaultLanguage: 'vi',
           defaultAudioLanguage: 'vi',
         },
-        status: {
-          privacyStatus: privacyStatus || 'public',
-          selfDeclaredMadeForKids: false,
-        },
+        status: statusObj,
       }),
     }
   );
@@ -280,18 +292,26 @@ async function publishFacebookTeaserReel({ pageId, accessToken, graphVersion, te
     throw new Error(`FB Teaser Reel finish lỗi: ${JSON.stringify(finData)}`);
   }
 
-  const commentLines = [
-    is8x
-      ? '📻 Link nghe TRỌN BỘ FULL số Radio Tâm Sự 8X tối nay:'
-      : '🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):',
-  ];
-  if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
-  if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
+  const fbLinksOk = isChannelReadyForLinks(contentConfig?.channel_id || '', 'fb');
+  const commentLines = [];
+  if (fbLinksOk) {
+    commentLines.push(
+      is8x
+        ? '📻 Link nghe TRỌN BỘ FULL số Radio Tâm Sự 8X tối nay:'
+        : '🕯️ Link nghe TRỌN BỘ FULL câu chuyện đêm nay (đeo tai nghe mới phê!):'
+    );
+    if (fullFbUrl) commentLines.push(`📘 Xem bản Full trên Facebook: ${fullFbUrl}`);
+    if (fullYtUrl) commentLines.push(`▶️ Nghe bản Full trên YouTube (tắt màn hình dễ ngủ): ${fullYtUrl}`);
+    commentLines.push('');
+  }
   commentLines.push(
-    '',
-    is8x ? 'Bấm THÍCH điểm danh thế hệ 8X và để lại đôi dòng tâm sự nhé!' : 'Bấm THÍCH điểm danh hội nghe truyện ma đêm khuya nhé!'
+    is8x
+      ? '📻 Gõ "8X" điểm danh thế hệ thanh xuân và để lại đôi dòng tâm sự nhé! Bản FULL trọn vẹn sẽ tự lên sóng ngay trên trang tối nay!'
+      : '🕯️ Bạn có dám nghe một mình lúc nửa đêm không? Gõ 1 (Dám) hoặc 2 (Sợ lắm) bên dưới nhé! Bản FULL trọn bộ sẽ tự lên sóng trên trang tối nay!'
   );
-  const teaserComment = appendShopeeToFirstComment(commentLines.join('\n'), shopeeOffer);
+  const teaserComment = appendShopeeToFirstComment(commentLines.join('\n'), shopeeOffer, {
+    channelId: contentConfig?.channel_id || '',
+  });
   await postFbFirstComment({
     graphVersion,
     pageId,
@@ -373,16 +393,22 @@ async function main() {
     text: story.description,
   });
 
-  // Đăng YouTube trước để có thể đính link YouTube vào First Comment của Facebook
+  const ytLinksOk = isChannelReadyForLinks(opts.channel, 'yt');
+  const fbLinksOk = isChannelReadyForLinks(opts.channel, 'fb');
+  const hasTeaser = fs.existsSync(teaserPath);
+  const skipYtTeaser = String(process.env.SKIP_YT_TEASER || '').trim().toLowerCase() === 'true';
+  const publishAt2h = new Date(Date.now() + 2 * 3600 * 1000).toISOString();
+
+  // Đăng YouTube GIÃN LỊCH +2 GIỜ (nếu có đăng kèm Teaser Shorts -> Teaser lên Public NGAY, Bản Full 16:9 hẹn +2h!)
   if (ytClientId && ytClientSecret && ytRefresh) {
     const baseYtDesc = [
       story.description,
       '',
       '📖 CÁC HỒI TRONG TRUYỆN:',
       ...(story.chapters || []).map((c) => `• ${c.chapter_title}`),
-      contentConfig.facebook_page_url ? `\n📘 Theo dõi Facebook Page ${contentConfig.page_name || ''}: ${contentConfig.facebook_page_url}` : '',
+      ytLinksOk && contentConfig.facebook_page_url ? `\n📘 Theo dõi Facebook Page ${contentConfig.page_name || ''}: ${contentConfig.facebook_page_url}` : '',
     ].filter(Boolean).join('\n');
-    const ytDesc = appendShopeeToYouTubeDesc(baseYtDesc, shopeeOffer);
+    const ytDesc = appendShopeeToYouTubeDesc(baseYtDesc, shopeeOffer, { channelId: opts.channel });
 
     ytAccessToken = await refreshGoogleAccessToken({
       clientId: ytClientId,
@@ -393,48 +419,49 @@ async function main() {
       accessToken: ytAccessToken,
       videoPath,
       thumbPath,
-      title: story.title,
+      title: cleanViralTitle(story.title),
       description: ytDesc,
       tags: [...(contentConfig.yt_default_tags || []), 'Truyện ma full', 'Radio đêm khuya'],
       categoryId: contentConfig.yt_category_id || '24',
       privacyStatus: ytPrivacy,
+      publishAtIso: hasTeaser && !skipYtTeaser && ytPrivacy === 'public' ? publishAt2h : '',
     });
-    console.log(`✅ YouTube Video dài thành công: ${ytResult.url}`);
+    console.log(`✅ YouTube Video dài thành công${hasTeaser && !skipYtTeaser ? ' (Hẹn +2h)' : ''}: ${ytResult.url}`);
   } else {
     console.log('⏭️ Bỏ qua YouTube vì chưa cấu hình YT_REFRESH_TOKEN_TRUYEN_MA.');
   }
 
+  // Đăng Facebook GIÃN LỊCH: Teaser Reels 35s đăng NGAY, Video dài 16:9 hẹn +2 giờ chống tự bóp Reach!
   if (fbPageId && fbToken) {
     fbResult = await publishFacebookLongVideo({
       pageId: fbPageId,
       accessToken: fbToken,
       graphVersion,
       videoPath,
-      title: story.title,
+      title: cleanViralTitle(story.title),
       description: story.description,
-      firstComment: appendShopeeToFirstComment(story.first_comment, shopeeOffer),
-      ytUrl: ytResult?.url || contentConfig.youtube_channel_url || '',
+      firstComment: appendShopeeToFirstComment(story.first_comment, shopeeOffer, { channelId: opts.channel }),
+      ytUrl: fbLinksOk ? (ytResult?.url || contentConfig.youtube_channel_url || '') : '',
+      delaySec: hasTeaser ? 7200 : 0,
     });
-    console.log(`✅ Facebook Video dài thành công: ${fbResult.url}`);
+    console.log(`✅ Facebook Video dài (${fbResult.scheduled ? 'Hẹn +2h' : 'Đăng ngay'}): ${fbResult.url}`);
   } else {
     console.log('⏭️ Bỏ qua Facebook vì chưa cấu hình FB_PAGE_ID_TRUYEN_MA / FB_PAGE_TOKEN_TRUYEN_MA.');
   }
 
-  // Đăng thêm Clip Teaser 35s (9:16) lên Facebook Reels (và YouTube Shorts nếu không tắt để giữ quota 6 video YT/ngày)
-  const skipYtTeaser = String(process.env.SKIP_YT_TEASER || '').trim().toLowerCase() === 'true';
+  // Đăng thêm Clip Teaser 35s (9:16) lên Facebook Reels (và YouTube Shorts nếu không tắt) — Public NGAY để kéo sóng đầu!
   const is8x = contentConfig.story_mode === 'nostalgia_8x';
-  if (fs.existsSync(teaserPath)) {
+  if (hasTeaser) {
     if (ytAccessToken && !skipYtTeaser) {
       try {
-        const shortTitle = `${story.story_name} - ${is8x ? 'Radio Tâm Sự 8X' : 'Trích đoạn rùng rợn'} #Shorts`.slice(0, 100);
+        const shortTitle = `${cleanViralTitle(story.story_name)} - ${is8x ? 'Radio Tâm Sự 8X' : 'Trích đoạn rùng rợn'} #Shorts`.slice(0, 100);
         const shortDesc = appendShopeeToYouTubeDesc(
           [
-            `${is8x ? '📻' : '🕯️'} Nghe TRỌN BỘ FULL "${story.story_name}" tại đây: ${ytResult?.url || contentConfig.youtube_channel_url}`,
-            '',
             story.first_comment || contentConfig.cta || '',
             is8x ? '#Shorts #KyUc8X #RadioTamSuDemKhuya' : '#Shorts #TruyenMaDemKhuya #DemKhuyaKeChuyenMa',
           ].join('\n'),
-          shopeeOffer
+          shopeeOffer,
+          { channelId: opts.channel }
         );
         ytShortResult = await publishYouTubeLongVideo({
           accessToken: ytAccessToken,
@@ -447,7 +474,7 @@ async function main() {
           privacyStatus: ytPrivacy,
         });
         ytShortResult.url = `https://youtube.com/shorts/${ytShortResult.video_id}`;
-        console.log(`✅ YouTube Shorts Teaser 35s thành công: ${ytShortResult.url}`);
+        console.log(`✅ YouTube Shorts Teaser 35s (Public ngay): ${ytShortResult.url}`);
       } catch (err) {
         console.warn(`⚠️ Đăng YouTube Shorts Teaser gặp lỗi (không ảnh hưởng bản Full): ${err.message}`);
       }

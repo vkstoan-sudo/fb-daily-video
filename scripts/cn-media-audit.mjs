@@ -435,7 +435,7 @@ export async function auditVideoWithGeminiStoryboard({
 
   try {
     const imgB64 = fs.readFileSync(gridPath).toString('base64');
-    const maxWindow = mode === 'gadget' ? 54 : 56;
+    const maxWindow = mode === 'gadget' ? 44 : 46;
     const minScore = mode === 'gadget' ? 7.5 : 7.0;
 
     const criteria =

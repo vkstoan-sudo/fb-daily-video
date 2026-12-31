@@ -31,7 +31,7 @@ const FFMPEG_BIN =
   (process.platform === 'linux' && fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegPath);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const MAX_CLIP_SEC = 58;
+const MAX_CLIP_SEC = 44; // Chuẩn vàng <= 44s cho Review sản phẩm Reels & Shorts cắn đề xuất mạnh nhất!
 
 const VI_ACCENT_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/gi;
 
