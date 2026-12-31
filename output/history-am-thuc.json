@@ -148,6 +148,21 @@
       "youtube_video_id": "Dr7Q-U0bMZQ",
       "youtube_url": "https://youtube.com/shorts/Dr7Q-U0bMZQ",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-31-morning",
+      "date": "2026-12-31",
+      "slot": "morning",
+      "episode": 10,
+      "recipe_id": "chan-ga-rut-xuong-sot-thai",
+      "topic": "Chân gà rút xương sốt Thái xoài cóc non giòn sần sật (Hot trend ăn vặt triệu view)",
+      "title": "Chân gà rút xương sốt Thái giòn rụm, tự làm tại nhà rẻ nửa giá!",
+      "mode": "reels",
+      "video_id": "1908706936934283",
+      "post_id": "122104662483599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-31T03:49:32.456Z"
     }
   ]
 }
