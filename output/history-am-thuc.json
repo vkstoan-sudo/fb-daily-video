@@ -163,6 +163,24 @@
       "post_id": "122104662483599529",
       "state": "PUBLISHED",
       "published_at": "2026-12-31T03:49:32.456Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2026-12-31-evening",
+      "date": "2026-12-31",
+      "slot": "evening",
+      "episode": 11,
+      "recipe_id": "ca-nuc-kho-mia-tra-kho-ruc-xuong",
+      "topic": "Cá nục kho mía & trà khô rục xương ngon hơn cá hộp Nhật (Cơm nhà hao 3 bát)",
+      "title": "Đừng kho cá nục tanh nữa, thêm mía và trà khô rục xương ngon hết sảy!",
+      "mode": "reels",
+      "video_id": "1446078877600566",
+      "post_id": "122104894497599529",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-31T10:19:07.888Z",
+      "youtube_video_id": "PiYKVk_jjo4",
+      "youtube_url": "https://youtube.com/shorts/PiYKVk_jjo4",
+      "youtube_privacy": "public"
     }
   ]
 }
