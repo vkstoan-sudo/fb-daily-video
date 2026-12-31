@@ -220,6 +220,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/1033059473191354",
       "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1039580879218900",
       "yt_video_url": "https://www.youtube.com/watch?v=6NuWnA38nqo"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2026-12-31-morning",
+      "date": "2026-12-31",
+      "slot": "morning",
+      "episode": 15,
+      "tutorial_id": "ai-ban-hang-anh-san-pham-studio-0-dong",
+      "topic": "Chụp ảnh sản phẩm bằng điện thoại thường rồi dùng AI tách nền ghép Studio 5 sao bán Shopee/Facebook (0 đồng)",
+      "title": "MẸO AI THỰC CHIẾN #15: Biến Ảnh Điện Thoại Thành Studio Bán Hàng Nhờ Photoroom AI",
+      "mode": "reels",
+      "video_id": "1165809322923156",
+      "post_id": "122109374655587378",
+      "state": "PUBLISHED",
+      "published_at": "2026-12-31T00:49:45.176Z",
+      "youtube_video_id": "7hCVHEgIUhY",
+      "youtube_url": "https://youtube.com/shorts/7hCVHEgIUhY",
+      "youtube_privacy": "public"
     }
   ]
 }
