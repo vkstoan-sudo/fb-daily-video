@@ -181,6 +181,21 @@
       "youtube_video_id": "PiYKVk_jjo4",
       "youtube_url": "https://youtube.com/shorts/PiYKVk_jjo4",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2027-01-01-morning",
+      "date": "2027-01-01",
+      "slot": "morning",
+      "episode": 12,
+      "recipe_id": "dau-hu-nhoi-thit-sot-ca-chua",
+      "topic": "Đậu hũ nhồi thịt sốt cà chua mềm mọng chuẩn vị cơm mẹ nấu (Cơm văn phòng 35k)",
+      "title": "Mâm cơm 35k ngon như nhà hàng: Bí quyết làm đậu nhồi thịt mềm mọng không khô!",
+      "mode": "reels",
+      "video_id": "2273322890281773",
+      "post_id": "122105693661599529",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T03:49:45.192Z"
     }
   ]
 }
