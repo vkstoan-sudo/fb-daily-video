@@ -242,6 +242,26 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2027-01-01-morning",
+      "date": "2027-01-01",
+      "slot": "morning",
+      "episode": 13,
+      "vf3_topic_id": "vf3-meo-bat-dieu-hoa-mat-sau-it-hao-pin",
+      "topic": "Trưa nắng 40 độ: Mẹo bật điều hòa VF3 mát sâu trong 60 giây mà giảm hao pin rõ rệt!",
+      "title": "Mẹo bật điều hòa VF3 mát sâu trong 60 giây không lo tụt pin",
+      "mode": "reels",
+      "video_id": "1506646484914063",
+      "post_id": "122144223111397549",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T00:56:34.619Z",
+      "tiktok_publish_id": "v_pub_file~v2-1.7725636317714876422",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
