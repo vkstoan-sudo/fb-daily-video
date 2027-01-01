@@ -188,6 +188,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/955357750904990",
       "fb_video_url": "https://www.facebook.com/162510560270792/videos/1130873829967202",
       "yt_video_url": "https://www.youtube.com/watch?v=HhuAVWMIz5g"
+    },
+    {
+      "channel": "luat-doi-song",
+      "run_key": "luat-doi-song-2027-01-01-morning",
+      "date": "2027-01-01",
+      "slot": "morning",
+      "episode": 13,
+      "dossier_id": "tranh-luan-vay-tien-qua-zalo-khong-giay",
+      "topic": "Cho vay tiền qua tin nhắn Zalo & chuyển khoản không viết giấy: Ra Tòa có đòi lại được tiền không?",
+      "title": "Cho vay tiền không viết giấy qua Zalo: Ra Tòa đòi được không?",
+      "mode": "reels",
+      "video_id": "1190123383797486",
+      "post_id": "122316006668078223",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T00:54:17.473Z",
+      "youtube_video_id": "oX07sGf_R4s",
+      "youtube_url": "https://youtube.com/shorts/oX07sGf_R4s",
+      "youtube_privacy": "public"
     }
   ]
 }
