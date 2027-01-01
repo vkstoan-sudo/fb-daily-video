@@ -262,6 +262,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2027-01-01-evening",
+      "date": "2027-01-01",
+      "slot": "evening",
+      "episode": 14,
+      "vf3_topic_id": "vf3-quy-dinh-do-mau-son-dang-kiem-2026",
+      "topic": "Dán decal đổi màu, lắp giá nóc, độ đèn cho VF3: Làm đúng 3 điều này để đăng kiểm & CSGT qua 100%!",
+      "title": "Bí kíp độ VF3 vượt đăng kiểm và CSGT 100%",
+      "mode": "reels",
+      "video_id": "1042910544960362",
+      "post_id": "122144300457397549",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T11:50:56.835Z",
+      "youtube_video_id": "CKBOSWkrtaE",
+      "youtube_url": "https://youtube.com/shorts/CKBOSWkrtaE",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7725805207276013589",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
