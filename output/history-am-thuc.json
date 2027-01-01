@@ -196,6 +196,24 @@
       "post_id": "122105693661599529",
       "state": "PUBLISHED",
       "published_at": "2027-01-01T03:49:45.192Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2027-01-01-evening",
+      "date": "2027-01-01",
+      "slot": "evening",
+      "episode": 13,
+      "recipe_id": "tom-nuong-bo-toi-kieu-thai",
+      "topic": "Tôm nướng bơ tỏi kiểu Thái thơm nức chấm muối ớt xanh (Hot trend TikTok VN 2026)",
+      "title": "Đừng luộc tôm nhàm chán nữa! Rạch lưng nướng bơ tỏi thơm nức cả xóm",
+      "mode": "reels",
+      "video_id": "1742708807265421",
+      "post_id": "122105970921599529",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T10:18:39.265Z",
+      "youtube_video_id": "XoUJJbAevg8",
+      "youtube_url": "https://youtube.com/shorts/XoUJJbAevg8",
+      "youtube_privacy": "public"
     }
   ]
 }
