@@ -238,6 +238,24 @@
       "post_id": "122102879247601882",
       "state": "PUBLISHED",
       "published_at": "2027-01-01T00:51:46.519Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2027-01-01-evening",
+      "date": "2027-01-01",
+      "slot": "evening",
+      "episode": 16,
+      "zen_story_id": "zen-hai-vi-phat-song-trong-nha",
+      "topic": "Đừng Đi Tìm Phật Nơi Xa Xôi Khi Hai Vị Phật Sống Đang Ngồi Chờ Bạn Ở Nhà!",
+      "title": "Đừng Đi Tìm Phật Nơi Xa Xôi Khi Hai Vị Phật Sống Đang Ở Nhà",
+      "mode": "reels",
+      "video_id": "2385364918932055",
+      "post_id": "122103320097601882",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T11:47:55.310Z",
+      "youtube_video_id": "K0kZTQYxVA0",
+      "youtube_url": "https://youtube.com/shorts/K0kZTQYxVA0",
+      "youtube_privacy": "public"
     }
   ]
 }
