@@ -223,6 +223,21 @@
       "youtube_video_id": "MuWVc3CmeR0",
       "youtube_url": "https://youtube.com/shorts/MuWVc3CmeR0",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2027-01-01-morning",
+      "date": "2027-01-01",
+      "slot": "morning",
+      "episode": 15,
+      "zen_story_id": "zen-nguoi-tho-moc-xay-ngoi-nha-cuoi",
+      "topic": "Người Thợ Mộc Làm Ẩu Ngôi Nhà Cuối Cùng & Bài Học Nhân Quả Giật Mình!",
+      "title": "Nhân quả hiện tiền: Ngôi nhà cuối cùng của người thợ mộc cẩu thả",
+      "mode": "reels",
+      "video_id": "2140511213163746",
+      "post_id": "122102879247601882",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T00:51:46.519Z"
     }
   ]
 }
