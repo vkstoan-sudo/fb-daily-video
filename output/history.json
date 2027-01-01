@@ -270,6 +270,20 @@
       "youtube_video_id": "iX103ZksnlU",
       "youtube_url": "https://youtube.com/shorts/iX103ZksnlU",
       "youtube_privacy": "public"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": "evening_deep",
+      "run_key": "meo-ai-chuyen-sau-2027-01-01",
+      "episode": 18,
+      "tutorial_id": "ai-prompt-4-buoc-chuan-chuyen-gia",
+      "topic": "Công thức viết Prompt 4 lớp (R-C-T-F) biến ChatGPT & Gemini từ 'trả lời nhạt toẹt' thành trợ lý 100 triệu/tháng",
+      "title": "Làm chủ ChatGPT và Gemini với công thức Prompt 4 lớp đánh bay văn sáo rỗng",
+      "published_at": "2027-01-01T11:44:25.893Z",
+      "fb_poster_url": "https://www.facebook.com/122109819555587378",
+      "fb_reel_url": "https://www.facebook.com/reel/1733093608369658",
+      "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1665873988623443",
+      "yt_video_url": "https://www.youtube.com/watch?v=z6TvQlKOS60"
     }
   ]
 }
