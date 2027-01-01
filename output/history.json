@@ -252,6 +252,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/1779481990367113",
       "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1390316163160687",
       "yt_video_url": "https://www.youtube.com/watch?v=IV5ppn-bS0A"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2027-01-01-morning",
+      "date": "2027-01-01",
+      "slot": "morning",
+      "episode": 17,
+      "tutorial_id": "ai-viet-email-cham-soc-khach-hang-chot-don",
+      "topic": "Xây bộ kịch bản tin nhắn Chăm sóc & Chốt đơn khách hàng bằng AI giúp tăng gấp đôi tỷ lệ phản hồi",
+      "title": "Dùng ChatGPT tạo kịch bản chốt đơn khách hỏi giá xong im lặng trong 2 phút",
+      "mode": "reels",
+      "video_id": "2494695171269210",
+      "post_id": "122109701193587378",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-01T00:48:49.066Z",
+      "youtube_video_id": "iX103ZksnlU",
+      "youtube_url": "https://youtube.com/shorts/iX103ZksnlU",
+      "youtube_privacy": "public"
     }
   ]
 }
