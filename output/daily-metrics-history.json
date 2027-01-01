@@ -568,6 +568,127 @@
           "posts_today": 2
         }
       }
+    },
+    {
+      "date": "2026-12-31",
+      "generated_at": "2027-01-01T00:01:11.350Z",
+      "totals": {
+        "fb_followers": 38,
+        "yt_subs": 35,
+        "yt_views": 30862,
+        "yt_videos": 121,
+        "posts_today": 39
+      },
+      "channels": {
+        "meo-ai": {
+          "fb_followers": 4,
+          "fb_fans": 4,
+          "fb_likes_recent": 3,
+          "yt_subs": 1,
+          "yt_views": 2000,
+          "yt_videos": 16,
+          "posts_today": 5
+        },
+        "phat-giao": {
+          "fb_followers": 4,
+          "fb_fans": 4,
+          "fb_likes_recent": 2,
+          "yt_subs": 4,
+          "yt_views": 2636,
+          "yt_videos": 7,
+          "posts_today": 3
+        },
+        "luat-doi-song": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 1,
+          "yt_subs": 2,
+          "yt_views": 2912,
+          "yt_videos": 8,
+          "posts_today": 5
+        },
+        "vf3": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 4,
+          "yt_subs": 3,
+          "yt_views": 5160,
+          "yt_videos": 7,
+          "posts_today": 3
+        },
+        "truyen-ma": {
+          "fb_followers": 5,
+          "fb_fans": 5,
+          "fb_likes_recent": 1,
+          "yt_subs": 3,
+          "yt_views": 1129,
+          "yt_videos": 14,
+          "posts_today": 3
+        },
+        "ky-uc-8x": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 2,
+          "yt_subs": 8,
+          "yt_views": 4915,
+          "yt_videos": 18,
+          "posts_today": 5
+        },
+        "bong-da": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 3,
+          "yt_subs": 0,
+          "yt_views": 387,
+          "yt_videos": 10,
+          "posts_today": 0
+        },
+        "am-thuc": {
+          "fb_followers": 3,
+          "fb_fans": 3,
+          "fb_likes_recent": 3,
+          "yt_subs": 8,
+          "yt_views": 4665,
+          "yt_videos": 7,
+          "posts_today": 3
+        },
+        "chong-lua-dao": {
+          "fb_followers": 3,
+          "fb_fans": 3,
+          "fb_likes_recent": 0,
+          "yt_subs": 0,
+          "yt_views": 3209,
+          "yt_videos": 10,
+          "posts_today": 4
+        },
+        "tin-viral": {
+          "fb_followers": 7,
+          "fb_fans": 7,
+          "fb_likes_recent": 6,
+          "yt_subs": 6,
+          "yt_views": 3832,
+          "yt_videos": 6,
+          "posts_today": 4
+        },
+        "trung-quoc-viral": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 3,
+          "yt_subs": 0,
+          "yt_views": 1,
+          "yt_videos": 9,
+          "posts_today": 2
+        },
+        "review-do-hay": {
+          "fb_followers": 2,
+          "fb_fans": 2,
+          "fb_likes_recent": 1,
+          "yt_subs": 0,
+          "yt_views": 16,
+          "yt_videos": 9,
+          "posts_today": 2
+        }
+      }
     }
   ]
 }
