@@ -214,6 +214,21 @@
       "youtube_video_id": "XoUJJbAevg8",
       "youtube_url": "https://youtube.com/shorts/XoUJJbAevg8",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2027-01-02-morning",
+      "date": "2027-01-02",
+      "slot": "morning",
+      "episode": 14,
+      "recipe_id": "com-chien-duong-chau-hat-toi",
+      "topic": "Cơm chiên Dương Châu hạt tơi vàng óng chuẩn tiệm Hoa (Cơm nhanh 10 phút triệu view)",
+      "title": "Chiên cơm hay bị bết dính? Áo ngay bước này hạt cơm nhảy lách tách tơi vàng!",
+      "mode": "reels",
+      "video_id": "1512920120811861",
+      "post_id": "122106750789599529",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T03:49:26.613Z"
     }
   ]
 }
