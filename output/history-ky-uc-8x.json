@@ -225,6 +225,23 @@
       "youtube_video_id": "xgLI19q6nus",
       "youtube_url": "https://youtube.com/shorts/xgLI19q6nus",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "ky-uc-8x",
+      "run_key": "ky-uc-8x-2027-01-02-evening",
+      "date": "2027-01-02",
+      "slot": "evening",
+      "episode": 15,
+      "topic": "Hồi ức những đêm thâu ôn thi dưới ánh đèn dầu và chiếc quạt nan của thế hệ 8X",
+      "title": "Chỉ người 8X mới nhớ những đêm thâu ôn thi dưới ánh đèn dầu...",
+      "mode": "reels",
+      "video_id": "2247225176005134",
+      "post_id": "122105543649600325",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T11:54:55.406Z",
+      "youtube_video_id": "bEAC8oca4r8",
+      "youtube_url": "https://youtube.com/shorts/bEAC8oca4r8",
+      "youtube_privacy": "public"
     }
   ]
 }
