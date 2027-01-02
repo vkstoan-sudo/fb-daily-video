@@ -133,6 +133,20 @@
       "fb_reel_url": "https://www.facebook.com/reel/4608594802715881",
       "yt_short_url": "https://youtube.com/shorts/tZowu2UVczE",
       "published_at": "2027-01-01T14:12:39.518Z"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": "morning",
+      "vn_theme_id": "life-hacks",
+      "vn_theme_label": "Mẹo vặt cuộc sống siêu hữu ích",
+      "source_platform": "bilibili-open",
+      "audit_score": 9.5,
+      "bvid": "BV15kYN6REAT",
+      "zh_title": "这4个清洁难题，原来根本不用硬擦",
+      "title": "4 mẹo dọn nhà cực đỉnh hóa ra lâu nay mình làm sai hết!",
+      "fb_reel_url": "https://www.facebook.com/reel/2330516777558794",
+      "yt_short_url": "https://youtube.com/shorts/KUaqXKNY1gs",
+      "published_at": "2027-01-02T04:18:25.179Z"
     }
   ]
 }
