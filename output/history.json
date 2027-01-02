@@ -284,6 +284,24 @@
       "fb_reel_url": "https://www.facebook.com/reel/1733093608369658",
       "fb_video_url": "https://www.facebook.com/1436910692848955/videos/1665873988623443",
       "yt_video_url": "https://www.youtube.com/watch?v=z6TvQlKOS60"
+    },
+    {
+      "channel": "meo-ai",
+      "run_key": "meo-ai-2027-01-02-morning",
+      "date": "2027-01-02",
+      "slot": "morning",
+      "episode": 19,
+      "tutorial_id": "ai-viet-kich-ban-video-ngan-trieu-view",
+      "topic": "Quy trình 3 bước dùng AI viết kịch bản TikTok / Facebook Reels giữ chân người xem 3 giây đầu cực đỉnh",
+      "title": "Viết kịch bản Reels triệu view bằng ChatGPT và Claude cực nhanh",
+      "mode": "reels",
+      "video_id": "1121054874310386",
+      "post_id": "122109952953587378",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T00:47:47.161Z",
+      "youtube_video_id": "fNkz-G5UYaA",
+      "youtube_url": "https://youtube.com/shorts/fNkz-G5UYaA",
+      "youtube_privacy": "public"
     }
   ]
 }
