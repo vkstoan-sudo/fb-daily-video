@@ -256,6 +256,21 @@
       "youtube_video_id": "K0kZTQYxVA0",
       "youtube_url": "https://youtube.com/shorts/K0kZTQYxVA0",
       "youtube_privacy": "public"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2027-01-02-morning",
+      "date": "2027-01-02",
+      "slot": "morning",
+      "episode": 17,
+      "zen_story_id": "zen-ban-tay-nam-chat-buong-bo",
+      "topic": "Bàn Tay Đang Nắm Chặt Thì Làm Sao Đón Thêm Quà? Học Cách Buông Đúng Lúc!",
+      "title": "Buông Chấp Niệm Để Đón Duyên Mới Bình An Hơn",
+      "mode": "reels",
+      "video_id": "1742174374187907",
+      "post_id": "122103840819601882",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T00:51:20.141Z"
     }
   ]
 }
