@@ -229,6 +229,24 @@
       "post_id": "122106750789599529",
       "state": "PUBLISHED",
       "published_at": "2027-01-02T03:49:26.613Z"
+    },
+    {
+      "channel": "am-thuc",
+      "run_key": "am-thuc-2027-01-02-evening",
+      "date": "2027-01-02",
+      "slot": "evening",
+      "episode": 15,
+      "recipe_id": "tom-rim-thit-ba-chi-man-ngot",
+      "topic": "Tôm rim thịt ba chỉ mặn ngọt đỏ au kiểu miền Nam (Cơm nhà hao 3 bát)",
+      "title": "Tôm rim thịt ba chỉ đỏ au bóng lẫy, bí quyết vét sạch 3 bát cơm!",
+      "mode": "reels",
+      "video_id": "1118120731280624",
+      "post_id": "122107027719599529",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T10:18:43.432Z",
+      "youtube_video_id": "WfD43u9TMbI",
+      "youtube_url": "https://youtube.com/shorts/WfD43u9TMbI",
+      "youtube_privacy": "public"
     }
   ]
 }
