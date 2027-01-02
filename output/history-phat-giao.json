@@ -271,6 +271,24 @@
       "post_id": "122103840819601882",
       "state": "PUBLISHED",
       "published_at": "2027-01-02T00:51:20.141Z"
+    },
+    {
+      "channel": "phat-giao",
+      "run_key": "phat-giao-2027-01-02-evening",
+      "date": "2027-01-02",
+      "slot": "evening",
+      "episode": 18,
+      "zen_story_id": "zen-ba-cai-sang-truoc-khi-nghe-thi-phi",
+      "topic": "3 Câu Hỏi Vàng Chặn Đứng Mọi Thị Phi & Giữ Lòng Thanh Thản Giữa Miệng Đời!",
+      "title": "3 Sàng Trí Tuệ Lọc Sạch Mọi Thị Phi Miệng Đời",
+      "mode": "reels",
+      "video_id": "2052102322434249",
+      "post_id": "122104260807601882",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T11:48:56.168Z",
+      "youtube_video_id": "BjBdxXfvX8Y",
+      "youtube_url": "https://youtube.com/shorts/BjBdxXfvX8Y",
+      "youtube_privacy": "public"
     }
   ]
 }
