@@ -305,6 +305,29 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2027-01-02-evening",
+      "date": "2027-01-02",
+      "slot": "evening",
+      "episode": 16,
+      "vf3_topic_id": "vf3-bi-kip-cham-soc-ac-quy-12v-va-lop-xe",
+      "topic": "2 chi tiết nhỏ trên VF3 hay bị lãng quên nhất nhưng hỏng giữa đường là đứng hình luôn!",
+      "title": "Chủ xe VF3 hay quên 2 món này khiến xe nằm đường lúc nào không hay",
+      "mode": "reels",
+      "video_id": "1584904026779652",
+      "post_id": "122144473857397549",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T11:51:50.049Z",
+      "youtube_video_id": "Mkc8-yvYk2w",
+      "youtube_url": "https://youtube.com/shorts/Mkc8-yvYk2w",
+      "youtube_privacy": "public",
+      "tiktok_publish_id": "v_pub_file~v2-1.7726176694989522945",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
