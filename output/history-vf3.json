@@ -285,6 +285,26 @@
       "tiktok_privacy": "SELF_ONLY",
       "tiktok_status": "PUBLISH_COMPLETE",
       "tiktok_url": "https://www.tiktok.com/@toan1239999"
+    },
+    {
+      "channel": "vf3",
+      "run_key": "vf3-2027-01-02-morning",
+      "date": "2027-01-02",
+      "slot": "morning",
+      "episode": 15,
+      "vf3_topic_id": "vf3-so-sanh-nuoi-xe-vs-xe-xang-cu-1-nam",
+      "topic": "Tầm giá gần 300 triệu: Mua VF3 mới tinh hay xe xăng hạng A cũ 5 năm tuổi? Tính kỹ chi phí 1 năm sẽ rõ!",
+      "title": "Có 300 triệu mua VF3 mới hay xe xăng cũ? Tính kỹ chi phí 1 năm rõ ngay",
+      "mode": "reels",
+      "video_id": "1653967729284062",
+      "post_id": "122144398545397549",
+      "state": "PUBLISHED",
+      "published_at": "2027-01-02T00:55:33.081Z",
+      "tiktok_publish_id": "v_pub_file~v2-1.7726006994582374407",
+      "tiktok_mode": "direct",
+      "tiktok_privacy": "SELF_ONLY",
+      "tiktok_status": "PUBLISH_COMPLETE",
+      "tiktok_url": "https://www.tiktok.com/@toan1239999"
     }
   ]
 }
